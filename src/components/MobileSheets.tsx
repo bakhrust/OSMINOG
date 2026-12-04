@@ -38,21 +38,21 @@ export const MobileRecentSheet: React.FC<MobileRecentSheetProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 md:hidden flex items-end bg-zinc-950/40 dark:bg-black/65"
+      className="fixed inset-0 z-50 md:hidden flex items-end bg-zinc-950/45 dark:bg-black/70 backdrop-blur-xs"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label={t('recentTitle')}
     >
       <div
-        className="w-full bg-white dark:bg-[#18181B] border-t border-zinc-200 dark:border-zinc-800 rounded-t-2xl pb-safe max-h-[80vh] flex flex-col"
+        className="w-full bg-white dark:bg-[#13151A] border-t border-zinc-200 dark:border-zinc-800 rounded-t-2xl pb-safe max-h-[80vh] flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="w-9 h-1 bg-zinc-300 dark:bg-zinc-700 rounded-full mx-auto mt-3 mb-1 shrink-0" />
 
         <div className="px-5 py-3 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-2">
-            <Clock className="w-4 h-4 text-zinc-500 dark:text-zinc-400" />
+            <Clock className="w-4 h-4 text-[#EA580C]" />
             <h2 className="text-sm font-semibold text-zinc-950 dark:text-zinc-50">
               {t('recentTitle')}
             </h2>
@@ -62,7 +62,7 @@ export const MobileRecentSheet: React.FC<MobileRecentSheetProps> = ({
               <button
                 type="button"
                 onClick={onClearHistory}
-                className="inline-flex items-center gap-1 px-2.5 min-h-[40px] text-xs font-medium text-zinc-500 hover:text-red-600 rounded-md"
+                className="inline-flex items-center gap-1 px-2.5 min-h-[40px] text-xs font-medium text-zinc-500 hover:text-red-600 rounded-lg"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 {t('clear')}
@@ -72,7 +72,7 @@ export const MobileRecentSheet: React.FC<MobileRecentSheetProps> = ({
               type="button"
               onClick={onClose}
               aria-label={t('close')}
-              className="min-w-[44px] min-h-[44px] flex items-center justify-center text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 rounded-md"
+              className="min-w-[44px] min-h-[44px] flex items-center justify-center text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 rounded-lg"
             >
               <X className="w-5 h-5" />
             </button>
@@ -91,7 +91,7 @@ export const MobileRecentSheet: React.FC<MobileRecentSheetProps> = ({
                   onClose();
                   onOpenServices();
                 }}
-                className="px-5 min-h-[44px] text-xs font-medium text-white bg-zinc-950 dark:bg-zinc-100 dark:text-zinc-950 rounded-md"
+                className="px-5 min-h-[44px] text-xs font-semibold text-white bg-[#EA580C] hover:bg-[#DC4C06] rounded-xl transition-colors"
               >
                 {t('openServices')} ({TOOLS.length})
               </button>
@@ -108,7 +108,7 @@ export const MobileRecentSheet: React.FC<MobileRecentSheetProps> = ({
                     onSelectTool(tool.id);
                     onClose();
                   }}
-                  className="w-full p-3.5 min-h-[54px] bg-zinc-50 dark:bg-[#111113] hover:bg-zinc-100 dark:hover:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg flex items-center justify-between gap-3 text-left transition-colors"
+                  className="w-full p-3.5 min-h-[54px] bg-zinc-50 dark:bg-[#0B0C0F] hover:bg-zinc-100 dark:hover:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl flex items-center justify-between gap-3 text-start transition-colors"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <ToolIcon className="w-4 h-4 text-zinc-500 dark:text-zinc-400 shrink-0" />
@@ -172,14 +172,14 @@ export const MobileSettingsSheet: React.FC<MobileSettingsSheetProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 md:hidden flex items-end bg-zinc-950/40 dark:bg-black/65"
+      className="fixed inset-0 z-50 md:hidden flex items-end bg-zinc-950/45 dark:bg-black/70 backdrop-blur-xs"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label={`${t('brand')} — ${t('settings')}`}
     >
       <div
-        className="w-full bg-white dark:bg-[#18181B] border-t border-zinc-200 dark:border-zinc-800 rounded-t-2xl pb-safe max-h-[85vh] overflow-y-auto"
+        className="w-full bg-white dark:bg-[#13151A] border-t border-zinc-200 dark:border-zinc-800 rounded-t-2xl pb-safe max-h-[85vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="w-9 h-1 bg-zinc-300 dark:bg-zinc-700 rounded-full mx-auto mt-3 mb-1" />
@@ -192,14 +192,13 @@ export const MobileSettingsSheet: React.FC<MobileSettingsSheetProps> = ({
             type="button"
             onClick={onClose}
             aria-label={t('close')}
-            className="min-w-[44px] min-h-[44px] flex items-center justify-center text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 rounded-md"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 rounded-lg"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         <div className="p-5 space-y-5 pb-8">
-          {/* Language Selection */}
           <div className="space-y-2">
             <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400 flex items-center gap-1.5">
               <Globe className="w-3.5 h-3.5" />
@@ -211,10 +210,10 @@ export const MobileSettingsSheet: React.FC<MobileSettingsSheetProps> = ({
                   key={l.code}
                   type="button"
                   onClick={() => onSelectLang(l.code)}
-                  className={`min-h-[40px] px-2.5 flex items-center justify-center gap-1.5 text-xs font-medium rounded-lg border transition-colors ${
+                  className={`min-h-[40px] px-2.5 flex items-center justify-center gap-1.5 text-xs font-medium rounded-xl border transition-colors ${
                     lang === l.code
-                      ? 'bg-zinc-950 text-white dark:bg-zinc-100 dark:text-zinc-950 border-transparent font-semibold'
-                      : 'bg-zinc-50 dark:bg-[#111113] text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800'
+                      ? 'bg-[#EA580C] text-white border-transparent font-semibold'
+                      : 'bg-zinc-50 dark:bg-[#0B0C0F] text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800'
                   }`}
                 >
                   <span>{l.flag}</span>
@@ -228,13 +227,13 @@ export const MobileSettingsSheet: React.FC<MobileSettingsSheetProps> = ({
             <span className="block text-xs font-medium text-zinc-500 dark:text-zinc-400">
               {t('themeLabel')}
             </span>
-            <div className="grid grid-cols-2 gap-1.5 p-1 bg-zinc-100 dark:bg-[#111113] border border-zinc-200 dark:border-zinc-800 rounded-lg">
+            <div className="grid grid-cols-2 gap-1.5 p-1 bg-zinc-100 dark:bg-[#0B0C0F] border border-zinc-200 dark:border-zinc-800 rounded-xl">
               <button
                 type="button"
                 onClick={() => onToggleDark(false)}
-                className={`min-h-[40px] flex items-center justify-center gap-2 text-xs font-medium rounded-md transition-colors ${
+                className={`min-h-[40px] flex items-center justify-center gap-2 text-xs font-medium rounded-lg transition-colors ${
                   !dark
-                    ? 'bg-white text-zinc-950 border border-zinc-200'
+                    ? 'bg-white text-zinc-950 border border-zinc-200 shadow-xs'
                     : 'text-zinc-500 dark:text-zinc-400'
                 }`}
               >
@@ -244,9 +243,9 @@ export const MobileSettingsSheet: React.FC<MobileSettingsSheetProps> = ({
               <button
                 type="button"
                 onClick={() => onToggleDark(true)}
-                className={`min-h-[40px] flex items-center justify-center gap-2 text-xs font-medium rounded-md transition-colors ${
+                className={`min-h-[40px] flex items-center justify-center gap-2 text-xs font-medium rounded-lg transition-colors ${
                   dark
-                    ? 'bg-zinc-800 text-zinc-50 border border-zinc-700'
+                    ? 'bg-zinc-800 text-zinc-50 border border-zinc-700 shadow-xs'
                     : 'text-zinc-500 dark:text-zinc-400'
                 }`}
               >
@@ -273,7 +272,7 @@ export const MobileSettingsSheet: React.FC<MobileSettingsSheetProps> = ({
               type="button"
               disabled={recentCount === 0}
               onClick={onClearHistory}
-              className="w-full min-h-[44px] px-4 flex items-center justify-between text-xs font-medium bg-zinc-50 dark:bg-[#111113] border border-zinc-200 dark:border-zinc-800 rounded-lg disabled:opacity-45"
+              className="w-full min-h-[44px] px-4 flex items-center justify-between text-xs font-medium bg-zinc-50 dark:bg-[#0B0C0F] border border-zinc-200 dark:border-zinc-800 rounded-xl disabled:opacity-45"
             >
               <span>{t('clearHistoryLabel')}</span>
               <span className="font-mono text-zinc-500 tabular-nums">{recentCount}</span>

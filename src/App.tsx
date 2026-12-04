@@ -1,4 +1,4 @@
-import React, { Component, Suspense, lazy, useEffect, useMemo, useState } from 'react';
+import React, { Component, Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { Lang, LANGUAGES, T } from './utils/i18n';
 import { LangContext, translateUiText, useLang } from './utils/langContext';
 import { applyPageSeo, resolveRouteFromLocation } from './utils/seo';
@@ -17,6 +17,9 @@ import {
   Braces,
   CalendarDays,
   CaseSensitive,
+  Check,
+  ChevronDown,
+  ChevronRight,
   Clock,
   Code2,
   Combine,
@@ -32,8 +35,10 @@ import {
   FilePlus2,
   FileSpreadsheet,
   FileText,
+  Film,
   Frame,
   GitCompare,
+  Globe,
   Grid2x2,
   Grid3X3,
   HardDrive,
@@ -46,12 +51,16 @@ import {
   Layers,
   LayoutGrid,
   Link2,
+  List,
   Lock,
   Maximize2,
   Menu,
   Minimize2,
   Moon,
+  Music,
   Palette,
+  PanelLeftClose,
+  PanelLeftOpen,
   PenTool,
   Percent,
   QrCode,
@@ -66,6 +75,7 @@ import {
   Search,
   Settings,
   Shapes,
+  ShieldAlert,
   ShieldCheck,
   ShieldOff,
   Sparkles,
@@ -74,6 +84,7 @@ import {
   Star,
   Sun,
   Table2,
+  User,
   Wallet,
   X,
   Zap,
@@ -168,6 +179,15 @@ const WordTablesToExcelTool = lazyTool(() => import('./components/tools/WordTabl
 const WordTemplateTool = lazyTool(() => import('./components/tools/WordTemplateTool'), 'WordTemplateTool');
 const WordToPdfTool = lazyTool(() => import('./components/tools/WordToPdfTool'), 'WordToPdfTool');
 const ZipStudioTool = lazyTool(() => import('./components/tools/ZipStudioTool'), 'ZipStudioTool');
+const HeicConverterTool = lazyTool(() => import('./components/tools/HeicConverterTool'), 'HeicConverterTool');
+const SvgMinifierTool = lazyTool(() => import('./components/tools/SvgMinifierTool'), 'SvgMinifierTool');
+const AudioStudioTool = lazyTool(() => import('./components/tools/AudioStudioTool'), 'AudioStudioTool');
+const VideoStudioTool = lazyTool(() => import('./components/tools/VideoStudioTool'), 'VideoStudioTool');
+const PdfDiffTool = lazyTool(() => import('./components/tools/PdfDiffTool'), 'PdfDiffTool');
+const PdfCensorTool = lazyTool(() => import('./components/tools/PdfCensorTool'), 'PdfCensorTool');
+const CodeMinifierTool = lazyTool(() => import('./components/tools/CodeMinifierTool'), 'CodeMinifierTool');
+const ResumeBuilderTool = lazyTool(() => import('./components/tools/ResumeBuilderTool'), 'ResumeBuilderTool');
+const HashCheckerTool = lazyTool(() => import('./components/tools/HashCheckerTool'), 'HashCheckerTool');
 
 class ToolErrorBoundary extends Component<
   { resetKey: string; errorText: string; retryText: string; children: React.ReactNode },
@@ -188,14 +208,12 @@ class ToolErrorBoundary extends Component<
   render() {
     if (this.state.hasError) {
       return (
-        <div className="p-8 text-center border border-zinc-200 dark:border-zinc-800 rounded-lg bg-white dark:bg-[#18181B] space-y-3">
-          <p className="text-sm text-zinc-700 dark:text-zinc-300">
-            {this.props.errorText}
-          </p>
+        <div className="p-8 text-center border border-zinc-200 dark:border-zinc-800 rounded-2xl bg-white dark:bg-[#13151A] space-y-3">
+          <p className="text-sm text-zinc-700 dark:text-zinc-300">{this.props.errorText}</p>
           <button
             type="button"
             onClick={() => this.setState({ hasError: false })}
-            className="px-4 min-h-[38px] text-xs font-medium text-white bg-zinc-950 dark:bg-zinc-100 dark:text-zinc-950 rounded-md"
+            className="px-4 min-h-[38px] text-xs font-medium text-white bg-[#EA580C] hover:bg-[#DC4C06] rounded-lg transition-colors"
           >
             {this.props.retryText}
           </button>
@@ -208,289 +226,70 @@ class ToolErrorBoundary extends Component<
 
 type IconComponent = React.FC<{ className?: string }>;
 
-const SNOWFLAKES = [
-  { left: '4%', size: 12, duration: '15s', delay: '-2s', drift: '18px', opacity: 0.55, color: 'text-sky-400 dark:text-sky-300/60' },
-  { left: '12%', size: 9, duration: '19s', delay: '-9s', drift: '-14px', opacity: 0.45, color: 'text-amber-400 dark:text-amber-300/50' },
-  { left: '21%', size: 13, duration: '16s', delay: '-5s', drift: '22px', opacity: 0.5, color: 'text-sky-500 dark:text-sky-300/55' },
-  { left: '31%', size: 9, duration: '21s', delay: '-12s', drift: '-18px', opacity: 0.42, color: 'text-emerald-500 dark:text-emerald-300/45' },
-  { left: '42%', size: 11, duration: '17s', delay: '-4s', drift: '14px', opacity: 0.48, color: 'text-sky-400 dark:text-sky-200/55' },
-  { left: '53%', size: 13, duration: '14s', delay: '-11s', drift: '-20px', opacity: 0.5, color: 'text-rose-400 dark:text-rose-300/45' },
-  { left: '64%', size: 9, duration: '20s', delay: '-7s', drift: '16px', opacity: 0.42, color: 'text-amber-400 dark:text-amber-300/45' },
-  { left: '73%', size: 12, duration: '16s', delay: '-1s', drift: '-15px', opacity: 0.52, color: 'text-sky-500 dark:text-sky-300/60' },
-  { left: '84%', size: 10, duration: '18s', delay: '-8s', drift: '20px', opacity: 0.46, color: 'text-violet-400 dark:text-violet-300/45' },
-  { left: '93%', size: 12, duration: '15s', delay: '-13s', drift: '-16px', opacity: 0.5, color: 'text-sky-400 dark:text-sky-300/55' },
-];
-
-const WinterDecor: React.FC = () => (
-  <div aria-hidden="true" className="fixed inset-0 overflow-hidden pointer-events-none z-20">
-    {SNOWFLAKES.map((f, idx) => (
-      <svg
-        key={idx}
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.9"
-        strokeLinecap="round"
-        className={`winter-flake ${f.color}`}
-        style={
-          {
-            left: f.left,
-            width: `${f.size}px`,
-            height: `${f.size}px`,
-            '--flake-duration': f.duration,
-            '--flake-delay': f.delay,
-            '--flake-drift': f.drift,
-            '--flake-opacity': f.opacity,
-          } as React.CSSProperties
-        }
-      >
-        {idx % 3 === 1 ? (
-          <path d="M12 3l2.2 6.2L20 12l-5.8 2.8L12 21l-2.2-6.2L4 12l5.8-2.8z" />
-        ) : (
-          <path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07" />
-        )}
-      </svg>
-    ))}
-  </div>
-);
-
 const OsminogMark: React.FC<{ className?: string }> = ({ className = 'w-5 h-5' }) => (
   <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
     <path
-      d="M6.4 9.6a5.6 5.6 0 0 1 11.2 0c0 2.5-1.3 4.2-3.4 4.6H9.8C7.7 13.8 6.4 12.1 6.4 9.6Z"
+      d="M6.2 9.4a5.8 5.8 0 0 1 11.6 0c0 2.55-1.35 4.25-3.5 4.65H9.7C7.55 13.65 6.2 11.95 6.2 9.4Z"
       className="fill-[#EA580C] dark:fill-orange-500"
     />
     <path
-      d="M7.6 12.8C6.6 15.2 5.1 16.4 3.5 15.7M9.8 13.6C9.5 16.4 8.6 18.5 7.4 19.6M12 13.8V20.2M14.2 13.6C14.5 16.4 15.4 18.5 16.6 19.6M16.4 12.8C17.4 15.2 18.9 16.4 20.5 15.7"
+      d="M7.5 12.8C6.4 15.3 4.9 16.5 3.3 15.8M9.7 13.7C9.4 16.5 8.5 18.6 7.3 19.8M12 13.9V20.4M14.3 13.7C14.6 16.5 15.5 18.6 16.7 19.8M16.5 12.8C17.6 15.3 19.1 16.5 20.7 15.8"
       stroke="currentColor"
       strokeWidth="2.1"
       strokeLinecap="round"
       className="text-[#EA580C] dark:text-orange-500"
     />
-    <circle cx="9.8" cy="9.5" r="1.15" className="fill-white dark:fill-[#111113]" />
-    <circle cx="14.2" cy="9.5" r="1.15" className="fill-white dark:fill-[#111113]" />
+    <circle cx="9.8" cy="9.4" r="1.15" className="fill-white dark:fill-[#0B0C0F]" />
+    <circle cx="14.2" cy="9.4" r="1.15" className="fill-white dark:fill-[#0B0C0F]" />
   </svg>
 );
-
-const HeaderStringLights: React.FC = () => {
-  const bulbs = [
-    { x: 40, y: 7, fill: 'fill-rose-500', cls: 'winter-bulb-a' },
-    { x: 110, y: 9, fill: 'fill-amber-400', cls: 'winter-bulb-b' },
-    { x: 180, y: 7, fill: 'fill-emerald-500', cls: 'winter-bulb-a' },
-    { x: 250, y: 9, fill: 'fill-sky-500', cls: 'winter-bulb-b' },
-    { x: 320, y: 7, fill: 'fill-[#EA580C]', cls: 'winter-bulb-a' },
-    { x: 390, y: 9, fill: 'fill-violet-500', cls: 'winter-bulb-b' },
-    { x: 460, y: 7, fill: 'fill-emerald-500', cls: 'winter-bulb-a' },
-    { x: 530, y: 9, fill: 'fill-rose-500', cls: 'winter-bulb-b' },
-    { x: 600, y: 7, fill: 'fill-amber-400', cls: 'winter-bulb-a' },
-    { x: 670, y: 9, fill: 'fill-sky-500', cls: 'winter-bulb-b' },
-    { x: 740, y: 7, fill: 'fill-[#EA580C]', cls: 'winter-bulb-a' },
-    { x: 810, y: 9, fill: 'fill-emerald-500', cls: 'winter-bulb-b' },
-    { x: 880, y: 7, fill: 'fill-rose-500', cls: 'winter-bulb-a' },
-    { x: 950, y: 9, fill: 'fill-amber-400', cls: 'winter-bulb-b' },
-    { x: 1020, y: 7, fill: 'fill-sky-500', cls: 'winter-bulb-a' },
-    { x: 1090, y: 9, fill: 'fill-violet-500', cls: 'winter-bulb-b' },
-    { x: 1160, y: 7, fill: 'fill-emerald-500', cls: 'winter-bulb-a' },
-  ];
-  return (
-    <svg
-      viewBox="0 0 1200 14"
-      preserveAspectRatio="none"
-      aria-hidden="true"
-      className="w-full h-3.5 block pointer-events-none select-none overflow-visible"
-    >
-      <path
-        d="M0 1 Q75 10 150 2 Q225 10 300 2 Q375 10 450 2 Q525 10 600 2 Q675 10 750 2 Q825 10 900 2 Q975 10 1050 2 Q1125 10 1200 1"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1"
-        className="text-zinc-300 dark:text-zinc-700"
-      />
-      {bulbs.map((b, i) => (
-        <circle key={i} cx={b.x} cy={b.y} r="3.2" className={`${b.fill} ${b.cls}`} />
-      ))}
-    </svg>
-  );
-};
-
-const IntroWinterScene: React.FC<{ className?: string }> = ({ className = 'w-44 h-20' }) => (
-  <svg
-    viewBox="0 0 240 112"
-    fill="none"
-    aria-hidden="true"
-    className={`shrink-0 select-none pointer-events-none ${className}`}
-  >
-    {/* Hanging ornaments */}
-    <path d="M24 0v22M52 0v32M206 0v26" stroke="currentColor" strokeWidth="1.2" className="text-zinc-300 dark:text-zinc-700" />
-    <circle cx="24" cy="27" r="6" className="fill-rose-500" />
-    <circle cx="52" cy="38" r="7" className="fill-sky-500" />
-    <circle cx="206" cy="32" r="6.5" className="fill-amber-400" />
-
-    {/* Decorated Christmas Tree */}
-    <path
-      d="M120 14 L92 48 H106 L84 74 H102 L78 96 H162 L138 74 H156 L134 48 H148 Z"
-      className="fill-emerald-600 dark:fill-emerald-500"
-    />
-    <rect x="114" y="96" width="12" height="11" rx="1.5" className="fill-amber-800 dark:fill-amber-700" />
-    <path d="M120 4l2.4 4.8 5.2.8-3.8 3.6.9 5.2-4.7-2.5-4.7 2.5.9-5.2-3.8-3.6 5.2-.8z" className="fill-amber-400" />
-    <circle cx="114" cy="42" r="3" className="fill-rose-500" />
-    <circle cx="129" cy="54" r="3" className="fill-amber-300" />
-    <circle cx="106" cy="68" r="3.2" className="fill-sky-400" />
-    <circle cx="136" cy="79" r="3" className="fill-rose-400" />
-    <circle cx="115" cy="85" r="3.2" className="fill-amber-300" />
-
-    {/* Colorful Gift Boxes */}
-    <rect x="158" y="82" width="26" height="24" rx="3" className="fill-rose-500" />
-    <rect x="169" y="82" width="4" height="24" className="fill-amber-300" />
-    <rect x="158" y="91" width="26" height="4" className="fill-amber-300" />
-    <path d="M166 82c-3-4 1-7 5-2 4-5 8-2 5 2" stroke="#FCD34D" strokeWidth="2" strokeLinecap="round" />
-
-    <rect x="64" y="88" width="22" height="18" rx="2.5" className="fill-sky-500" />
-    <rect x="73" y="88" width="4" height="18" className="fill-white/90" />
-    <rect x="64" y="95" width="22" height="3.5" className="fill-white/90" />
-
-    {/* Crisp Snowflakes */}
-    <g stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" className="text-sky-400 dark:text-sky-300/65">
-      <path d="M180 46v12M174 52h12M176 48l8 8M184 48l-8 8" />
-      <path d="M74 42v10M69 47h10M70.5 43.5l7 7M77.5 43.5l-7 7" />
-    </g>
-  </svg>
-);
-
-const HeroLocalShowcase: React.FC = () => {
-  const { t } = useLang();
-  return (
-    <div className="relative overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181B] p-4 sm:p-5 space-y-4">
-      {/* 5-color crisp top stripe */}
-      <div aria-hidden="true" className="absolute top-0 inset-x-0 h-[3px] grid grid-cols-5">
-        <span className="bg-sky-500" />
-        <span className="bg-rose-500" />
-        <span className="bg-emerald-500" />
-        <span className="bg-amber-500" />
-        <span className="bg-violet-500" />
-      </div>
-      <div className="flex items-center justify-between gap-3 border-b border-zinc-100 dark:border-zinc-800/80 pb-3 pt-1">
-        <div className="space-y-0.5 min-w-0">
-          <p className="text-xs font-semibold text-zinc-950 dark:text-zinc-50 flex items-center gap-1.5">
-            <HardDrive className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-            <span>{t('localFirst')}</span>
-          </p>
-          <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
-            {t('localFirstSub')}
-          </p>
-        </div>
-        <IntroWinterScene className="w-28 h-14 sm:w-32 sm:h-16" />
-      </div>
-
-      <div className="space-y-2">
-        {[
-          {
-            ext: 'PDF',
-            label: t('heroRow1Title'),
-            status: t('heroRow1Status'),
-            box: 'bg-rose-50 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400',
-          },
-          {
-            ext: 'DOCX / XLSX',
-            label: t('heroRow2Title'),
-            status: t('heroRow2Status'),
-            box: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400',
-          },
-          {
-            ext: 'PNG / WEBP',
-            label: t('heroRow3Title'),
-            status: t('heroRow3Status'),
-            box: 'bg-sky-50 text-sky-600 dark:bg-sky-950/60 dark:text-sky-400',
-          },
-        ].map((row) => (
-          <div
-            key={row.ext}
-            className="flex items-center justify-between gap-3 py-2 px-2.5 rounded-md bg-zinc-50 dark:bg-[#111113]"
-          >
-            <div className="flex items-center gap-2.5 min-w-0">
-              <span
-                className={`px-2 py-1 rounded text-[10px] font-mono font-semibold whitespace-nowrap shrink-0 ${row.box}`}
-              >
-                {row.ext}
-              </span>
-              <span className="text-xs text-zinc-700 dark:text-zinc-300 truncate">{row.label}</span>
-            </div>
-            <span className="font-mono text-[11px] text-zinc-500 dark:text-zinc-400 whitespace-nowrap shrink-0">
-              {row.status}
-            </span>
-          </div>
-        ))}
-      </div>
-
-      <div className="pt-2 border-t border-zinc-100 dark:border-zinc-800/80 flex items-center justify-between gap-2 text-[11px] text-zinc-500 dark:text-zinc-400">
-        <span className="inline-flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400 font-medium">
-          <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
-          {t('heroBytesZero')}
-        </span>
-        <span className="font-mono tabular-nums">WebAssembly · Canvas</span>
-      </div>
-    </div>
-  );
-};
 
 const CATEGORY_ORDER: ToolCategory[] = ['images', 'pdf', 'office', 'dev', 'design'];
 
 const CATEGORY_META: Record<
   ToolCategory,
   {
-    title: string;
-    shortTitle: string;
-    subtitle: string;
     icon: IconComponent;
     iconBox: string;
     hoverBorder: string;
     accentText: string;
+    dotColor: string;
   }
 > = {
   images: {
-    title: 'Фото и изображения',
-    shortTitle: 'Фото',
-    subtitle: 'Сжатие, конвертация, фон и коллажи',
     icon: ImageIcon,
     iconBox: 'bg-sky-50 text-sky-600 dark:bg-sky-950/60 dark:text-sky-400',
-    hoverBorder: 'hover:border-sky-500 dark:hover:border-sky-400',
+    hoverBorder: 'hover:border-sky-500/70 dark:hover:border-sky-400/70',
     accentText: 'text-sky-600 dark:text-sky-400',
+    dotColor: 'bg-sky-500',
   },
   pdf: {
-    title: 'PDF-документы',
-    shortTitle: 'PDF',
-    subtitle: 'Склейка, разделение, картинки и штампы',
     icon: FileText,
     iconBox: 'bg-rose-50 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400',
-    hoverBorder: 'hover:border-rose-500 dark:hover:border-rose-400',
+    hoverBorder: 'hover:border-rose-500/70 dark:hover:border-rose-400/70',
     accentText: 'text-rose-600 dark:text-rose-400',
+    dotColor: 'bg-rose-500',
   },
   office: {
-    title: 'Word и Excel',
-    shortTitle: 'Офис',
-    subtitle: 'Таблицы .xlsx, шаблоны, склейка и сравнение',
     icon: FileSpreadsheet,
     iconBox: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400',
-    hoverBorder: 'hover:border-emerald-500 dark:hover:border-emerald-400',
+    hoverBorder: 'hover:border-emerald-500/70 dark:hover:border-emerald-400/70',
     accentText: 'text-emerald-600 dark:text-emerald-400',
+    dotColor: 'bg-emerald-500',
   },
   dev: {
-    title: 'Код и данные',
-    shortTitle: 'Код',
-    subtitle: 'JSON, CSV, Regex, JWT, Cron и ZIP',
     icon: Code2,
     iconBox: 'bg-amber-50 text-amber-600 dark:bg-amber-950/60 dark:text-amber-400',
-    hoverBorder: 'hover:border-amber-500 dark:hover:border-amber-400',
+    hoverBorder: 'hover:border-amber-500/70 dark:hover:border-amber-400/70',
     accentText: 'text-amber-600 dark:text-amber-400',
+    dotColor: 'bg-amber-500',
   },
   design: {
-    title: 'Дизайн и текст',
-    shortTitle: 'Дизайн',
-    subtitle: 'QR-коды, сканер, градиенты и Markdown',
     icon: Palette,
-    iconBox: 'bg-violet-50 text-violet-600 dark:bg-violet-950/60 dark:text-violet-400',
-    hoverBorder: 'hover:border-violet-500 dark:hover:border-violet-400',
-    accentText: 'text-violet-600 dark:text-violet-400',
+    iconBox: 'bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-400',
+    hoverBorder: 'hover:border-indigo-500/70 dark:hover:border-indigo-400/70',
+    accentText: 'text-indigo-600 dark:text-indigo-400',
+    dotColor: 'bg-indigo-500',
   },
 };
 
@@ -560,13 +359,26 @@ const TOOL_ICONS: Record<ToolId, IconComponent> = {
   'text-typograf': Quote,
   'markdown-editor': FileCode,
   'unit-converter': Ruler,
+  'heic-converter': ImageIcon,
+  'svg-minifier': Sparkles,
+  'audio-studio': Music,
+  'video-studio': Film,
+  'pdf-diff': FileDiff,
+  'pdf-censor': ShieldAlert,
+  'code-minifier': FileCode,
+  'resume-builder': User,
+  'hash-checker': KeyRound,
 };
 
 const RECENT_KEY = '5par_recent_tools';
 const THEME_KEY = '5par_theme';
 const SHOW_RECENT_KEY = '5par_show_recent';
+const SIDEBAR_COLLAPSED_KEY = 'osminog_sidebar_collapsed';
+const CATALOG_VIEW_KEY = 'osminog_catalog_view';
 
 type MobileSheet = 'none' | 'services' | 'recent' | 'settings';
+type CatalogFilter = 'all' | 'favorites' | ToolCategory;
+type CatalogViewMode = 'grid' | 'list';
 
 export default function App() {
   const initialRoute = useMemo(
@@ -574,12 +386,47 @@ export default function App() {
     []
   );
   const [activeTool, setActiveTool] = useState<ToolId | null>(initialRoute.toolId);
-  const [categoryFilter, setCategoryFilter] = useState<'all' | ToolCategory>(initialRoute.category);
+  const [categoryFilter, setCategoryFilter] = useState<CatalogFilter>(initialRoute.category);
   const [currentPath, setCurrentPath] = useState<string>(window.location.pathname || '/');
   const [searchQuery, setSearchQuery] = useState('');
+  const [sidebarFilter, setSidebarFilter] = useState('');
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [donateOpen, setDonateOpen] = useState(false);
+  const [langMenuOpen, setLangMenuOpen] = useState(false);
   const [mobileSheet, setMobileSheet] = useState<MobileSheet>('none');
+  const langMenuRef = useRef<HTMLDivElement>(null);
+
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
+    try {
+      return localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === 'true';
+    } catch {
+      return false;
+    }
+  });
+
+  const [catalogView, setCatalogView] = useState<CatalogViewMode>(() => {
+    try {
+      return localStorage.getItem(CATALOG_VIEW_KEY) === 'list' ? 'list' : 'grid';
+    } catch {
+      return 'grid';
+    }
+  });
+
+  const [expandedCats, setExpandedCats] = useState<Record<ToolCategory, boolean>>(() => {
+    const initialToolCat = initialRoute.toolId
+      ? TOOLS.find((t) => t.id === initialRoute.toolId)?.category
+      : undefined;
+    const focusCat =
+      initialToolCat || (initialRoute.category !== 'all' ? initialRoute.category : 'images');
+    return {
+      images: focusCat === 'images',
+      pdf: focusCat === 'pdf',
+      office: focusCat === 'office',
+      dev: focusCat === 'dev',
+      design: focusCat === 'design',
+    };
+  });
+
   const [lang, setLang] = useState<Lang>(() => {
     try {
       return (localStorage.getItem('5par_lang') as Lang) || 'ru';
@@ -597,6 +444,24 @@ export default function App() {
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
   }, [lang]);
+
+  useEffect(() => {
+    if (!langMenuOpen) return;
+    const handleOutside = (e: MouseEvent) => {
+      if (langMenuRef.current && !langMenuRef.current.contains(e.target as Node)) {
+        setLangMenuOpen(false);
+      }
+    };
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setLangMenuOpen(false);
+    };
+    document.addEventListener('mousedown', handleOutside);
+    window.addEventListener('keydown', handleEsc);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      window.removeEventListener('keydown', handleEsc);
+    };
+  }, [langMenuOpen]);
 
   const t = (key: string) => T[lang]?.[key] || T['ru']?.[key] || key;
   const tx = (ruText: string) => translateUiText(ruText, lang);
@@ -620,7 +485,7 @@ export default function App() {
       const saved = localStorage.getItem(RECENT_KEY);
       if (saved) {
         const parsed = JSON.parse(saved) as ToolId[];
-        return parsed.filter((id) => TOOLS.some((t) => t.id === id)).slice(0, 6);
+        return parsed.filter((id) => TOOLS.some((tool) => tool.id === id)).slice(0, 6);
       }
     } catch {
       // ignore storage errors
@@ -632,7 +497,7 @@ export default function App() {
       const saved = localStorage.getItem('5par_favorite_tools');
       if (saved) {
         const parsed = JSON.parse(saved) as ToolId[];
-        return parsed.filter((id) => TOOLS.some((t) => t.id === id));
+        return parsed.filter((id) => TOOLS.some((tool) => tool.id === id));
       }
     } catch {
       // ignore storage errors
@@ -642,6 +507,7 @@ export default function App() {
 
   const toggleFavorite = (id: ToolId, e?: React.MouseEvent) => {
     e?.stopPropagation();
+    e?.preventDefault();
     setFavoriteIds((prev) => {
       const next = prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id];
       try {
@@ -654,7 +520,7 @@ export default function App() {
   };
 
   const favoriteTools = useMemo(
-    () => favoriteIds.map((id) => TOOLS.find((t) => t.id === id)).filter(Boolean) as ToolDefinition[],
+    () => favoriteIds.map((id) => TOOLS.find((tool) => tool.id === id)).filter(Boolean) as ToolDefinition[],
     [favoriteIds]
   );
 
@@ -674,6 +540,22 @@ export default function App() {
       // ignore storage errors
     }
   }, [showRecentBar]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(SIDEBAR_COLLAPSED_KEY, String(sidebarCollapsed));
+    } catch {
+      // ignore storage errors
+    }
+  }, [sidebarCollapsed]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(CATALOG_VIEW_KEY, catalogView);
+    } catch {
+      // ignore storage errors
+    }
+  }, [catalogView]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -705,6 +587,10 @@ export default function App() {
   }, []);
 
   const openTool = (id: ToolId, explicitPath?: string) => {
+    const found = TOOLS.find((tool) => tool.id === id);
+    if (found) {
+      setExpandedCats((prev) => ({ ...prev, [found.category]: true }));
+    }
     setActiveTool(id);
     setMobileSheet('none');
     navigateTo(explicitPath || `/${id}`);
@@ -720,12 +606,17 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const selectCategory = (cat: 'all' | ToolCategory) => {
+  const selectCategory = (cat: CatalogFilter, scrollCatalog = true) => {
     setActiveTool(null);
     setMobileSheet('none');
     setCategoryFilter(cat);
-    navigateTo(cat === 'all' ? '/' : `/category/${cat}`);
-    if (cat === 'all') {
+    if (cat !== 'all' && cat !== 'favorites') {
+      setExpandedCats((prev) => ({ ...prev, [cat]: true }));
+    }
+    navigateTo(cat === 'all' || cat === 'favorites' ? '/' : `/category/${cat}`);
+    if (cat === 'all' && !scrollCatalog) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (cat === 'all') {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else {
       requestAnimationFrame(() => {
@@ -751,45 +642,69 @@ export default function App() {
       dev: 0,
       design: 0,
     };
-    TOOLS.forEach((t) => {
-      counts[t.category] += 1;
+    TOOLS.forEach((tool) => {
+      counts[tool.category] += 1;
     });
     return counts;
   }, []);
 
   const groupedCategories = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
+    if (categoryFilter === 'favorites') {
+      const favItems = favoriteTools.filter((tool) => {
+        if (!q) return true;
+        const localized = getToolText(tool, lang);
+        return (
+          tool.title.toLowerCase().includes(q) ||
+          tool.description.toLowerCase().includes(q) ||
+          localized.title.toLowerCase().includes(q) ||
+          localized.description.toLowerCase().includes(q) ||
+          tool.formats.toLowerCase().includes(q) ||
+          tool.keywords.some((k) => k.toLowerCase().includes(q))
+        );
+      });
+      return CATEGORY_ORDER.map((cat) => ({
+        category: cat,
+        items: favItems.filter((item) => item.category === cat),
+      })).filter((group) => group.items.length > 0);
+    }
+
     const cats = categoryFilter === 'all' ? CATEGORY_ORDER : [categoryFilter];
     return cats
       .map((cat) => {
-        const items = TOOLS.filter((t) => {
-          if (t.category !== cat) return false;
+        const items = TOOLS.filter((tool) => {
+          if (tool.category !== cat) return false;
           if (!q) return true;
-          const localized = getToolText(t, lang);
+          const localized = getToolText(tool, lang);
           return (
-            t.title.toLowerCase().includes(q) ||
-            t.description.toLowerCase().includes(q) ||
+            tool.title.toLowerCase().includes(q) ||
+            tool.description.toLowerCase().includes(q) ||
             localized.title.toLowerCase().includes(q) ||
             localized.description.toLowerCase().includes(q) ||
-            t.formats.toLowerCase().includes(q) ||
-            t.keywords.some((k) => k.toLowerCase().includes(q))
+            tool.formats.toLowerCase().includes(q) ||
+            tool.keywords.some((k) => k.toLowerCase().includes(q))
           );
         });
         return { category: cat, items };
       })
       .filter((group) => group.items.length > 0);
-  }, [categoryFilter, searchQuery, lang]);
+  }, [categoryFilter, searchQuery, lang, favoriteTools]);
 
   const recentTools = useMemo(
-    () => recentIds.map((id) => TOOLS.find((t) => t.id === id)).filter(Boolean) as ToolDefinition[],
+    () => recentIds.map((id) => TOOLS.find((tool) => tool.id === id)).filter(Boolean) as ToolDefinition[],
     [recentIds]
   );
 
-  const activeDef = activeTool ? TOOLS.find((t) => t.id === activeTool) ?? null : null;
-  const siblingTools = activeDef ? TOOLS.filter((t) => t.category === activeDef.category) : [];
+  const activeDef = activeTool ? TOOLS.find((tool) => tool.id === activeTool) ?? null : null;
+  const siblingTools = activeDef ? TOOLS.filter((tool) => tool.category === activeDef.category) : [];
 
   useEffect(() => {
-    applyPageSeo({ activeDef, categoryFilter, lang, currentPath });
+    applyPageSeo({
+      activeDef,
+      categoryFilter: categoryFilter === 'favorites' ? 'all' : categoryFilter,
+      lang,
+      currentPath,
+    });
   }, [activeDef, categoryFilter, lang, currentPath]);
 
   const renderActiveTool = (id: ToolId) => {
@@ -924,1063 +839,1441 @@ export default function App() {
         return <MarkdownTool />;
       case 'unit-converter':
         return <UnitConverterTool />;
+      case 'heic-converter':
+        return <HeicConverterTool />;
+      case 'svg-minifier':
+        return <SvgMinifierTool />;
+      case 'audio-studio':
+        return <AudioStudioTool />;
+      case 'video-studio':
+        return <VideoStudioTool />;
+      case 'pdf-diff':
+        return <PdfDiffTool />;
+      case 'pdf-censor':
+        return <PdfCensorTool />;
+      case 'code-minifier':
+        return <CodeMinifierTool />;
+      case 'resume-builder':
+        return <ResumeBuilderTool />;
+      case 'hash-checker':
+        return <HashCheckerTool />;
     }
   };
 
+  const currentLangInfo = LANGUAGES.find((l) => l.code === lang) || LANGUAGES[0];
+  const sidebarQ = sidebarFilter.trim().toLowerCase();
+
   return (
     <LangContext.Provider value={{ lang, setLang, t, tx }}>
-    <div className="min-h-screen flex flex-col md:flex-row bg-white text-zinc-950 dark:bg-[#111113] dark:text-zinc-50 transition-colors duration-150 relative">
-      <WinterDecor />
-
-      {/* Desktop Left Sidebar (Jellykit style) */}
-      <aside className="hidden md:flex flex-col w-72 shrink-0 border-e border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111113] sticky top-0 h-screen overflow-y-auto z-30">
-        {/* Sidebar Header / Brand */}
-        <div className="p-4 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-2">
-          <a
-            href="/"
-            onClick={(e) => {
-              if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
-                e.preventDefault();
-                selectCategory('all');
-              }
-            }}
-            className="text-lg font-bold tracking-tight text-zinc-950 dark:text-zinc-50 flex items-center gap-2 hover:opacity-80 transition-opacity min-h-[40px]"
+      <div className="min-h-screen flex flex-col lg:flex-row bg-[#FAFAFB] text-zinc-950 dark:bg-[#0B0C0F] dark:text-zinc-50 transition-colors duration-150">
+        {/* Desktop Collapsible Workspace Rail (lg+) */}
+        <aside
+          className={`hidden lg:flex flex-col shrink-0 border-e border-zinc-200/80 dark:border-zinc-800/80 bg-white dark:bg-[#13151A] sticky top-0 h-screen z-30 transition-all duration-200 ${
+            sidebarCollapsed ? 'w-[72px]' : 'w-[268px]'
+          }`}
+        >
+          {/* Rail Brand Header (matches Top Header h-16) */}
+          <div
+            className={`h-16 px-4 border-b border-zinc-200/80 dark:border-zinc-800/80 flex items-center shrink-0 ${
+              sidebarCollapsed ? 'justify-center' : 'justify-between gap-2'
+            }`}
           >
-            <OsminogMark className="w-5 h-5 shrink-0" />
-            <span>{t('brand')}</span>
-          </a>
-          <div className="flex items-center gap-1">
-            <button
-              type="button"
-              onClick={() => setDark((d) => !d)}
-              aria-label={dark ? t('toggleLightTheme') : t('toggleDarkTheme')}
-              className="p-2 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-md transition-colors"
-            >
-              {dark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-sky-600" />}
-            </button>
-            <button
-              type="button"
-              onClick={() => setPaletteOpen(true)}
-              aria-label={t('search')}
-              className="p-2 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-md transition-colors"
-              title={`${t('quickSearch')} (⌘K)`}
-            >
-              <Search className="w-4 h-4" />
-            </button>
-          </div>
-        </div>
-
-        {/* Sidebar Search trigger */}
-        <div className="p-3 border-b border-zinc-200 dark:border-zinc-800">
-          <button
-            type="button"
-            onClick={() => setPaletteOpen(true)}
-            className="w-full flex items-center justify-between px-3 py-2 text-xs text-zinc-500 dark:text-zinc-400 bg-zinc-100 dark:bg-[#18181B] hover:bg-zinc-200 dark:hover:bg-zinc-800 rounded-md transition-colors border border-zinc-200 dark:border-zinc-700"
-          >
-            <span className="flex items-center gap-2">
-              <Search className="w-3.5 h-3.5" />
-              <span>{t('searchPlaceholder')}</span>
-            </span>
-            <span className="font-mono text-[10px] bg-white dark:bg-zinc-900 px-1.5 py-0.5 rounded border border-zinc-300 dark:border-zinc-700">
-              ⌘K
-            </span>
-          </button>
-        </div>
-
-        {/* Sidebar Navigation Tree */}
-        <div className="flex-1 p-3 space-y-6 overflow-y-auto">
-          {/* Home / All tools link */}
-          <div>
             <a
               href="/"
               onClick={(e) => {
                 if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
                   e.preventDefault();
-                  selectCategory('all');
+                  selectCategory('all', false);
                 }
               }}
-              className={`w-full flex items-center justify-between px-3 py-2 rounded-md text-xs font-medium transition-colors ${
-                !activeTool && categoryFilter === 'all'
-                  ? 'bg-zinc-950 text-white dark:bg-zinc-100 dark:text-zinc-950 font-semibold'
-                  : 'text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800'
-              }`}
+              className="font-display text-lg font-extrabold tracking-tight text-zinc-950 dark:text-zinc-50 inline-flex items-center gap-2.5 hover:opacity-85 transition-opacity whitespace-nowrap shrink-0"
+              title={t('brand')}
             >
-              <span className="flex items-center gap-2">
-                <LayoutGrid className="w-4 h-4" />
-                <span>{t('home')}</span>
+              <span className="w-8 h-8 rounded-xl bg-orange-50 dark:bg-orange-950/50 border border-orange-200/70 dark:border-orange-900/50 flex items-center justify-center shrink-0">
+                <OsminogMark className="w-5 h-5" />
               </span>
-              <span className="font-mono text-[10px] opacity-70 tabular-nums">{TOOLS.length}</span>
+              {!sidebarCollapsed && <span>{t('brand')}</span>}
             </a>
           </div>
 
-          {/* Favorite Tools Section in Sidebar */}
-          {favoriteTools.length > 0 && (
-            <div className="space-y-1 pt-1">
-              <div className="flex items-center justify-between px-2 py-1 text-[11px] font-semibold text-amber-600 dark:text-amber-400 uppercase tracking-wider">
-                <span className="flex items-center gap-1.5">
-                  <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-500" />
-                  <span>{t('favorites')}</span>
-                </span>
-                <span className="font-mono tabular-nums">{favoriteTools.length}</span>
-              </div>
-              <div className="space-y-0.5 ps-2 border-s border-zinc-200 dark:border-zinc-800 ms-2">
-                {favoriteTools.map((tool) => {
-                  const ToolIcon = TOOL_ICONS[tool.id];
-                  const isActiveTool = activeTool === tool.id;
-
-                  return (
-                    <a
-                      key={tool.id}
-                      href={`/${tool.id}`}
-                      onClick={(e) => {
-                        if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
-                          e.preventDefault();
-                          openTool(tool.id);
-                        }
-                      }}
-                      className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-md text-xs transition-colors text-left ${
-                        isActiveTool
-                          ? 'bg-zinc-900 text-white dark:bg-zinc-200 dark:text-zinc-950 font-medium shadow-sm'
-                          : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800/60'
-                      }`}
-                    >
-                      <span className="flex items-center gap-2 min-w-0">
-                        <ToolIcon className="w-3.5 h-3.5 shrink-0 opacity-75" />
-                        <span className="truncate">{getToolText(tool, lang).title}</span>
-                      </span>
-                      <span className="font-mono text-[10px] opacity-60 shrink-0 ml-2">
-                        {getToolText(tool, lang).shortTitle}
-                      </span>
-                    </a>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          {/* Categories & Tool Links */}
-          {CATEGORY_ORDER.map((cat) => {
-            const meta = CATEGORY_META[cat];
-            const CatIcon = meta.icon;
-            const catTools = TOOLS.filter((t) => t.category === cat);
-
-            return (
-              <div key={cat} className="space-y-1">
-                <div className="flex items-center justify-between px-2 py-1 text-[11px] font-semibold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider">
-                  <a
-                    href={`/category/${cat}`}
-                    onClick={(e) => {
-                      if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
-                        e.preventDefault();
-                        selectCategory(cat);
-                      }
-                    }}
-                    className="flex items-center gap-2 hover:text-zinc-950 dark:hover:text-zinc-200 transition-colors"
-                  >
-                    <CatIcon className="w-3.5 h-3.5" />
-                    <span>{t(cat)}</span>
-                  </a>
-                  <span className="font-mono tabular-nums">{catTools.length}</span>
-                </div>
-
-                <div className="space-y-0.5 ps-2 border-s border-zinc-200 dark:border-zinc-800 ms-2">
-                  {catTools.map((tool) => {
-                    const ToolIcon = TOOL_ICONS[tool.id];
-                    const isActiveTool = activeTool === tool.id;
-
-                    return (
-                      <a
-                        key={tool.id}
-                        href={`/${tool.id}`}
-                        onClick={(e) => {
-                          if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
-                            e.preventDefault();
-                            openTool(tool.id);
-                          }
-                        }}
-                        className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-md text-xs transition-colors text-left ${
-                          isActiveTool
-                            ? 'bg-zinc-900 text-white dark:bg-zinc-200 dark:text-zinc-950 font-medium shadow-sm'
-                            : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800/60'
-                        }`}
-                      >
-                        <span className="flex items-center gap-2 min-w-0">
-                          <ToolIcon className="w-3.5 h-3.5 shrink-0 opacity-75" />
-                          <span className="truncate">{getToolText(tool, lang).title}</span>
-                        </span>
-                        <span className="font-mono text-[10px] opacity-60 shrink-0 ml-2">
-                          {getToolText(tool, lang).shortTitle}
-                        </span>
-                      </a>
-                    );
-                  })}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-
-        {/* Sidebar Footer with Language Selector */}
-        <div className="p-3 border-t border-zinc-200 dark:border-zinc-800 space-y-2">
-          <div className="flex items-center justify-between text-[11px] text-zinc-400 dark:text-zinc-500 gap-2">
-            <span className="shrink-0">{t('brand')} · 2026</span>
-            <span className="font-mono truncate">{t('localFirst')}</span>
-          </div>
-          <div className="grid grid-cols-4 gap-1">
-            {LANGUAGES.map((l) => (
+          {sidebarCollapsed ? (
+            /* Compact Icon Rail */
+            <div className="flex-1 py-4 px-2 flex flex-col items-center gap-2 overflow-y-auto no-scrollbar">
               <button
-                key={l.code}
                 type="button"
-                onClick={() => setLang(l.code)}
-                className={`px-1.5 py-1 text-[10px] font-medium rounded border transition-colors flex items-center justify-center gap-1 ${
-                  lang === l.code
-                    ? 'bg-zinc-950 text-white dark:bg-zinc-100 dark:text-zinc-950 border-transparent font-semibold'
-                    : 'bg-zinc-50 dark:bg-[#18181B] text-zinc-600 dark:text-zinc-400 border-zinc-200 dark:border-zinc-800 hover:border-zinc-400'
+                onClick={() => selectCategory('all', false)}
+                title={t('allTools')}
+                className={`w-11 h-11 rounded-xl flex items-center justify-center transition-colors ${
+                  !activeTool && categoryFilter === 'all'
+                    ? 'bg-[#EA580C] text-white shadow-xs'
+                    : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800'
                 }`}
-                title={l.label}
               >
-                <span>{l.flag}</span>
-                <span className="uppercase">{l.code}</span>
+                <LayoutGrid className="w-4.5 h-4.5" />
               </button>
-            ))}
-          </div>
-        </div>
-      </aside>
 
-      <div className="flex-1 flex flex-col min-w-0">
-      {/* Desktop Top Header */}
-      <header className="hidden md:flex items-center justify-between gap-4 px-10 h-[73px] border-b border-zinc-200 dark:border-zinc-800 bg-white/95 dark:bg-[#111113]/95 backdrop-blur-sm sticky top-0 z-20">
-        <div className="flex items-center gap-2 min-w-0 text-xs text-zinc-500 dark:text-zinc-400">
-          <span className="inline-flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400 font-medium truncate">
-            <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
-            <span className="truncate">{t('privacyBadge')}</span>
-          </span>
-        </div>
-        <div className="flex items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={() => setDonateOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3.5 min-h-[36px] text-xs font-semibold text-[#EA580C] dark:text-orange-400 bg-orange-50 hover:bg-orange-100 dark:bg-orange-950/40 dark:hover:bg-orange-950/70 border border-orange-200/80 dark:border-orange-900/60 rounded-lg transition-colors whitespace-nowrap"
-          >
-            <Heart className="w-3.5 h-3.5 fill-current" />
-            <span>{t('donateBtn')}</span>
-          </button>
-        </div>
-      </header>
+              <button
+                type="button"
+                onClick={() => setPaletteOpen(true)}
+                title={`${t('quickSearch')} (⌘K)`}
+                className="w-11 h-11 rounded-xl flex items-center justify-center text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+              >
+                <Search className="w-4.5 h-4.5" />
+              </button>
 
-      {/* Mobile Top Header */}
-      <header className="sticky top-0 z-30 md:hidden border-b border-zinc-200 dark:border-zinc-800 bg-white/95 dark:bg-[#111113]/95 backdrop-blur-sm">
-        <div className="px-4 h-14 flex items-center justify-between gap-3">
-          <a
-            href="/"
-            onClick={(e) => {
-              if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
-                e.preventDefault();
-                selectCategory('all');
-              }
-            }}
-            className="text-lg font-bold tracking-tight text-zinc-950 dark:text-zinc-50 whitespace-nowrap shrink-0 min-h-[44px] inline-flex items-center gap-2"
-          >
-            <OsminogMark className="w-5 h-5 shrink-0" />
-            <span>{t('brand')}</span>
-          </a>
-          <div className="flex items-center gap-2 shrink-0">
-            <span className="font-mono text-xs text-zinc-400 dark:text-zinc-500 tabular-nums hidden sm:inline">
-              {TOOLS.length} {t('toolsCount')}
-            </span>
-            <button
-              type="button"
-              onClick={() => setDonateOpen(true)}
-              className="inline-flex items-center gap-1.5 px-2.5 min-h-[34px] text-xs font-semibold text-[#EA580C] dark:text-orange-400 bg-orange-50 hover:bg-orange-100 dark:bg-orange-950/40 dark:hover:bg-orange-950/70 border border-orange-200/80 dark:border-orange-900/60 rounded-lg transition-colors whitespace-nowrap"
-            >
-              <Heart className="w-3.5 h-3.5 fill-current" />
-              <span>{t('donateBtn')}</span>
-            </button>
-          </div>
-        </div>
-        <div className="px-2 overflow-hidden -mb-2.5">
-          <HeaderStringLights />
-        </div>
-      </header>
+              <div className="w-7 h-px bg-zinc-200 dark:bg-zinc-800 my-1" />
 
-      {/* Main Viewport */}
-      <main className="relative z-10 flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 pt-6 pb-24 md:pt-8 md:pb-12 md:px-10">
-        {!activeDef ? (
-          <div className="space-y-8 sm:space-y-10">
-            {/* Hero Landing Section */}
-            <section className="space-y-6 sm:space-y-8">
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-10 items-center pt-1">
-                <div className="lg:col-span-7 space-y-4 sm:space-y-5">
-                  <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400 tabular-nums">
-                    <span className="text-emerald-700 dark:text-emerald-400">
-                      {t('privacyBadge')}
-                    </span>{' '}
-                    · {TOOLS.length} {t('servicesCountSuffix')}
-                  </p>
+              {CATEGORY_ORDER.map((cat) => {
+                const meta = CATEGORY_META[cat];
+                const CatIcon = meta.icon;
+                const isActive = activeDef?.category === cat || (!activeDef && categoryFilter === cat);
+                return (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => selectCategory(cat)}
+                    title={`${t(cat)} (${categoryCounts[cat]})`}
+                    className={`w-11 h-11 rounded-xl flex items-center justify-center transition-colors ${
+                      isActive
+                        ? `${meta.iconBox} ring-1 ring-inset ring-current/25`
+                        : 'text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800'
+                    }`}
+                  >
+                    <CatIcon className="w-4.5 h-4.5" />
+                  </button>
+                );
+              })}
 
-                  <h1 className="text-3xl sm:text-4xl lg:text-[42px] font-bold tracking-tight leading-[1.12] text-balance text-zinc-950 dark:text-zinc-50">
-                    {t('heroTitle')}
-                  </h1>
-
-                  <p className="text-sm sm:text-base text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl">
-                    {t('heroDesc')}
-                  </p>
-
-                  <div className="flex flex-wrap items-center gap-3 pt-1">
-                    <a
-                      href="#catalog"
-                      className="inline-flex items-center justify-center gap-2 px-5 min-h-[44px] text-sm font-semibold text-white bg-[#EA580C] hover:bg-[#DC4C06] rounded-lg transition-colors whitespace-nowrap shrink-0"
-                    >
-                      <span>{t('selectToolBtn')}</span>
-                      <ArrowDown className="w-4 h-4" />
-                    </a>
-
-                    <button
-                      type="button"
-                      onClick={() => setPaletteOpen(true)}
-                      className="inline-flex items-center justify-center gap-2 px-4 min-h-[44px] text-sm font-medium text-zinc-800 dark:text-zinc-200 bg-white dark:bg-[#18181B] border border-zinc-300 dark:border-zinc-700 hover:border-zinc-950 dark:hover:border-zinc-400 rounded-lg transition-colors whitespace-nowrap shrink-0"
-                    >
-                      <Search className="w-4 h-4 text-zinc-500" />
-                      <span>{t('quickSearch')}</span>
-                      <span className="hidden sm:inline font-mono text-xs text-zinc-400">⌘K</span>
-                    </button>
-                  </div>
-                </div>
-
-                <div className="lg:col-span-5">
-                  <HeroLocalShowcase />
-                </div>
-              </div>
-
-              {/* 3 Core Guarantees Strip */}
-              <div className="grid grid-cols-1 md:grid-cols-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181B] divide-y md:divide-y-0 md:divide-x divide-zinc-200 dark:divide-zinc-800 overflow-hidden">
-                <div className="p-4 sm:p-5 flex items-start gap-3.5">
-                  <span className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 bg-emerald-50 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400">
-                    <ShieldCheck className="w-5 h-5" />
-                  </span>
-                  <div className="space-y-1 min-w-0">
-                    <div className="flex items-baseline justify-between gap-2">
-                      <h2 className="text-sm font-semibold text-zinc-950 dark:text-zinc-50">
-                        {t('noServer')}
-                      </h2>
-                      <span className="font-mono text-xs font-semibold text-emerald-600 dark:text-emerald-400 tabular-nums shrink-0">
-                        {t('zeroBytes')}
-                      </span>
-                    </div>
-                    <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
-                      {t('noServerDesc')}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="p-4 sm:p-5 flex items-start gap-3.5">
-                  <span className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 bg-sky-50 text-sky-600 dark:bg-sky-950/60 dark:text-sky-400">
-                    <Wallet className="w-5 h-5" />
-                  </span>
-                  <div className="space-y-1 min-w-0">
-                    <div className="flex items-baseline justify-between gap-2">
-                      <h2 className="text-sm font-semibold text-zinc-950 dark:text-zinc-50">
-                        {t('free')}
-                      </h2>
-                      <span className="font-mono text-xs font-semibold text-sky-600 dark:text-sky-400 tabular-nums shrink-0">
-                        {t('freePrice')}
-                      </span>
-                    </div>
-                    <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
-                      {t('freeDesc')}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="p-4 sm:p-5 flex items-start gap-3.5">
-                  <span className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 bg-amber-50 text-amber-600 dark:bg-amber-950/60 dark:text-amber-400">
-                    <Zap className="w-5 h-5" />
-                  </span>
-                  <div className="space-y-1 min-w-0">
-                    <div className="flex items-baseline justify-between gap-2">
-                      <h2 className="text-sm font-semibold text-zinc-950 dark:text-zinc-50">
-                        {t('noReg')}
-                      </h2>
-                      <span className="font-mono text-xs font-semibold text-amber-600 dark:text-amber-400 tabular-nums shrink-0">
-                        {t('noRegTime')}
-                      </span>
-                    </div>
-                    <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
-                      {t('noRegDesc')}
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </section>
-
-            {/* Search & Simple Category Tabs */}
-            <section id="catalog" className="scroll-mt-20 space-y-3.5 pt-2 border-t border-zinc-200 dark:border-zinc-800">
-              <div className="flex flex-wrap items-baseline justify-between gap-2 pt-3">
-                <h2 className="text-xl font-bold tracking-tight text-zinc-950 dark:text-zinc-50">
-                  {t('catalogTitle')}
-                </h2>
-                <p className="text-xs text-zinc-500 dark:text-zinc-400 tabular-nums">
-                  {t('footerNotice')}
-                </p>
-              </div>
-              <div className="flex flex-col md:flex-row md:items-center gap-3">
-                <div className="relative flex-1 max-w-md">
-                  <Search className="w-4 h-4 text-zinc-400 absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              {favoriteTools.length > 0 && (
+                <>
+                  <div className="w-7 h-px bg-zinc-200 dark:bg-zinc-800 my-1" />
+                  <button
+                    type="button"
+                    onClick={() => selectCategory('favorites')}
+                    title={`${t('favorites')} (${favoriteTools.length})`}
+                    className={`w-11 h-11 rounded-xl flex items-center justify-center transition-colors ${
+                      !activeDef && categoryFilter === 'favorites'
+                        ? 'bg-amber-50 text-amber-600 dark:bg-amber-950/50 dark:text-amber-400'
+                        : 'text-amber-500 hover:bg-zinc-100 dark:hover:bg-zinc-800'
+                    }`}
+                  >
+                    <Star className="w-4.5 h-4.5 fill-amber-400" />
+                  </button>
+                </>
+              )}
+            </div>
+          ) : (
+            /* Expanded Accordion Navigation Tree */
+            <>
+              <div className="p-3 border-b border-zinc-200/80 dark:border-zinc-800/80 shrink-0">
+                <div className="relative">
+                  <Search className="w-3.5 h-3.5 text-zinc-400 absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     type="text"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder={t('searchPlaceholder')}
-                    className="w-full min-h-[42px] ps-9 pe-9 py-2 text-base sm:text-sm bg-white dark:bg-[#18181B] border border-zinc-300 dark:border-zinc-700 rounded-md focus:outline-none focus:border-zinc-950 dark:focus:border-zinc-300"
+                    value={sidebarFilter}
+                    onChange={(e) => setSidebarFilter(e.target.value)}
+                    placeholder={t('toolsFilterPlaceholder')}
+                    className="w-full min-h-[36px] ps-8 pe-7 py-1.5 text-xs bg-zinc-100/80 dark:bg-[#0B0C0F] border border-zinc-200/80 dark:border-zinc-800 rounded-lg focus:outline-none focus:border-[#EA580C] text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400"
                   />
-                  {searchQuery && (
+                  {sidebarFilter && (
                     <button
                       type="button"
-                      onClick={() => setSearchQuery('')}
+                      onClick={() => setSidebarFilter('')}
                       aria-label={t('clear')}
-                      className="absolute end-1 top-1/2 -translate-y-1/2 min-w-[38px] min-h-[38px] flex items-center justify-center text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200"
+                      className="absolute end-1.5 top-1/2 -translate-y-1/2 p-1 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200"
                     >
-                      <X className="w-4 h-4" />
+                      <X className="w-3 h-3" />
                     </button>
                   )}
                 </div>
+              </div>
 
-                <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+              <nav className="flex-1 p-3 space-y-4 overflow-y-auto thin-scrollbar" aria-label={t('categories')}>
+                {/* Home / All Link */}
+                <a
+                  href="/"
+                  onClick={(e) => {
+                    if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+                      e.preventDefault();
+                      selectCategory('all', false);
+                    }
+                  }}
+                  className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-colors ${
+                    !activeTool && categoryFilter === 'all'
+                      ? 'bg-[#EA580C] text-white shadow-xs'
+                      : 'text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800/70'
+                  }`}
+                >
+                  <span className="flex items-center gap-2.5 min-w-0">
+                    <LayoutGrid className="w-4 h-4 shrink-0" />
+                    <span className="truncate">{t('allTools')}</span>
+                  </span>
+                  <span className="font-mono text-[11px] opacity-80 tabular-nums shrink-0">
+                    {TOOLS.length}
+                  </span>
+                </a>
+
+                {/* Favorites Quick Block */}
+                {favoriteTools.length > 0 && !sidebarQ && (
+                  <div className="space-y-1">
+                    <button
+                      type="button"
+                      onClick={() => selectCategory('favorites')}
+                      className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition-colors ${
+                        !activeTool && categoryFilter === 'favorites'
+                          ? 'bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300'
+                          : 'text-amber-600 dark:text-amber-400 hover:bg-zinc-100 dark:hover:bg-zinc-800/60'
+                      }`}
+                    >
+                      <span className="flex items-center gap-1.5 min-w-0">
+                        <Star className="w-3.5 h-3.5 fill-amber-400 shrink-0" />
+                        <span className="truncate">{t('favorites')}</span>
+                      </span>
+                      <span className="font-mono tabular-nums">{favoriteTools.length}</span>
+                    </button>
+                    <div className="space-y-0.5 ps-2 border-s border-zinc-200 dark:border-zinc-800 ms-2.5">
+                      {favoriteTools.slice(0, 6).map((tool) => {
+                        const ToolIcon = TOOL_ICONS[tool.id];
+                        const isActiveTool = activeTool === tool.id;
+                        return (
+                          <a
+                            key={tool.id}
+                            href={`/${tool.id}`}
+                            onClick={(e) => {
+                              if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+                                e.preventDefault();
+                                openTool(tool.id);
+                              }
+                            }}
+                            className={`w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs transition-colors ${
+                              isActiveTool
+                                ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950 font-medium'
+                                : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800/60'
+                            }`}
+                          >
+                            <ToolIcon className="w-3.5 h-3.5 shrink-0 opacity-75" />
+                            <span className="truncate">{getToolText(tool, lang).shortTitle}</span>
+                          </a>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {/* Accordion Categories */}
+                <div className="space-y-1.5">
+                  {CATEGORY_ORDER.map((cat) => {
+                    const meta = CATEGORY_META[cat];
+                    const CatIcon = meta.icon;
+                    const catTools = TOOLS.filter((tool) => {
+                      if (tool.category !== cat) return false;
+                      if (!sidebarQ) return true;
+                      const loc = getToolText(tool, lang);
+                      return (
+                        tool.title.toLowerCase().includes(sidebarQ) ||
+                        loc.title.toLowerCase().includes(sidebarQ) ||
+                        loc.shortTitle.toLowerCase().includes(sidebarQ) ||
+                        tool.formats.toLowerCase().includes(sidebarQ)
+                      );
+                    });
+
+                    if (sidebarQ && catTools.length === 0) return null;
+
+                    const isExpanded = Boolean(sidebarQ) || expandedCats[cat];
+                    const isCatSelected = !activeDef && categoryFilter === cat;
+
+                    return (
+                      <div key={cat} className="space-y-1">
+                        <div className="flex items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setExpandedCats((prev) => ({ ...prev, [cat]: !prev[cat] }))
+                            }
+                            aria-expanded={isExpanded}
+                            className={`flex-1 flex items-center justify-between px-2.5 py-2 rounded-xl text-xs font-semibold transition-colors min-w-0 ${
+                              isCatSelected
+                                ? 'bg-zinc-100 dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50'
+                                : 'text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100/80 dark:hover:bg-zinc-800/60'
+                            }`}
+                          >
+                            <span className="flex items-center gap-2.5 min-w-0">
+                              <span
+                                className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 ${meta.iconBox}`}
+                              >
+                                <CatIcon className="w-3.5 h-3.5" />
+                              </span>
+                              <span className="truncate">{t(`short${cat.charAt(0).toUpperCase()}${cat.slice(1)}`)}</span>
+                            </span>
+                            <span className="flex items-center gap-1.5 shrink-0">
+                              <span className="font-mono text-[11px] text-zinc-400 tabular-nums">
+                                {catTools.length}
+                              </span>
+                              <ChevronDown
+                                className={`w-3.5 h-3.5 text-zinc-400 transition-transform duration-150 ${
+                                  isExpanded ? 'rotate-180' : ''
+                                }`}
+                              />
+                            </span>
+                          </button>
+                        </div>
+
+                        {isExpanded && (
+                          <div className="space-y-0.5 ps-2.5 border-s border-zinc-200 dark:border-zinc-800 ms-5">
+                            {catTools.map((tool) => {
+                              const ToolIcon = TOOL_ICONS[tool.id];
+                              const isActiveTool = activeTool === tool.id;
+                              return (
+                                <a
+                                  key={tool.id}
+                                  href={`/${tool.id}`}
+                                  onClick={(e) => {
+                                    if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+                                      e.preventDefault();
+                                      openTool(tool.id);
+                                    }
+                                  }}
+                                  className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs transition-colors ${
+                                    isActiveTool
+                                      ? 'bg-orange-50 text-[#EA580C] dark:bg-orange-950/35 dark:text-orange-400 font-semibold'
+                                      : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100 hover:bg-zinc-100/70 dark:hover:bg-zinc-800/50'
+                                  }`}
+                                >
+                                  <span className="flex items-center gap-2 min-w-0">
+                                    <ToolIcon className="w-3.5 h-3.5 shrink-0 opacity-75" />
+                                    <span className="truncate">{getToolText(tool, lang).shortTitle}</span>
+                                  </span>
+                                </a>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </nav>
+            </>
+          )}
+
+          {/* Rail Privacy Footer */}
+          <div className="p-3 border-t border-zinc-200/80 dark:border-zinc-800/80 shrink-0">
+            {sidebarCollapsed ? (
+              <div
+                className="flex justify-center text-emerald-600 dark:text-emerald-400"
+                title={t('privacyBadge')}
+              >
+                <ShieldCheck className="w-4 h-4" />
+              </div>
+            ) : (
+              <div className="flex items-center justify-between gap-2 text-[11px] text-zinc-500 dark:text-zinc-400 px-1">
+                <span className="inline-flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400 font-medium truncate">
+                  <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+                  <span className="truncate">{t('zeroBytes')}</span>
+                </span>
+                <span className="font-mono text-[10px] opacity-70 shrink-0">Local</span>
+              </div>
+            )}
+          </div>
+        </aside>
+
+        {/* Main Content Column */}
+        <div className="flex-1 flex flex-col min-w-0">
+          {/* Unified Responsive Top Header Bar */}
+          <header className="sticky top-0 z-30 h-14 md:h-16 border-b border-zinc-200/80 dark:border-zinc-800/80 bg-white/85 dark:bg-[#0B0C0F]/85 backdrop-blur-md">
+            <div className="h-full px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
+              {/* Left Zone: Brand on mobile/tablet OR Sidebar Toggle + Breadcrumbs/Categories on Desktop */}
+              <div className="flex items-center gap-3 min-w-0">
+                <button
+                  type="button"
+                  onClick={() => setSidebarCollapsed((c) => !c)}
+                  aria-label={sidebarCollapsed ? t('expandSidebar') : t('collapseSidebar')}
+                  title={sidebarCollapsed ? t('expandSidebar') : t('collapseSidebar')}
+                  className="hidden lg:inline-flex w-9 h-9 items-center justify-center rounded-xl text-zinc-500 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-50 hover:bg-zinc-100 dark:hover:bg-zinc-800/70 transition-colors shrink-0"
+                >
+                  {sidebarCollapsed ? (
+                    <PanelLeftOpen className="w-4.5 h-4.5" />
+                  ) : (
+                    <PanelLeftClose className="w-4.5 h-4.5" />
+                  )}
+                </button>
+
+                {/* Mobile & Tablet Brand Mark */}
+                <a
+                  href="/"
+                  onClick={(e) => {
+                    if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+                      e.preventDefault();
+                      selectCategory('all', false);
+                    }
+                  }}
+                  className="lg:hidden font-display text-lg font-extrabold tracking-tight text-zinc-950 dark:text-zinc-50 inline-flex items-center gap-2 whitespace-nowrap shrink-0"
+                >
+                  <span className="w-7 h-7 rounded-lg bg-orange-50 dark:bg-orange-950/50 border border-orange-200/70 dark:border-orange-900/50 flex items-center justify-center shrink-0">
+                    <OsminogMark className="w-4 h-4" />
+                  </span>
+                  <span>{t('brand')}</span>
+                </a>
+
+                {/* Desktop Contextual Breadcrumbs (when tool active) OR Clean Single-Line Nav Links */}
+                {activeDef ? (
+                  <nav
+                    aria-label="Breadcrumb"
+                    className="hidden lg:flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400 min-w-0"
+                  >
+                    <a
+                      href="/"
+                      onClick={(e) => {
+                        if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+                          e.preventDefault();
+                          selectCategory('all', false);
+                        }
+                      }}
+                      className="hover:text-zinc-950 dark:hover:text-zinc-100 transition-colors whitespace-nowrap shrink-0"
+                    >
+                      {t('allTools')}
+                    </a>
+                    <ChevronRight className="w-3.5 h-3.5 text-zinc-400 shrink-0 rtl:rotate-180" />
+                    <a
+                      href={`/category/${activeDef.category}`}
+                      onClick={(e) => {
+                        if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+                          e.preventDefault();
+                          selectCategory(activeDef.category);
+                        }
+                      }}
+                      className="hover:text-zinc-950 dark:hover:text-zinc-100 transition-colors whitespace-nowrap shrink-0"
+                    >
+                      {t(activeDef.category)}
+                    </a>
+                    <ChevronRight className="w-3.5 h-3.5 text-zinc-400 shrink-0 rtl:rotate-180" />
+                    <span className="font-semibold text-zinc-950 dark:text-zinc-50 truncate max-w-[260px]">
+                      {getToolText(activeDef, lang).title}
+                    </span>
+                  </nav>
+                ) : (
+                  <nav
+                    aria-label={t('categories')}
+                    className="hidden md:flex items-center gap-5 text-xs font-medium text-zinc-600 dark:text-zinc-400"
+                  >
+                    {CATEGORY_ORDER.map((cat) => {
+                      const isActive = categoryFilter === cat;
+                      const shortKey = `short${cat.charAt(0).toUpperCase()}${cat.slice(1)}`;
+                      return (
+                        <a
+                          key={cat}
+                          href={`/category/${cat}`}
+                          onClick={(e) => {
+                            if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+                              e.preventDefault();
+                              selectCategory(isActive ? 'all' : cat);
+                            }
+                          }}
+                          className={`py-1.5 border-b-2 transition-colors whitespace-nowrap shrink-0 ${
+                            isActive
+                              ? 'border-[#EA580C] text-zinc-950 dark:text-zinc-50 font-semibold'
+                              : 'border-transparent hover:text-zinc-950 dark:hover:text-zinc-100'
+                          }`}
+                        >
+                          {t(shortKey)}
+                        </a>
+                      );
+                    })}
+                  </nav>
+                )}
+              </div>
+
+              {/* Right Zone: Search Trigger, Language Dropdown, Theme Switch, Donate CTA */}
+              <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                {/* Command Search Trigger */}
+                <button
+                  type="button"
+                  onClick={() => setPaletteOpen(true)}
+                  aria-label={t('quickSearch')}
+                  className="inline-flex items-center gap-2 px-2.5 sm:px-3 min-h-[36px] text-xs text-zinc-600 dark:text-zinc-300 bg-zinc-100/90 dark:bg-[#13151A] hover:bg-zinc-200/80 dark:hover:bg-zinc-800 border border-zinc-200/80 dark:border-zinc-800 rounded-xl transition-colors whitespace-nowrap shrink-0"
+                >
+                  <Search className="w-3.5 h-3.5 text-zinc-500" />
+                  <span className="hidden sm:inline">{t('quickSearch')}</span>
+                  <span className="hidden md:inline font-mono text-[10px] text-zinc-400 bg-white dark:bg-[#0B0C0F] px-1.5 py-0.5 rounded border border-zinc-200 dark:border-zinc-700">
+                    ⌘K
+                  </span>
+                </button>
+
+                {/* Tablet Services Menu Trigger (md only) */}
+                <button
+                  type="button"
+                  onClick={() => setMobileSheet((prev) => (prev === 'services' ? 'none' : 'services'))}
+                  className="hidden md:inline-flex lg:hidden items-center gap-1.5 px-3 min-h-[36px] text-xs font-medium text-zinc-700 dark:text-zinc-200 bg-zinc-100 dark:bg-[#13151A] border border-zinc-200 dark:border-zinc-800 rounded-xl whitespace-nowrap shrink-0"
+                >
+                  <Menu className="w-3.5 h-3.5" />
+                  <span>{t('services')}</span>
+                </button>
+
+                {/* Desktop/Tablet Language Dropdown */}
+                <div className="relative hidden md:block" ref={langMenuRef}>
+                  <button
+                    type="button"
+                    onClick={() => setLangMenuOpen((v) => !v)}
+                    aria-expanded={langMenuOpen}
+                    aria-label={t('languageLabel')}
+                    className="inline-flex items-center gap-1.5 px-2.5 min-h-[36px] text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800/80 border border-zinc-200/80 dark:border-zinc-800 rounded-xl transition-colors whitespace-nowrap shrink-0"
+                  >
+                    <Globe className="w-3.5 h-3.5 text-zinc-500" />
+                    <span className="uppercase font-mono text-[11px]">{currentLangInfo.code}</span>
+                    <ChevronDown className="w-3 h-3 text-zinc-400" />
+                  </button>
+
+                  {langMenuOpen && (
+                    <div
+                      role="menu"
+                      className="absolute end-0 mt-2 w-44 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#13151A] shadow-xl py-1.5 z-50"
+                    >
+                      {LANGUAGES.map((l) => (
+                        <button
+                          key={l.code}
+                          type="button"
+                          role="menuitem"
+                          onClick={() => {
+                            setLang(l.code);
+                            setLangMenuOpen(false);
+                          }}
+                          className={`w-full px-3 py-2 text-xs flex items-center justify-between gap-2 transition-colors ${
+                            lang === l.code
+                              ? 'bg-orange-50/80 dark:bg-orange-950/30 text-[#EA580C] dark:text-orange-400 font-semibold'
+                              : 'text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800/60'
+                          }`}
+                        >
+                          <span className="flex items-center gap-2 min-w-0">
+                            <span>{l.flag}</span>
+                            <span className="truncate">{l.label}</span>
+                          </span>
+                          {lang === l.code && <Check className="w-3.5 h-3.5 shrink-0" />}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* Desktop/Tablet Theme Switch */}
+                <button
+                  type="button"
+                  onClick={() => setDark((d) => !d)}
+                  aria-label={dark ? t('toggleLightTheme') : t('toggleDarkTheme')}
+                  title={dark ? t('toggleLightTheme') : t('toggleDarkTheme')}
+                  className="hidden md:inline-flex w-9 h-9 items-center justify-center rounded-xl border border-zinc-200/80 dark:border-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800/80 transition-colors shrink-0"
+                >
+                  {dark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-zinc-700" />}
+                </button>
+
+                {/* Primary Donate CTA */}
+                <button
+                  type="button"
+                  onClick={() => setDonateOpen(true)}
+                  className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 min-h-[36px] text-xs font-semibold text-white bg-[#EA580C] hover:bg-[#DC4C06] rounded-xl transition-colors whitespace-nowrap shrink-0 shadow-xs"
+                >
+                  <Heart className="w-3.5 h-3.5 fill-current" />
+                  <span>{t('donateBtn')}</span>
+                </button>
+              </div>
+            </div>
+          </header>
+
+          {/* Main Viewport */}
+          <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-10 pt-6 pb-24 md:pt-8 md:pb-14">
+            {!activeDef ? (
+              <div className="space-y-10">
+                {/* Redesigned Hero Section */}
+                <section className="space-y-6">
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
+                    <div className="lg:col-span-7 flex flex-col justify-center space-y-5">
+                      <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400 tabular-nums">
+                        <span className="text-emerald-700 dark:text-emerald-400 font-semibold">
+                          {t('privacyBadge')}
+                        </span>{' '}
+                        <span aria-hidden="true">·</span> {TOOLS.length} {t('servicesCountSuffix')}
+                      </p>
+
+                      <h1 className="font-display text-3xl sm:text-4xl xl:text-[44px] font-extrabold tracking-tight leading-[1.1] text-balance text-zinc-950 dark:text-zinc-50">
+                        {t('heroTitle')}
+                      </h1>
+
+                      <p className="text-sm sm:text-base text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl">
+                        {t('heroDesc')}
+                      </p>
+
+                      <div className="flex flex-wrap items-center gap-3 pt-1">
+                        <a
+                          href="#catalog"
+                          className="inline-flex items-center justify-center gap-2 px-5 min-h-[44px] text-sm font-semibold text-white bg-[#EA580C] hover:bg-[#DC4C06] rounded-xl transition-colors whitespace-nowrap shrink-0 shadow-xs"
+                        >
+                          <span>{t('selectToolBtn')}</span>
+                          <ArrowDown className="w-4 h-4" />
+                        </a>
+
+                        <button
+                          type="button"
+                          onClick={() => setPaletteOpen(true)}
+                          className="inline-flex items-center justify-center gap-2 px-4 min-h-[44px] text-sm font-medium text-zinc-800 dark:text-zinc-200 bg-white dark:bg-[#13151A] border border-zinc-200 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-600 rounded-xl transition-colors whitespace-nowrap shrink-0"
+                        >
+                          <Search className="w-4 h-4 text-zinc-500" />
+                          <span>{t('quickSearch')}</span>
+                          <span className="hidden sm:inline font-mono text-xs text-zinc-400">⌘K</span>
+                        </button>
+                      </div>
+
+                      {/* Quick Popular Shortcuts — Clean Unboxed Text Links */}
+                      <div className="pt-1 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-zinc-500 dark:text-zinc-400">
+                        <span className="font-medium text-zinc-400 dark:text-zinc-500">
+                          {t('popularTools')}:
+                        </span>
+                        {(
+                          [
+                            { id: 'pdf-to-text', path: '/pdf-to-word', label: t('aliasPdfToWord') },
+                            { id: 'image-compress', path: '/compress-image', label: t('aliasCompressImg') },
+                            { id: 'image-bg-remove', path: '/remove-background', label: t('aliasRemoveBg') },
+                            { id: 'pdf-merge', path: '/merge-pdf', label: t('aliasMergePdf') },
+                            { id: 'qr-studio', path: '/qr-generator', label: t('aliasQrGen') },
+                          ] as const
+                        ).map((item) => (
+                          <a
+                            key={item.id}
+                            href={item.path}
+                            onClick={(e) => {
+                              if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+                                e.preventDefault();
+                                openTool(item.id, item.path);
+                              }
+                            }}
+                            className="inline-flex items-center gap-1 text-zinc-700 dark:text-zinc-300 hover:text-[#EA580C] dark:hover:text-orange-400 hover:underline underline-offset-4 transition-colors whitespace-nowrap"
+                          >
+                            <span>{item.label}</span>
+                            <ArrowUpRight className="w-3 h-3 opacity-60" />
+                          </a>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Interactive Local Workbench Card */}
+                    <div className="lg:col-span-5">
+                      <div className="h-full rounded-2xl border border-zinc-200/90 dark:border-zinc-800 bg-white dark:bg-[#13151A] studio-grid-bg p-5 flex flex-col justify-between gap-4">
+                        <div className="flex items-center justify-between gap-3 border-b border-zinc-200/80 dark:border-zinc-800/80 pb-3.5">
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <span className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                              <HardDrive className="w-4 h-4" />
+                            </span>
+                            <div className="min-w-0">
+                              <p className="text-xs font-semibold text-zinc-950 dark:text-zinc-50 truncate">
+                                {t('localFirst')}
+                              </p>
+                              <p className="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
+                                {t('localFirstSub')}
+                              </p>
+                            </div>
+                          </div>
+                          <span className="font-mono text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 whitespace-nowrap shrink-0 tabular-nums">
+                            {t('zeroBytes')}
+                          </span>
+                        </div>
+
+                        {/* Interactive 5-Category Matrix */}
+                        <div className="space-y-1.5">
+                          {CATEGORY_ORDER.map((cat) => {
+                            const meta = CATEGORY_META[cat];
+                            const CatIcon = meta.icon;
+                            return (
+                              <button
+                                key={cat}
+                                type="button"
+                                onClick={() => selectCategory(cat)}
+                                className="w-full px-3 py-2.5 rounded-xl bg-white/90 dark:bg-[#0B0C0F]/80 hover:bg-zinc-50 dark:hover:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800/80 hover:border-zinc-300 dark:hover:border-zinc-700 flex items-center justify-between gap-3 text-start transition-colors group"
+                              >
+                                <div className="flex items-center gap-2.5 min-w-0">
+                                  <span
+                                    className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${meta.iconBox}`}
+                                  >
+                                    <CatIcon className="w-3.5 h-3.5" />
+                                  </span>
+                                  <div className="min-w-0">
+                                    <p className="text-xs font-semibold text-zinc-950 dark:text-zinc-100 truncate">
+                                      {t(cat)}
+                                    </p>
+                                    <p className="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
+                                      {t(`${cat}Sub`)}
+                                    </p>
+                                  </div>
+                                </div>
+                                <div className="flex items-center gap-2 shrink-0">
+                                  <span className="font-mono text-xs font-medium text-zinc-500 dark:text-zinc-400 tabular-nums">
+                                    {categoryCounts[cat]}
+                                  </span>
+                                  <ArrowUpRight className="w-3.5 h-3.5 text-zinc-300 dark:text-zinc-600 group-hover:text-[#EA580C] transition-colors" />
+                                </div>
+                              </button>
+                            );
+                          })}
+                        </div>
+
+                        <div className="pt-2 border-t border-zinc-200/80 dark:border-zinc-800/80 flex items-center justify-between gap-2 text-[11px] text-zinc-500 dark:text-zinc-400">
+                          <span className="inline-flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400 font-medium">
+                            <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+                            {t('heroBytesZero')}
+                          </span>
+                          <span className="font-mono tabular-nums">WebAssembly · Canvas</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* 3 Core Guarantees Strip */}
+                  <div className="grid grid-cols-1 md:grid-cols-3 rounded-2xl border border-zinc-200/90 dark:border-zinc-800 bg-white dark:bg-[#13151A] divide-y md:divide-y-0 md:divide-x divide-zinc-200/80 dark:divide-zinc-800 overflow-hidden">
+                    <div className="p-4 sm:p-5 flex items-start gap-3.5">
+                      <span className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 bg-emerald-50 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400">
+                        <ShieldCheck className="w-5 h-5" />
+                      </span>
+                      <div className="space-y-1 min-w-0">
+                        <div className="flex items-baseline justify-between gap-2">
+                          <h2 className="text-sm font-semibold text-zinc-950 dark:text-zinc-50">
+                            {t('noServer')}
+                          </h2>
+                          <span className="font-mono text-xs font-semibold text-emerald-600 dark:text-emerald-400 tabular-nums shrink-0">
+                            {t('zeroBytes')}
+                          </span>
+                        </div>
+                        <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
+                          {t('noServerDesc')}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="p-4 sm:p-5 flex items-start gap-3.5">
+                      <span className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 bg-sky-50 text-sky-600 dark:bg-sky-950/60 dark:text-sky-400">
+                        <Wallet className="w-5 h-5" />
+                      </span>
+                      <div className="space-y-1 min-w-0">
+                        <div className="flex items-baseline justify-between gap-2">
+                          <h2 className="text-sm font-semibold text-zinc-950 dark:text-zinc-50">
+                            {t('free')}
+                          </h2>
+                          <span className="font-mono text-xs font-semibold text-sky-600 dark:text-sky-400 tabular-nums shrink-0">
+                            {t('freePrice')}
+                          </span>
+                        </div>
+                        <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
+                          {t('freeDesc')}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="p-4 sm:p-5 flex items-start gap-3.5">
+                      <span className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 bg-amber-50 text-amber-600 dark:bg-amber-950/60 dark:text-amber-400">
+                        <Zap className="w-5 h-5" />
+                      </span>
+                      <div className="space-y-1 min-w-0">
+                        <div className="flex items-baseline justify-between gap-2">
+                          <h2 className="text-sm font-semibold text-zinc-950 dark:text-zinc-50">
+                            {t('noReg')}
+                          </h2>
+                          <span className="font-mono text-xs font-semibold text-amber-600 dark:text-amber-400 tabular-nums shrink-0">
+                            {t('noRegTime')}
+                          </span>
+                        </div>
+                        <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
+                          {t('noRegDesc')}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </section>
+
+                {/* Catalog Controls: Search, Category Tabs, Grid/List View Toggle */}
+                <section id="catalog" className="scroll-mt-24 space-y-4 pt-4 border-t border-zinc-200/80 dark:border-zinc-800/80">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <h2 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-zinc-950 dark:text-zinc-50">
+                        {t('catalogTitle')}
+                      </h2>
+                      <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5 tabular-nums">
+                        {t('footerNotice')}
+                      </p>
+                    </div>
+
+                    {/* Grid / List View Switcher */}
+                    <div className="inline-flex items-center p-1 bg-zinc-100 dark:bg-[#13151A] border border-zinc-200/80 dark:border-zinc-800 rounded-xl">
+                      <button
+                        type="button"
+                        onClick={() => setCatalogView('grid')}
+                        aria-label={t('viewGrid')}
+                        title={t('viewGrid')}
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg transition-colors ${
+                          catalogView === 'grid'
+                            ? 'bg-white dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 shadow-xs'
+                            : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
+                        }`}
+                      >
+                        <LayoutGrid className="w-3.5 h-3.5" />
+                        <span className="hidden sm:inline">{t('viewGrid')}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setCatalogView('list')}
+                        aria-label={t('viewList')}
+                        title={t('viewList')}
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg transition-colors ${
+                          catalogView === 'list'
+                            ? 'bg-white dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 shadow-xs'
+                            : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
+                        }`}
+                      >
+                        <List className="w-3.5 h-3.5" />
+                        <span className="hidden sm:inline">{t('viewList')}</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col lg:flex-row lg:items-center gap-3">
+                    <div className="relative flex-1 max-w-md">
+                      <Search className="w-4 h-4 text-zinc-400 absolute start-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <input
+                        type="text"
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        placeholder={t('searchPlaceholder')}
+                        className="w-full min-h-[42px] ps-10 pe-9 py-2 text-base sm:text-sm bg-white dark:bg-[#13151A] border border-zinc-200 dark:border-zinc-800 rounded-xl focus:outline-none focus:border-[#EA580C]"
+                      />
+                      {searchQuery && (
+                        <button
+                          type="button"
+                          onClick={() => setSearchQuery('')}
+                          aria-label={t('clear')}
+                          className="absolute end-1 top-1/2 -translate-y-1/2 min-w-[38px] min-h-[38px] flex items-center justify-center text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200"
+                        >
+                          <X className="w-4 h-4" />
+                        </button>
+                      )}
+                    </div>
+
+                    <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                      <button
+                        type="button"
+                        onClick={() => selectCategory('all', false)}
+                        className={`inline-flex items-center px-3.5 min-h-[40px] text-xs font-medium rounded-xl whitespace-nowrap shrink-0 transition-colors ${
+                          categoryFilter === 'all'
+                            ? 'bg-[#EA580C] text-white shadow-xs'
+                            : 'bg-white dark:bg-[#13151A] text-zinc-600 dark:text-zinc-400 border border-zinc-200 dark:border-zinc-800 hover:text-zinc-950 dark:hover:text-zinc-100'
+                        }`}
+                      >
+                        {t('all')}{' '}
+                        <span className="font-mono opacity-80 ms-1.5 tabular-nums">{TOOLS.length}</span>
+                      </button>
+
+                      {favoriteTools.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setCategoryFilter((prev) => (prev === 'favorites' ? 'all' : 'favorites'))
+                          }
+                          className={`inline-flex items-center gap-1.5 px-3.5 min-h-[40px] text-xs font-medium rounded-xl whitespace-nowrap shrink-0 transition-colors ${
+                            categoryFilter === 'favorites'
+                              ? 'bg-amber-500 text-white shadow-xs'
+                              : 'bg-white dark:bg-[#13151A] text-amber-600 dark:text-amber-400 border border-zinc-200 dark:border-zinc-800 hover:border-amber-400'
+                          }`}
+                        >
+                          <Star
+                            className={`w-3.5 h-3.5 ${
+                              categoryFilter === 'favorites' ? 'fill-white' : 'fill-amber-400'
+                            }`}
+                          />
+                          <span>{t('favorites')}</span>
+                          <span className="font-mono opacity-80 tabular-nums">
+                            {favoriteTools.length}
+                          </span>
+                        </button>
+                      )}
+
+                      {CATEGORY_ORDER.map((cat) => {
+                        const isActive = categoryFilter === cat;
+                        const shortKey = `short${cat.charAt(0).toUpperCase()}${cat.slice(1)}`;
+                        return (
+                          <button
+                            key={cat}
+                            type="button"
+                            onClick={() => selectCategory(isActive ? 'all' : cat)}
+                            className={`inline-flex items-center px-3.5 min-h-[40px] text-xs font-medium rounded-xl whitespace-nowrap shrink-0 transition-colors ${
+                              isActive
+                                ? 'bg-zinc-950 text-white dark:bg-zinc-100 dark:text-zinc-950'
+                                : 'bg-white dark:bg-[#13151A] text-zinc-600 dark:text-zinc-400 border border-zinc-200 dark:border-zinc-800 hover:text-zinc-950 dark:hover:text-zinc-100'
+                            }`}
+                          >
+                            {t(shortKey)}
+                            <span className="font-mono opacity-70 ms-1.5 tabular-nums">
+                              {categoryCounts[cat]}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </section>
+
+                {/* Recently Opened Tools Quick Bar */}
+                {showRecentBar && recentTools.length > 0 && !searchQuery && (
+                  <section className="flex flex-wrap items-center gap-2">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-500 dark:text-zinc-400 me-1">
+                      <History className="w-3.5 h-3.5" />
+                      {t('recent')}:
+                    </span>
+                    {recentTools.map((tool) => {
+                      const ToolIcon = TOOL_ICONS[tool.id];
+                      return (
+                        <a
+                          key={tool.id}
+                          href={`/${tool.id}`}
+                          onClick={(e) => {
+                            if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+                              e.preventDefault();
+                              openTool(tool.id);
+                            }
+                          }}
+                          className="inline-flex items-center gap-2 px-3 min-h-[36px] bg-white dark:bg-[#13151A] border border-zinc-200 dark:border-zinc-800 hover:border-[#EA580C] dark:hover:border-orange-500 rounded-xl text-xs font-medium text-zinc-800 dark:text-zinc-200 whitespace-nowrap shrink-0 transition-colors"
+                        >
+                          <ToolIcon className="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400" />
+                          <span>{getToolText(tool, lang).shortTitle}</span>
+                        </a>
+                      );
+                    })}
+                  </section>
+                )}
+
+                {/* Directory Sections */}
+                {groupedCategories.length === 0 ? (
+                  <div className="py-16 px-4 text-center border border-zinc-200 dark:border-zinc-800 rounded-2xl bg-white dark:bg-[#13151A]">
+                    <p className="text-sm text-zinc-600 dark:text-zinc-400">
+                      {t('noResults')} «{searchQuery}».
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSearchQuery('');
+                        selectCategory('all', false);
+                      }}
+                      className="mt-4 px-5 min-h-[40px] text-xs font-semibold text-white bg-[#EA580C] hover:bg-[#DC4C06] rounded-xl transition-colors"
+                    >
+                      {t('showAllCategories')}
+                    </button>
+                  </div>
+                ) : (
+                  <div className="space-y-10">
+                    {groupedCategories.map(({ category, items }, sectionIdx) => {
+                      const meta = CATEGORY_META[category];
+                      const CatIcon = meta.icon;
+
+                      return (
+                        <section key={category} className="space-y-4">
+                          <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-zinc-200/80 dark:border-zinc-800/80">
+                            <div className="flex items-center gap-2.5 min-w-0">
+                              <span
+                                className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${meta.iconBox}`}
+                              >
+                                <CatIcon className="w-4 h-4" />
+                              </span>
+                              <span className="font-mono text-xs text-zinc-400 dark:text-zinc-500 tabular-nums">
+                                {String(sectionIdx + 1).padStart(2, '0')}.
+                              </span>
+                              <h2 className="font-display text-lg font-bold text-zinc-950 dark:text-zinc-50 truncate">
+                                <a
+                                  href={`/category/${category}`}
+                                  onClick={(e) => {
+                                    if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+                                      e.preventDefault();
+                                      selectCategory(category);
+                                    }
+                                  }}
+                                  className="hover:text-[#EA580C] dark:hover:text-orange-400 transition-colors"
+                                >
+                                  {t(category)}
+                                </a>
+                              </h2>
+                            </div>
+                            <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                              {t(`${category}Sub`)}{' '}
+                              <span aria-hidden="true">·</span>{' '}
+                              <span className="font-mono tabular-nums">{items.length}</span>
+                            </p>
+                          </div>
+
+                          {catalogView === 'grid' ? (
+                            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
+                              {items.map((tool: ToolDefinition) => {
+                                const ToolIcon = TOOL_ICONS[tool.id];
+                                const isFav = favoriteIds.includes(tool.id);
+                                const loc = getToolText(tool, lang);
+
+                                return (
+                                  <div
+                                    key={tool.id}
+                                    className={`relative group rounded-2xl border border-zinc-200/90 dark:border-zinc-800 bg-white dark:bg-[#13151A] ${meta.hoverBorder} transition-all duration-150`}
+                                  >
+                                    <a
+                                      href={`/${tool.id}`}
+                                      onClick={(e) => {
+                                        if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+                                          e.preventDefault();
+                                          openTool(tool.id);
+                                        }
+                                      }}
+                                      className="p-4.5 text-start flex flex-col justify-between gap-3.5 h-full rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EA580C]"
+                                    >
+                                      <div className="flex items-center justify-between gap-2 w-full pe-7">
+                                        <div className="flex items-center gap-2.5 min-w-0">
+                                          <span
+                                            className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${meta.iconBox}`}
+                                          >
+                                            <ToolIcon className="w-4 h-4" />
+                                          </span>
+                                          <span className="font-mono text-[11px] text-zinc-400 dark:text-zinc-500 truncate">
+                                            {getToolFormats(tool, lang)}
+                                          </span>
+                                        </div>
+                                        <ArrowUpRight
+                                          className={`w-4 h-4 text-zinc-300 dark:text-zinc-600 transition-transform duration-150 shrink-0 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 ${meta.accentText} opacity-65 group-hover:opacity-100`}
+                                        />
+                                      </div>
+
+                                      <div className="space-y-1">
+                                        <h3 className="font-display text-[15px] font-bold text-zinc-950 dark:text-zinc-50 truncate">
+                                          {loc.title}
+                                        </h3>
+                                        <p className="text-[13px] text-zinc-500 dark:text-zinc-400 line-clamp-2 leading-snug">
+                                          {loc.description}
+                                        </p>
+                                      </div>
+                                    </a>
+
+                                    <button
+                                      type="button"
+                                      onClick={(e) => toggleFavorite(tool.id, e)}
+                                      aria-label={isFav ? t('removeFavorite') : t('addFavorite')}
+                                      title={isFav ? t('removeFavorite') : t('addFavorite')}
+                                      className={`absolute top-4 end-3.5 p-1.5 rounded-lg transition-colors ${
+                                        isFav
+                                          ? 'text-amber-500 hover:text-amber-600'
+                                          : 'text-zinc-300 dark:text-zinc-600 hover:text-amber-500 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100'
+                                      }`}
+                                    >
+                                      <Star className={`w-3.5 h-3.5 ${isFav ? 'fill-amber-400' : ''}`} />
+                                    </button>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          ) : (
+                            /* Compact High-Density List View */
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                              {items.map((tool: ToolDefinition) => {
+                                const ToolIcon = TOOL_ICONS[tool.id];
+                                const isFav = favoriteIds.includes(tool.id);
+                                const loc = getToolText(tool, lang);
+
+                                return (
+                                  <div
+                                    key={tool.id}
+                                    className={`group flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl border border-zinc-200/90 dark:border-zinc-800 bg-white dark:bg-[#13151A] ${meta.hoverBorder} transition-colors`}
+                                  >
+                                    <a
+                                      href={`/${tool.id}`}
+                                      onClick={(e) => {
+                                        if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+                                          e.preventDefault();
+                                          openTool(tool.id);
+                                        }
+                                      }}
+                                      className="flex items-center gap-3 min-w-0 flex-1"
+                                    >
+                                      <span
+                                        className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${meta.iconBox}`}
+                                      >
+                                        <ToolIcon className="w-3.5 h-3.5" />
+                                      </span>
+                                      <div className="min-w-0">
+                                        <p className="text-xs font-semibold text-zinc-950 dark:text-zinc-50 truncate">
+                                          {loc.title}
+                                        </p>
+                                        <p className="font-mono text-[10px] text-zinc-400 dark:text-zinc-500 truncate">
+                                          {getToolFormats(tool, lang)}
+                                        </p>
+                                      </div>
+                                    </a>
+
+                                    <div className="flex items-center gap-1 shrink-0">
+                                      <button
+                                        type="button"
+                                        onClick={(e) => toggleFavorite(tool.id, e)}
+                                        aria-label={isFav ? t('removeFavorite') : t('addFavorite')}
+                                        className={`p-1.5 rounded-lg transition-colors ${
+                                          isFav
+                                            ? 'text-amber-500'
+                                            : 'text-zinc-300 dark:text-zinc-600 hover:text-amber-500'
+                                        }`}
+                                      >
+                                        <Star className={`w-3.5 h-3.5 ${isFav ? 'fill-amber-400' : ''}`} />
+                                      </button>
+                                      <ArrowUpRight className="w-3.5 h-3.5 text-zinc-300 dark:text-zinc-600 group-hover:text-[#EA580C] transition-colors" />
+                                    </div>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          )}
+                        </section>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            ) : (
+              /* Redesigned Focused Tool Workspace */
+              <div className="space-y-6">
+                <div className="flex flex-wrap items-center justify-between gap-3">
                   <a
                     href="/"
                     onClick={(e) => {
                       if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
                         e.preventDefault();
-                        selectCategory('all');
+                        selectCategory('all', false);
                       }
                     }}
-                    className={`inline-flex items-center px-3 min-h-[40px] text-xs font-medium rounded-md whitespace-nowrap shrink-0 transition-colors ${
-                      categoryFilter === 'all'
-                        ? 'bg-zinc-950 text-white dark:bg-zinc-100 dark:text-zinc-950'
-                        : 'bg-zinc-100 dark:bg-[#18181B] text-zinc-600 dark:text-zinc-400 border border-transparent dark:border-zinc-800 hover:text-zinc-950 dark:hover:text-zinc-100'
+                    className="inline-flex items-center gap-2 px-3 -ms-3 min-h-[40px] text-xs font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100 rounded-xl transition-colors"
+                  >
+                    <ArrowLeft className="w-4 h-4 rtl:rotate-180" />
+                    {t('backToAll')}
+                  </a>
+
+                  <button
+                    type="button"
+                    onClick={(e) => toggleFavorite(activeDef.id, e)}
+                    className={`inline-flex items-center gap-1.5 px-3 min-h-[36px] text-xs font-medium rounded-xl border transition-colors ${
+                      favoriteIds.includes(activeDef.id)
+                        ? 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800/60'
+                        : 'bg-white dark:bg-[#13151A] text-zinc-600 dark:text-zinc-400 border-zinc-200 dark:border-zinc-800 hover:border-amber-400'
                     }`}
                   >
-                    {t('all')} <span className="font-mono opacity-70 ml-1 tabular-nums">{TOOLS.length}</span>
-                  </a>
-                  {CATEGORY_ORDER.map((cat) => {
-                    const isActive = categoryFilter === cat;
+                    <Star
+                      className={`w-3.5 h-3.5 ${
+                        favoriteIds.includes(activeDef.id) ? 'fill-amber-400 text-amber-500' : ''
+                      }`}
+                    />
+                    <span>
+                      {favoriteIds.includes(activeDef.id) ? t('removeFavorite') : t('addFavorite')}
+                    </span>
+                  </button>
+                </div>
+
+                {/* Horizontal scrollable sibling switcher */}
+                <div className="flex items-center gap-1 p-1 bg-zinc-100/90 dark:bg-[#13151A] border border-zinc-200/80 dark:border-zinc-800 rounded-xl overflow-x-auto no-scrollbar max-w-full">
+                  {siblingTools.map((sib) => {
+                    const SiblingIcon = TOOL_ICONS[sib.id];
+                    const active = sib.id === activeDef.id;
                     return (
                       <a
-                        key={cat}
-                        href={`/category/${cat}`}
+                        key={sib.id}
+                        href={`/${sib.id}`}
                         onClick={(e) => {
                           if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
                             e.preventDefault();
-                            selectCategory(isActive ? 'all' : cat);
+                            openTool(sib.id);
                           }
                         }}
-                        className={`inline-flex items-center px-3 min-h-[40px] text-xs font-medium rounded-md whitespace-nowrap shrink-0 transition-colors ${
-                          isActive
-                            ? 'bg-zinc-950 text-white dark:bg-zinc-100 dark:text-zinc-950'
-                            : 'bg-zinc-100 dark:bg-[#18181B] text-zinc-600 dark:text-zinc-400 border border-transparent dark:border-zinc-800 hover:text-zinc-950 dark:hover:text-zinc-100'
+                        className={`inline-flex items-center gap-2 px-3 min-h-[36px] text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 ${
+                          active
+                            ? 'bg-white dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 border border-zinc-200/80 dark:border-zinc-700 shadow-xs'
+                            : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-200'
                         }`}
                       >
-                        {t(cat)}{' '}
-                        <span className="font-mono opacity-70 ml-1 tabular-nums">
-                          {categoryCounts[cat]}
-                        </span>
+                        <SiblingIcon className={`w-3.5 h-3.5 ${active ? 'text-[#EA580C]' : 'opacity-75'}`} />
+                        <span>{getToolText(sib, lang).shortTitle}</span>
                       </a>
                     );
                   })}
                 </div>
-              </div>
-            </section>
 
-            {/* Recently Opened Tools Quick Bar */}
-            {showRecentBar && recentTools.length > 0 && !searchQuery && (
-              <section className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 text-xs text-zinc-500 dark:text-zinc-400 mr-1">
-                  <History className="w-3.5 h-3.5" />
-                  {t('recent')}:
-                </span>
-                {recentTools.map((tool) => {
-                  const ToolIcon = TOOL_ICONS[tool.id];
+                {(() => {
+                  const ActiveIcon = TOOL_ICONS[activeDef.id];
+                  const meta = CATEGORY_META[activeDef.category];
+                  const loc = getToolText(activeDef, lang);
                   return (
-                    <a
-                      key={tool.id}
-                      href={`/${tool.id}`}
-                      onClick={(e) => {
-                        if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
-                          e.preventDefault();
-                          openTool(tool.id);
-                        }
-                      }}
-                      className="inline-flex items-center gap-2 px-3 min-h-[36px] bg-zinc-50 dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 hover:border-zinc-900 dark:hover:border-zinc-400 rounded-md text-xs font-medium text-zinc-800 dark:text-zinc-200 whitespace-nowrap shrink-0 transition-colors"
-                    >
-                      <ToolIcon className="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400" />
-                      <span>{getToolText(tool, lang).shortTitle}</span>
-                    </a>
-                  );
-                })}
-              </section>
-            )}
-
-            {/* Clean Uniform Directory Sections with Colorful Category Accents */}
-            {groupedCategories.length === 0 ? (
-              <div className="py-16 px-4 text-center border border-zinc-200 dark:border-zinc-800 rounded-lg bg-zinc-50/50 dark:bg-[#18181B]">
-                <p className="text-sm text-zinc-600 dark:text-zinc-400">
-                  {t('noResults')} «{searchQuery}».
-                </p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSearchQuery('');
-                    selectCategory('all');
-                  }}
-                  className="mt-4 px-5 min-h-[40px] text-xs font-medium text-white bg-zinc-950 hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 rounded-md transition-colors"
-                >
-                  {t('showAllCategories')}
-                </button>
-              </div>
-            ) : (
-              <div className="space-y-10">
-                {groupedCategories.map(({ category, items }, sectionIdx) => {
-                  const meta = CATEGORY_META[category];
-                  const CatIcon = meta.icon;
-
-                  return (
-                    <section key={category} className="space-y-3.5">
-                      {/* Simple Section Header with Category Color */}
-                      <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-zinc-200 dark:border-zinc-800">
-                        <div className="flex items-center gap-2.5">
-                          <span
-                            className={`w-7 h-7 rounded-md flex items-center justify-center shrink-0 ${meta.iconBox}`}
-                          >
-                            <CatIcon className="w-4 h-4" />
-                          </span>
-                          <span className="font-mono text-xs text-zinc-400 dark:text-zinc-500 tabular-nums">
-                            {String(sectionIdx + 1).padStart(2, '0')}.
-                          </span>
-                          <h2 className="text-lg font-semibold text-zinc-950 dark:text-zinc-50">
-                            <a
-                              href={`/category/${category}`}
-                              onClick={(e) => {
-                                if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
-                                  e.preventDefault();
-                                  selectCategory(category);
-                                }
-                              }}
-                              className="hover:underline"
-                            >
-                              {t(category)}
-                            </a>
-                          </h2>
-                        </div>
+                    <div className="p-5 rounded-2xl border border-zinc-200/90 dark:border-zinc-800 bg-white dark:bg-[#13151A] flex items-start gap-4">
+                      <div
+                        className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${meta.iconBox}`}
+                      >
+                        <ActiveIcon className="w-5 h-5" />
+                      </div>
+                      <div className="min-w-0">
                         <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                          {t(`${category}Sub`)} ·{' '}
-                          <span className="font-mono tabular-nums">{items.length}</span>
+                          {loc.categoryLabel} <span aria-hidden="true">·</span>{' '}
+                          <span className="font-mono">{getToolFormats(activeDef, lang)}</span>
+                        </p>
+                        <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-zinc-950 dark:text-zinc-50 mt-0.5 text-balance">
+                          {loc.title}
+                        </h1>
+                        <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-1">
+                          {loc.description}
                         </p>
                       </div>
-
-                      {/* Uniform Flat Grid */}
-                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
-                        {items.map((tool: ToolDefinition) => {
-                          const ToolIcon = TOOL_ICONS[tool.id];
-                          const isFav = favoriteIds.includes(tool.id);
-
-                          return (
-                            <div
-                              key={tool.id}
-                              className={`relative group rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181B] ${meta.hoverBorder} transition-colors`}
-                            >
-                              <a
-                                href={`/${tool.id}`}
-                                onClick={(e) => {
-                                  if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
-                                    e.preventDefault();
-                                    openTool(tool.id);
-                                  }
-                                }}
-                                className="p-4 text-left flex flex-col justify-between gap-3 h-full rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EA580C]"
-                              >
-                                <div className="flex items-center justify-between gap-2 w-full pe-7">
-                                  <div className="flex items-center gap-2.5 min-w-0">
-                                    <span
-                                      className={`w-7 h-7 rounded-md flex items-center justify-center shrink-0 ${meta.iconBox}`}
-                                    >
-                                      <ToolIcon className="w-3.5 h-3.5" />
-                                    </span>
-                                    <span className="font-mono text-[11px] text-zinc-400 dark:text-zinc-500 truncate">
-                                      {getToolFormats(tool, lang)}
-                                    </span>
-                                  </div>
-                                  <ArrowUpRight
-                                    className={`w-3.5 h-3.5 text-zinc-300 dark:text-zinc-600 transition-colors shrink-0 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 ${meta.accentText} opacity-65 group-hover:opacity-100`}
-                                  />
-                                </div>
-
-                                <div className="space-y-1">
-                                  <h3 className="text-[15px] font-semibold text-zinc-950 dark:text-zinc-50 truncate">
-                                    {getToolText(tool, lang).title}
-                                  </h3>
-                                  <p className="text-[13px] text-zinc-500 dark:text-zinc-400 line-clamp-2 leading-snug">
-                                    {getToolText(tool, lang).description}
-                                  </p>
-                                </div>
-                              </a>
-
-                              <button
-                                type="button"
-                                onClick={(e) => toggleFavorite(tool.id, e)}
-                                aria-label={isFav ? `${t('favorites')} — ${getToolText(tool, lang).title}` : t('favorites')}
-                                title={t('favorites')}
-                                className={`absolute top-3.5 end-3 p-1 rounded-md transition-colors ${
-                                  isFav
-                                    ? 'text-amber-500 hover:text-amber-600'
-                                    : 'text-zinc-300 dark:text-zinc-600 hover:text-amber-500 opacity-0 group-hover:opacity-100 focus:opacity-100'
-                                }`}
-                              >
-                                <Star className={`w-3.5 h-3.5 ${isFav ? 'fill-amber-400' : ''}`} />
-                              </button>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </section>
+                    </div>
                   );
-                })}
+                })()}
+
+                <ToolErrorBoundary
+                  resetKey={activeDef.id}
+                  errorText={t('toolLoadError')}
+                  retryText={t('retry')}
+                >
+                  <Suspense
+                    fallback={
+                      <div className="p-10 text-center border border-zinc-200 dark:border-zinc-800 rounded-2xl bg-white dark:bg-[#13151A] text-xs text-zinc-500">
+                        {t('loading')}
+                      </div>
+                    }
+                  >
+                    {renderActiveTool(activeDef.id)}
+                  </Suspense>
+                </ToolErrorBoundary>
+
+                {/* SEO Info & Related Links Section */}
+                <section
+                  aria-label={getToolText(activeDef, lang).title}
+                  className="mt-8 pt-6 border-t border-zinc-200/80 dark:border-zinc-800/80 space-y-5"
+                >
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <div className="p-4 rounded-xl border border-zinc-200/90 dark:border-zinc-800 bg-white dark:bg-[#13151A]">
+                      <h2 className="text-xs font-semibold text-zinc-950 dark:text-zinc-100">
+                        {t('noServer')}
+                      </h2>
+                      <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1 leading-relaxed">
+                        {t('noServerDesc')}
+                      </p>
+                    </div>
+                    <div className="p-4 rounded-xl border border-zinc-200/90 dark:border-zinc-800 bg-white dark:bg-[#13151A]">
+                      <h2 className="text-xs font-semibold text-zinc-950 dark:text-zinc-100">
+                        {t('free')}
+                      </h2>
+                      <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1 leading-relaxed">
+                        {t('freeDesc')}
+                      </p>
+                    </div>
+                    <div className="p-4 rounded-xl border border-zinc-200/90 dark:border-zinc-800 bg-white dark:bg-[#13151A]">
+                      <h2 className="text-xs font-semibold text-zinc-950 dark:text-zinc-100">
+                        {getToolFormats(activeDef, lang)}
+                      </h2>
+                      <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1 leading-relaxed">
+                        {getToolText(activeDef, lang).description}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
+                    <span className="text-zinc-500 dark:text-zinc-400 font-medium">{t('popularTools')}:</span>
+                    {(
+                      [
+                        { id: 'pdf-to-text', path: '/pdf-to-word', label: t('aliasPdfToWord') },
+                        { id: 'word-to-pdf', path: '/word-to-pdf', label: t('aliasWordToPdf') },
+                        { id: 'pdf-merge', path: '/merge-pdf', label: t('aliasMergePdf') },
+                        { id: 'pdf-compress', path: '/compress-pdf', label: t('aliasCompressPdf') },
+                        { id: 'pdf-to-images', path: '/pdf-to-jpg', label: t('aliasPdfToJpg') },
+                        { id: 'image-bg-remove', path: '/remove-background', label: t('aliasRemoveBg') },
+                      ] as const
+                    ).map((link) => (
+                      <a
+                        key={link.id}
+                        href={link.path}
+                        onClick={(e) => {
+                          if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+                            e.preventDefault();
+                            openTool(link.id, link.path);
+                          }
+                        }}
+                        className="text-zinc-600 dark:text-zinc-300 hover:text-[#EA580C] dark:hover:text-orange-400 hover:underline underline-offset-4 transition-colors"
+                      >
+                        {link.label}
+                      </a>
+                    ))}
+                  </div>
+                </section>
               </div>
             )}
-          </div>
-        ) : (
-          /* Clean Focused Tool Workspace */
-          <div className="space-y-6">
-            <div className="flex items-center justify-between gap-3">
-              <a
-                href="/"
-                onClick={(e) => {
-                  if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
-                    e.preventDefault();
-                    selectCategory('all');
-                  }
-                }}
-                className="inline-flex items-center gap-2 px-3 -ms-3 min-h-[44px] text-xs font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100 rounded-md transition-colors"
-              >
-                <ArrowLeft className="w-4 h-4" />
-                {t('backToAll')}
-              </a>
-            </div>
+          </main>
 
-            {/* Horizontal scrollable sibling switcher */}
-            <div className="flex items-center gap-1 p-1 bg-zinc-100 dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 rounded-lg overflow-x-auto no-scrollbar max-w-full">
-              {siblingTools.map((sib) => {
-                const SiblingIcon = TOOL_ICONS[sib.id];
-                return (
+          {/* Clean Footer */}
+          <footer className="hidden md:block border-t border-zinc-200/80 dark:border-zinc-800/80 py-7 mt-auto bg-white/60 dark:bg-[#13151A]/40">
+            <div className="max-w-6xl mx-auto px-6 lg:px-10 space-y-3 text-xs text-zinc-500 dark:text-zinc-400">
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <span className="inline-flex items-center gap-2 font-semibold text-zinc-950 dark:text-zinc-100">
+                  <OsminogMark className="w-4 h-4" />
+                  <span>
+                    {t('brand')} · {t('localFirst')}
+                  </span>
+                </span>
+                <span>{t('footerNotice')}</span>
+              </div>
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[11px] text-zinc-400 dark:text-zinc-500">
+                {(
+                  [
+                    { id: 'pdf-to-text', path: '/pdf-to-word', label: t('aliasPdfToWord') },
+                    { id: 'pdf-to-images', path: '/pdf-to-jpg', label: t('aliasPdfToJpg') },
+                    { id: 'images-to-pdf', path: '/jpg-to-pdf', label: t('aliasJpgToPdf') },
+                    { id: 'pdf-merge', path: '/merge-pdf', label: t('aliasMergePdf') },
+                    { id: 'pdf-compress', path: '/compress-pdf', label: t('aliasCompressPdf') },
+                    { id: 'image-bg-remove', path: '/remove-background', label: t('aliasRemoveBg') },
+                    { id: 'image-compress', path: '/compress-image', label: t('aliasCompressImg') },
+                    { id: 'qr-studio', path: '/qr-generator', label: t('aliasQrGen') },
+                  ] as const
+                ).map((item) => (
                   <a
-                    key={sib.id}
-                    href={`/${sib.id}`}
+                    key={item.id}
+                    href={item.path}
                     onClick={(e) => {
                       if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
                         e.preventDefault();
-                        openTool(sib.id);
+                        openTool(item.id, item.path);
                       }
                     }}
-                    className={`inline-flex items-center gap-2 px-3 min-h-[38px] text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
-                      sib.id === activeDef.id
-                        ? 'bg-white dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 border border-zinc-200 dark:border-zinc-700'
-                        : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-200'
-                    }`}
+                    className="hover:text-zinc-900 dark:hover:text-zinc-200 transition-colors"
                   >
-                    <SiblingIcon className="w-3.5 h-3.5 opacity-75" />
-                    <span>{getToolText(sib, lang).shortTitle}</span>
+                    {item.label}
                   </a>
-                );
-              })}
+                ))}
+              </div>
             </div>
+          </footer>
+        </div>
 
-            {(() => {
-              const ActiveIcon = TOOL_ICONS[activeDef.id];
+        {/* Mobile Fixed Bottom Navigation Bar */}
+        <nav
+          aria-label={t('mobileNavAria')}
+          className="fixed bottom-0 left-0 right-0 z-40 md:hidden bg-white/95 dark:bg-[#13151A]/95 backdrop-blur-md border-t border-zinc-200 dark:border-zinc-800 pb-safe"
+        >
+          <div className="grid grid-cols-5 h-14 items-center">
+            {(
+              [
+                { id: 'home', label: t('homeShort'), icon: LayoutGrid },
+                { id: 'services', label: t('services'), icon: Menu },
+                { id: 'search', label: t('search'), icon: Search },
+                { id: 'recent', label: t('recent'), icon: History },
+                { id: 'settings', label: t('settings'), icon: Settings },
+              ] as const
+            ).map(({ id, label, icon: Icon }) => {
+              const active =
+                (id === 'home' && mobileSheet === 'none' && !paletteOpen && !activeTool) ||
+                (id === 'services' && mobileSheet === 'services') ||
+                (id === 'search' && paletteOpen) ||
+                (id === 'recent' && mobileSheet === 'recent') ||
+                (id === 'settings' && mobileSheet === 'settings');
+
+              const handleClick = () => {
+                if (id === 'home') {
+                  setPaletteOpen(false);
+                  selectCategory('all', false);
+                } else if (id === 'services') {
+                  setPaletteOpen(false);
+                  setMobileSheet((prev) => (prev === 'services' ? 'none' : 'services'));
+                } else if (id === 'search') {
+                  setMobileSheet('none');
+                  setPaletteOpen((prev) => !prev);
+                } else if (id === 'recent') {
+                  setPaletteOpen(false);
+                  setMobileSheet((prev) => (prev === 'recent' ? 'none' : 'recent'));
+                } else if (id === 'settings') {
+                  setPaletteOpen(false);
+                  setMobileSheet((prev) => (prev === 'settings' ? 'none' : 'settings'));
+                }
+              };
+
               return (
-                <div className="pb-5 border-b border-zinc-200 dark:border-zinc-800 flex items-start gap-3.5">
-                  <div className="w-10 h-10 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-[#18181B] flex items-center justify-center shrink-0">
-                    <ActiveIcon className="w-5 h-5 text-zinc-700 dark:text-zinc-300" />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                      {getToolText(activeDef, lang).categoryLabel} · <span className="font-mono">{getToolFormats(activeDef, lang)}</span>
-                    </p>
-                    <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-zinc-950 dark:text-zinc-50 mt-0.5">
-                      {getToolText(activeDef, lang).title}
-                    </h1>
-                    <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-1">
-                      {getToolText(activeDef, lang).description}
-                    </p>
-                  </div>
-                </div>
+                <button
+                  key={id}
+                  type="button"
+                  onClick={handleClick}
+                  className={`relative h-full flex flex-col items-center justify-center gap-0.5 transition-colors ${
+                    active
+                      ? 'text-[#EA580C] dark:text-[#FB923C]'
+                      : 'text-zinc-500 dark:text-zinc-400'
+                  }`}
+                >
+                  {active && (
+                    <span className="absolute top-0 inset-x-4 h-0.5 rounded-full bg-[#EA580C] dark:bg-[#FB923C]" />
+                  )}
+                  <Icon className="w-5 h-5" />
+                  <span className="text-[10px] font-medium leading-none truncate max-w-full px-1">
+                    {label}
+                  </span>
+                </button>
               );
-            })()}
-
-            <ToolErrorBoundary
-              resetKey={activeDef.id}
-              errorText={t('toolLoadError')}
-              retryText={t('retry')}
-            >
-              <Suspense
-                fallback={
-                  <div className="p-10 text-center border border-zinc-200 dark:border-zinc-800 rounded-lg bg-white dark:bg-[#18181B] text-xs text-zinc-500">
-                    {t('loading')}
-                  </div>
-                }
-              >
-                {renderActiveTool(activeDef.id)}
-              </Suspense>
-            </ToolErrorBoundary>
-
-            {/* SEO Info & Related Links Section */}
-            <section
-              aria-label={getToolText(activeDef, lang).title}
-              className="mt-8 pt-6 border-t border-zinc-200 dark:border-zinc-800 space-y-5"
-            >
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                <div className="p-4 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-[#18181B]">
-                  <h2 className="text-xs font-semibold text-zinc-950 dark:text-zinc-100">
-                    {t('noServer')}
-                  </h2>
-                  <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1 leading-relaxed">
-                    {t('noServerDesc')}
-                  </p>
-                </div>
-                <div className="p-4 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-[#18181B]">
-                  <h2 className="text-xs font-semibold text-zinc-950 dark:text-zinc-100">
-                    {t('free')}
-                  </h2>
-                  <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1 leading-relaxed">
-                    {t('freeDesc')}
-                  </p>
-                </div>
-                <div className="p-4 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-[#18181B]">
-                  <h2 className="text-xs font-semibold text-zinc-950 dark:text-zinc-100">
-                    {getToolFormats(activeDef, lang)}
-                  </h2>
-                  <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1 leading-relaxed">
-                    {getToolText(activeDef, lang).description}
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2 text-xs">
-                <span className="text-zinc-500 dark:text-zinc-400 font-medium">{t('brand')}:</span>
-                <a
-                  href="/pdf-to-word"
-                  onClick={(e) => {
-                    if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
-                      e.preventDefault();
-                      openTool('pdf-to-text', '/pdf-to-word');
-                    }
-                  }}
-                  className="px-2.5 py-1 rounded border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-300 hover:border-zinc-400 transition-colors"
-                >
-                  {t('aliasPdfToWord')}
-                </a>
-                <a
-                  href="/word-to-pdf"
-                  onClick={(e) => {
-                    if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
-                      e.preventDefault();
-                      openTool('word-to-pdf');
-                    }
-                  }}
-                  className="px-2.5 py-1 rounded border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-300 hover:border-zinc-400 transition-colors"
-                >
-                  {t('aliasWordToPdf')}
-                </a>
-                <a
-                  href="/merge-pdf"
-                  onClick={(e) => {
-                    if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
-                      e.preventDefault();
-                      openTool('pdf-merge', '/merge-pdf');
-                    }
-                  }}
-                  className="px-2.5 py-1 rounded border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-300 hover:border-zinc-400 transition-colors"
-                >
-                  {t('aliasMergePdf')}
-                </a>
-                <a
-                  href="/compress-pdf"
-                  onClick={(e) => {
-                    if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
-                      e.preventDefault();
-                      openTool('pdf-compress', '/compress-pdf');
-                    }
-                  }}
-                  className="px-2.5 py-1 rounded border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-300 hover:border-zinc-400 transition-colors"
-                >
-                  {t('aliasCompressPdf')}
-                </a>
-                <a
-                  href="/pdf-to-jpg"
-                  onClick={(e) => {
-                    if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
-                      e.preventDefault();
-                      openTool('pdf-to-images', '/pdf-to-jpg');
-                    }
-                  }}
-                  className="px-2.5 py-1 rounded border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-300 hover:border-zinc-400 transition-colors"
-                >
-                  {t('aliasPdfToJpg')}
-                </a>
-                <a
-                  href="/remove-background"
-                  onClick={(e) => {
-                    if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
-                      e.preventDefault();
-                      openTool('image-bg-remove', '/remove-background');
-                    }
-                  }}
-                  className="px-2.5 py-1 rounded border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-300 hover:border-zinc-400 transition-colors"
-                >
-                  {t('aliasRemoveBg')}
-                </a>
-              </div>
-            </section>
+            })}
           </div>
-        )}
-      </main>
+        </nav>
 
-      <footer className="hidden md:block border-t border-zinc-200 dark:border-zinc-800 py-6 mt-auto relative z-10">
-        <div className="max-w-[1140px] mx-auto px-6 space-y-3 text-xs text-zinc-500 dark:text-zinc-400">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <span className="inline-flex items-center gap-2 font-semibold text-zinc-950 dark:text-zinc-100">
-              <OsminogMark className="w-4 h-4" />
-              <span>{t('brand')} · {t('localFirst')}</span>
-            </span>
-            <span>{t('footerNotice')}</span>
-          </div>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-zinc-400 dark:text-zinc-500">
-            <a
-              href="/pdf-to-word"
-              onClick={(e) => {
-                if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
-                  e.preventDefault();
-                  openTool('pdf-to-text', '/pdf-to-word');
-                }
-              }}
-              className="hover:text-zinc-900 dark:hover:text-zinc-200 transition-colors"
-            >
-              {t('aliasPdfToWord')}
-            </a>
-            <a
-              href="/pdf-to-jpg"
-              onClick={(e) => {
-                if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
-                  e.preventDefault();
-                  openTool('pdf-to-images', '/pdf-to-jpg');
-                }
-              }}
-              className="hover:text-zinc-900 dark:hover:text-zinc-200 transition-colors"
-            >
-              {t('aliasPdfToJpg')}
-            </a>
-            <a
-              href="/jpg-to-pdf"
-              onClick={(e) => {
-                if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
-                  e.preventDefault();
-                  openTool('images-to-pdf', '/jpg-to-pdf');
-                }
-              }}
-              className="hover:text-zinc-900 dark:hover:text-zinc-200 transition-colors"
-            >
-              {t('aliasJpgToPdf')}
-            </a>
-            <a
-              href="/merge-pdf"
-              onClick={(e) => {
-                if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
-                  e.preventDefault();
-                  openTool('pdf-merge', '/merge-pdf');
-                }
-              }}
-              className="hover:text-zinc-900 dark:hover:text-zinc-200 transition-colors"
-            >
-              {t('aliasMergePdf')}
-            </a>
-            <a
-              href="/compress-pdf"
-              onClick={(e) => {
-                if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
-                  e.preventDefault();
-                  openTool('pdf-compress', '/compress-pdf');
-                }
-              }}
-              className="hover:text-zinc-900 dark:hover:text-zinc-200 transition-colors"
-            >
-              {t('aliasCompressPdf')}
-            </a>
-            <a
-              href="/remove-background"
-              onClick={(e) => {
-                if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
-                  e.preventDefault();
-                  openTool('image-bg-remove', '/remove-background');
-                }
-              }}
-              className="hover:text-zinc-900 dark:hover:text-zinc-200 transition-colors"
-            >
-              {t('aliasRemoveBg')}
-            </a>
-            <a
-              href="/compress-image"
-              onClick={(e) => {
-                if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
-                  e.preventDefault();
-                  openTool('image-compress', '/compress-image');
-                }
-              }}
-              className="hover:text-zinc-900 dark:hover:text-zinc-200 transition-colors"
-            >
-              {t('aliasCompressImg')}
-            </a>
-            <a
-              href="/qr-generator"
-              onClick={(e) => {
-                if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
-                  e.preventDefault();
-                  openTool('qr-studio', '/qr-generator');
-                }
-              }}
-              className="hover:text-zinc-900 dark:hover:text-zinc-200 transition-colors"
-            >
-              {t('aliasQrGen')}
-            </a>
-          </div>
-        </div>
-      </footer>
+        <Suspense fallback={null}>
+          {mobileSheet === 'services' && (
+            <MobileServicesMenu
+              open={true}
+              onClose={() => setMobileSheet('none')}
+              activeTool={activeTool}
+              onSelectTool={(id) => openTool(id)}
+              onSelectCategory={(cat) => selectCategory(cat)}
+              categories={CATEGORY_ORDER.map((id) => ({
+                id,
+                title: t(id),
+                subtitle: t(`${id}Sub`),
+                icon: CATEGORY_META[id].icon,
+                iconBox: CATEGORY_META[id].iconBox,
+              }))}
+              toolIcons={TOOL_ICONS}
+            />
+          )}
+
+          {mobileSheet === 'recent' && (
+            <MobileRecentSheet
+              open={true}
+              onClose={() => setMobileSheet('none')}
+              recentTools={recentTools}
+              onSelectTool={(id) => openTool(id)}
+              onOpenServices={() => setMobileSheet('services')}
+              onClearHistory={clearHistory}
+              toolIcons={TOOL_ICONS}
+            />
+          )}
+
+          {mobileSheet === 'settings' && (
+            <MobileSettingsSheet
+              open={true}
+              onClose={() => setMobileSheet('none')}
+              dark={dark}
+              onToggleDark={setDark}
+              showRecentBar={showRecentBar}
+              onToggleShowRecentBar={setShowRecentBar}
+              recentCount={recentIds.length}
+              onClearHistory={clearHistory}
+              lang={lang}
+              onSelectLang={setLang}
+            />
+          )}
+
+          {paletteOpen && (
+            <CommandPalette
+              open={true}
+              onClose={() => setPaletteOpen(false)}
+              onSelect={(id) => openTool(id)}
+            />
+          )}
+
+          {donateOpen && (
+            <DonateModal
+              open={true}
+              onClose={() => setDonateOpen(false)}
+            />
+          )}
+        </Suspense>
       </div>
-
-      {/* Mobile Fixed Bottom Navigation Bar — Exact 5 Buttons */}
-      <nav
-        aria-label={t('mobileNavAria')}
-        className="fixed bottom-0 left-0 right-0 z-40 md:hidden bg-white dark:bg-[#111113] border-t border-zinc-200 dark:border-zinc-800 pb-safe"
-      >
-        <div className="grid grid-cols-5 h-14 items-center">
-          {(
-            [
-              { id: 'home', label: t('homeShort'), icon: LayoutGrid },
-              { id: 'services', label: t('services'), icon: Menu },
-              { id: 'search', label: t('search'), icon: Search },
-              { id: 'recent', label: t('recent'), icon: History },
-              { id: 'settings', label: t('settings'), icon: Settings },
-            ] as const
-          ).map(({ id, label, icon: Icon }) => {
-            const active =
-              (id === 'home' && mobileSheet === 'none' && !paletteOpen && !activeTool) ||
-              (id === 'services' && mobileSheet === 'services') ||
-              (id === 'search' && paletteOpen) ||
-              (id === 'recent' && mobileSheet === 'recent') ||
-              (id === 'settings' && mobileSheet === 'settings');
-
-            const handleClick = () => {
-              if (id === 'home') {
-                setPaletteOpen(false);
-                selectCategory('all');
-              } else if (id === 'services') {
-                setPaletteOpen(false);
-                setMobileSheet((prev) => (prev === 'services' ? 'none' : 'services'));
-              } else if (id === 'search') {
-                setMobileSheet('none');
-                setPaletteOpen((prev) => !prev);
-              } else if (id === 'recent') {
-                setPaletteOpen(false);
-                setMobileSheet((prev) => (prev === 'recent' ? 'none' : 'recent'));
-              } else if (id === 'settings') {
-                setPaletteOpen(false);
-                setMobileSheet((prev) => (prev === 'settings' ? 'none' : 'settings'));
-              }
-            };
-
-            return (
-              <button
-                key={id}
-                type="button"
-                onClick={handleClick}
-                className={`relative h-full flex flex-col items-center justify-center gap-0.5 transition-colors ${
-                  active
-                    ? 'text-[#EA580C] dark:text-[#FB923C]'
-                    : 'text-zinc-500 dark:text-zinc-400'
-                }`}
-              >
-                {active && (
-                  <span className="absolute top-0 inset-x-3 h-0.5 bg-[#EA580C] dark:bg-[#FB923C]" />
-                )}
-                <Icon className="w-5 h-5" />
-                <span className="text-[10px] font-medium leading-none truncate max-w-full px-1">
-                  {label}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </nav>
-
-      <Suspense fallback={null}>
-        {mobileSheet === 'services' && (
-          <MobileServicesMenu
-            open={true}
-            onClose={() => setMobileSheet('none')}
-            activeTool={activeTool}
-            onSelectTool={(id) => openTool(id)}
-            onSelectCategory={(cat) => selectCategory(cat)}
-            categories={CATEGORY_ORDER.map((id) => ({
-              id,
-              title: t(id),
-              subtitle: t(`${id}Sub`),
-              icon: CATEGORY_META[id].icon,
-              iconBox: CATEGORY_META[id].iconBox,
-            }))}
-            toolIcons={TOOL_ICONS}
-          />
-        )}
-
-        {mobileSheet === 'recent' && (
-          <MobileRecentSheet
-            open={true}
-            onClose={() => setMobileSheet('none')}
-            recentTools={recentTools}
-            onSelectTool={(id) => openTool(id)}
-            onOpenServices={() => setMobileSheet('services')}
-            onClearHistory={clearHistory}
-            toolIcons={TOOL_ICONS}
-          />
-        )}
-
-        {mobileSheet === 'settings' && (
-          <MobileSettingsSheet
-            open={true}
-            onClose={() => setMobileSheet('none')}
-            dark={dark}
-            onToggleDark={setDark}
-            showRecentBar={showRecentBar}
-            onToggleShowRecentBar={setShowRecentBar}
-            recentCount={recentIds.length}
-            onClearHistory={clearHistory}
-            lang={lang}
-            onSelectLang={setLang}
-          />
-        )}
-
-        {paletteOpen && (
-          <CommandPalette
-            open={true}
-            onClose={() => setPaletteOpen(false)}
-            onSelect={(id) => openTool(id)}
-          />
-        )}
-
-        {donateOpen && (
-          <DonateModal
-            open={true}
-            onClose={() => setDonateOpen(false)}
-          />
-        )}
-      </Suspense>
-    </div>
     </LangContext.Provider>
   );
 }

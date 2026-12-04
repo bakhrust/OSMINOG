@@ -65,7 +65,16 @@ export type ToolId =
   | 'text-slug'
   | 'text-typograf'
   | 'markdown-editor'
-  | 'unit-converter';
+  | 'unit-converter'
+  | 'heic-converter'
+  | 'svg-minifier'
+  | 'audio-studio'
+  | 'video-studio'
+  | 'pdf-diff'
+  | 'pdf-censor'
+  | 'code-minifier'
+  | 'resume-builder'
+  | 'hash-checker';
 
 import { TOOL_EXTRA_TRANSLATIONS, type ExtraLang } from './toolTranslations.ts';
 
@@ -1498,6 +1507,168 @@ export const TOOLS: ToolDefinition[] = [
         shortTitle: 'Unit Converter',
         description: 'Instant conversion between px/rem, data size, length, temperature, and time.',
         categoryLabel: 'Design',
+      },
+    },
+  },
+  {
+    id: 'heic-converter',
+    title: 'Конвертер HEIC → JPG / PNG',
+    shortTitle: 'HEIC Конвертер',
+    category: 'images',
+    categoryLabel: 'Фото и изображения',
+    description: 'Быстрое открытие и конвертация фотографий Apple HEIC/HEIF в стандартные JPEG, PNG и WebP.',
+    formats: 'HEIC / JPEG / PNG',
+    keywords: ['heic', 'heif', 'iphone', 'конвертер', 'фото'],
+    translations: {
+      en: {
+        title: 'HEIC to JPG / PNG Converter',
+        shortTitle: 'HEIC Converter',
+        description: 'Convert Apple HEIC/HEIF photos to standard JPEG, PNG, and WebP instantly.',
+        categoryLabel: 'Photos & Images',
+      },
+    },
+  },
+  {
+    id: 'svg-minifier',
+    title: 'Минификатор и оптимизатор SVG',
+    shortTitle: 'SVG Оптимизатор',
+    category: 'design',
+    categoryLabel: 'Дизайн и текст',
+    description: 'Удаление лишних тегов, комментариев и путей в SVG, экспорт в CSS background и Data URI.',
+    formats: 'SVG / CSS / Data URI',
+    keywords: ['svg', 'minifier', 'optimizer', 'вектор', 'иконки'],
+    translations: {
+      en: {
+        title: 'SVG Minifier & Optimizer',
+        shortTitle: 'SVG Minifier',
+        description: 'Clean SVG code, strip comments and attributes, export to CSS background & Data URI.',
+        categoryLabel: 'Design',
+      },
+    },
+  },
+  {
+    id: 'audio-studio',
+    title: 'Аудио плеер и инструменты',
+    shortTitle: 'Аудио Студия',
+    category: 'dev',
+    categoryLabel: 'Код и данные',
+    description: 'Прослушивание, регулировка скорости и громкости аудиофайлов прямо в браузере.',
+    formats: 'MP3 / WAV / OGG',
+    keywords: ['audio', 'mp3', 'wav', 'sound', 'аудио', 'музыка'],
+    translations: {
+      en: {
+        title: 'Audio Player & Studio',
+        shortTitle: 'Audio Studio',
+        description: 'Playback, speed adjustment and volume controls for audio files directly in browser.',
+        categoryLabel: 'Code & Data',
+      },
+    },
+  },
+  {
+    id: 'video-studio',
+    title: 'Видео сжатие и превью',
+    shortTitle: 'Видео Студия',
+    category: 'images',
+    categoryLabel: 'Фото и изображения',
+    description: 'Предпросмотр, настройка разрешения и локальное сжатие видеофайлов.',
+    formats: 'MP4 / WebM / MOV',
+    keywords: ['video', 'mp4', 'webm', 'видео', 'сжатие'],
+    translations: {
+      en: {
+        title: 'Video Studio & Compressor',
+        shortTitle: 'Video Studio',
+        description: 'Preview, resolution scaling and compression for video files locally.',
+        categoryLabel: 'Photos & Images',
+      },
+    },
+  },
+  {
+    id: 'pdf-diff',
+    title: 'Сравнение двух PDF',
+    shortTitle: 'Сравнение PDF',
+    category: 'pdf',
+    categoryLabel: 'PDF-документы',
+    description: 'Параллельное сравнение текста двух PDF-документов для поиска изменений.',
+    formats: 'PDF / Текст',
+    keywords: ['pdf', 'diff', 'compare', 'сравнение', 'документы'],
+    translations: {
+      en: {
+        title: 'Compare Two PDFs (Diff)',
+        shortTitle: 'PDF Diff',
+        description: 'Side-by-side text comparison of two PDF documents to spot changes.',
+        categoryLabel: 'PDF Documents',
+      },
+    },
+  },
+  {
+    id: 'pdf-censor',
+    title: 'Цензура и скрытие данных в PDF',
+    shortTitle: 'Цензура PDF',
+    category: 'pdf',
+    categoryLabel: 'PDF-документы',
+    description: 'Закрашивание черными плашками и сокрытие конфиденциальных данных в PDF.',
+    formats: 'PDF · Безопасность',
+    keywords: ['pdf', 'censor', 'redact', 'цензура', 'конфиденциально'],
+    translations: {
+      en: {
+        title: 'PDF Redactor & Censor',
+        shortTitle: 'PDF Censor',
+        description: 'Black out and redact sensitive information and confidential text in PDF documents.',
+        categoryLabel: 'PDF Documents',
+      },
+    },
+  },
+  {
+    id: 'code-minifier',
+    title: 'Минификатор HTML, CSS, JS',
+    shortTitle: 'Минификатор кода',
+    category: 'dev',
+    categoryLabel: 'Код и данные',
+    description: 'Сжатие и очистка кода таблиц стилей, скриптов и разметки от лишних пробелов.',
+    formats: 'HTML / CSS / JS',
+    keywords: ['minifier', 'css', 'html', 'js', 'код', 'сжатие'],
+    translations: {
+      en: {
+        title: 'HTML, CSS, JS Minifier',
+        shortTitle: 'Code Minifier',
+        description: 'Compress and strip whitespace from stylesheets, scripts, and markup.',
+        categoryLabel: 'Code & Data',
+      },
+    },
+  },
+  {
+    id: 'resume-builder',
+    title: 'Конструктор резюме (CV)',
+    shortTitle: 'Резюме CV',
+    category: 'office',
+    categoryLabel: 'Word и Excel',
+    description: 'Быстрое создание профессионального резюме с экспортом в Markdown.',
+    formats: 'CV / Markdown',
+    keywords: ['resume', 'cv', 'резюме', 'работа', 'карьера'],
+    translations: {
+      en: {
+        title: 'Resume & CV Builder',
+        shortTitle: 'Resume Builder',
+        description: 'Quickly build a professional resume and export to Markdown or text.',
+        categoryLabel: 'Word & Excel',
+      },
+    },
+  },
+  {
+    id: 'hash-checker',
+    title: 'Хеш-сумма файлов (SHA-256)',
+    shortTitle: 'Хеш файла',
+    category: 'dev',
+    categoryLabel: 'Код и данные',
+    description: 'Вычисление криптографических хешей SHA-256 и MD5 для любых файлов в браузере.',
+    formats: 'SHA-256 / MD5',
+    keywords: ['hash', 'sha256', 'md5', 'checksum', 'хеш', 'проверка'],
+    translations: {
+      en: {
+        title: 'File Checksum & Hash (SHA-256)',
+        shortTitle: 'Hash Checker',
+        description: 'Compute cryptographic SHA-256 and MD5 hashes for any file right in your browser.',
+        categoryLabel: 'Code & Data',
       },
     },
   },

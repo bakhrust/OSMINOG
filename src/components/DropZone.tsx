@@ -60,14 +60,14 @@ export const DropZone: React.FC<DropZoneProps> = ({
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
-      className={`group w-full text-left border border-dashed rounded-2xl transition-all duration-150 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] ${
+      className={`group w-full text-start border border-dashed rounded-2xl transition-all duration-150 active:scale-[0.995] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EA580C] ${
         compact
           ? 'px-4 py-3.5 min-h-[60px] flex items-center justify-between gap-3'
-          : 'px-5 py-9 sm:py-11 min-h-[148px] flex flex-col items-center justify-center text-center'
+          : 'px-5 py-9 sm:py-11 min-h-[156px] flex flex-col items-center justify-center text-center'
       } ${
         isDragging
-          ? 'border-[#2563EB] bg-blue-500/[0.06] dark:bg-blue-500/[0.12]'
-          : 'border-zinc-300 bg-white hover:border-zinc-400 hover:bg-zinc-50/70 dark:border-zinc-700/80 dark:bg-[#111114] dark:hover:border-zinc-600 dark:hover:bg-zinc-900/60'
+          ? 'border-[#EA580C] bg-orange-500/[0.06] dark:bg-orange-500/[0.12]'
+          : 'border-zinc-300 bg-white hover:border-[#EA580C]/60 hover:bg-orange-50/30 dark:border-zinc-700/80 dark:bg-[#13151A] dark:hover:border-orange-500/50 dark:hover:bg-zinc-900/70'
       }`}
     >
       <input
@@ -85,8 +85,8 @@ export const DropZone: React.FC<DropZoneProps> = ({
             compact ? 'w-10 h-10' : 'w-12 h-12'
           } ${
             isDragging
-              ? 'border-[#2563EB]/40 bg-blue-500/10 text-[#2563EB]'
-              : 'border-zinc-200 bg-zinc-50 text-zinc-600 group-hover:text-zinc-900 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400 dark:group-hover:text-zinc-100'
+              ? 'border-[#EA580C]/40 bg-orange-500/10 text-[#EA580C]'
+              : 'border-zinc-200 bg-zinc-50 text-zinc-600 group-hover:border-orange-200 group-hover:bg-orange-50 group-hover:text-[#EA580C] dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400 dark:group-hover:border-orange-900/50 dark:group-hover:bg-orange-950/30 dark:group-hover:text-orange-400'
           }`}
         >
           <Upload className="w-5 h-5 sm:w-4 sm:h-4" />
@@ -99,7 +99,7 @@ export const DropZone: React.FC<DropZoneProps> = ({
         </div>
       </div>
       {compact && (
-        <span className="text-xs font-medium text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 px-3 py-2 min-h-[38px] flex items-center rounded-xl whitespace-nowrap shrink-0">
+        <span className="text-xs font-medium text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 group-hover:border-[#EA580C]/50 px-3 py-2 min-h-[38px] flex items-center rounded-xl whitespace-nowrap shrink-0 transition-colors">
           {t('dropzoneSelect')}
         </span>
       )}
