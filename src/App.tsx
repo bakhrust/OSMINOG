@@ -1394,7 +1394,62 @@ export default function App() {
                       </p>
 
                       <h1 className="font-display text-3xl sm:text-4xl xl:text-[46px] font-extrabold tracking-tight leading-[1.12] text-balance text-zinc-950 dark:text-zinc-50">
-                        Работайте с <span className="bg-gradient-to-r from-[#EA580C] via-amber-500 to-rose-500 bg-clip-text text-transparent">файлами, фото и кодом</span> прямо в браузере
+                        {lang === 'ru' ? (
+                          <>
+                            Работайте с{' '}
+                            <span className="bg-gradient-to-r from-[#EA580C] via-amber-500 to-rose-500 bg-clip-text text-transparent">
+                              файлами, фото и кодом
+                            </span>{' '}
+                            прямо в браузере
+                          </>
+                        ) : lang === 'en' ? (
+                          <>
+                            Work with{' '}
+                            <span className="bg-gradient-to-r from-[#EA580C] via-amber-500 to-rose-500 bg-clip-text text-transparent">
+                              files, photos & code
+                            </span>{' '}
+                            right in your browser
+                          </>
+                        ) : lang === 'ja' ? (
+                          <>
+                            ブラウザだけで{' '}
+                            <span className="bg-gradient-to-r from-[#EA580C] via-amber-500 to-rose-500 bg-clip-text text-transparent">
+                              ファイル・写真・コード
+                            </span>{' '}
+                            を処理
+                          </>
+                        ) : lang === 'ko' ? (
+                          <>
+                            브라우저에서 바로{' '}
+                            <span className="bg-gradient-to-r from-[#EA580C] via-amber-500 to-rose-500 bg-clip-text text-transparent">
+                              파일, 사진, 코드
+                            </span>{' '}
+                            작업
+                          </>
+                        ) : lang === 'ar' ? (
+                          <>
+                            اعمل على{' '}
+                            <span className="bg-gradient-to-r from-[#EA580C] via-amber-500 to-rose-500 bg-clip-text text-transparent">
+                              الملفات والصور والبرمجة
+                            </span>{' '}
+                            مباشرة في متصفحك
+                          </>
+                        ) : lang === 'zh' ? (
+                          <>
+                            在浏览器中直接处理{' '}
+                            <span className="bg-gradient-to-r from-[#EA580C] via-amber-500 to-rose-500 bg-clip-text text-transparent">
+                              文件、照片与代码
+                            </span>
+                          </>
+                        ) : (
+                          <>
+                            Travaillez avec{' '}
+                            <span className="bg-gradient-to-r from-[#EA580C] via-amber-500 to-rose-500 bg-clip-text text-transparent">
+                              fichiers, photos et code
+                            </span>{' '}
+                            dans le navigateur
+                          </>
+                        )}
                       </h1>
 
                       <p className="text-sm sm:text-base text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl">
