@@ -1393,8 +1393,8 @@ export default function App() {
                         <span aria-hidden="true">·</span> {TOOLS.length} {t('servicesCountSuffix')}
                       </p>
 
-                      <h1 className="font-display text-3xl sm:text-4xl xl:text-[44px] font-extrabold tracking-tight leading-[1.1] text-balance text-zinc-950 dark:text-zinc-50">
-                        {t('heroTitle')}
+                      <h1 className="font-display text-3xl sm:text-4xl xl:text-[46px] font-extrabold tracking-tight leading-[1.12] text-balance text-zinc-950 dark:text-zinc-50">
+                        Работайте с <span className="bg-gradient-to-r from-[#EA580C] via-amber-500 to-rose-500 bg-clip-text text-transparent">файлами, фото и кодом</span> прямо в браузере
                       </h1>
 
                       <p className="text-sm sm:text-base text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl">
