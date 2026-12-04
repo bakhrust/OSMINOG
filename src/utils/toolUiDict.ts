@@ -1,0 +1,15 @@
+import { TOOL_UI_IMAGES, type UiEntry } from './toolUiImages';
+import { TOOL_UI_PDF } from './toolUiPdf';
+import { TOOL_UI_OFFICE } from './toolUiOffice';
+import { TOOL_UI_DEV } from './toolUiDev';
+import { TOOL_UI_DESIGN } from './toolUiDesign';
+
+export const TOOL_UI_DICT: Record<string, UiEntry> = {
+  ...TOOL_UI_IMAGES,
+  ...TOOL_UI_PDF,
+  ...TOOL_UI_OFFICE,
+  ...TOOL_UI_DEV,
+  ...TOOL_UI_DESIGN,
+};
+
+
