@@ -1,4 +1,5 @@
 import React, { Component, Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
+import { Analytics } from '@vercel/analytics/react';
 import { Lang, LANGUAGES, T } from './utils/i18n';
 import { LangContext, translateUiText, useLang } from './utils/langContext';
 import { applyPageSeo, resolveRouteFromLocation } from './utils/seo';
@@ -2651,6 +2652,7 @@ export default function App() {
           )}
         </Suspense>
       </div>
+      <Analytics />
     </LangContext.Provider>
   );
 }
