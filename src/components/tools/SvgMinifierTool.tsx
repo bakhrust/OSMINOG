@@ -4,9 +4,9 @@ import { copyToClipboard, downloadText } from '../../utils/format';
 import { useLang } from '../../utils/langContext';
 
 const SAMPLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">
-  <!-- Author: Osminog -->
+  <!-- Author: Octopus -->
   <circle cx="100" cy="100" r="80" fill="#EA580C" />
-  <text x="100" y="105" font-family="sans-serif" font-size="20" fill="#ffffff" text-anchor="middle">Osminog SVG</text>
+  <text x="100" y="105" font-family="sans-serif" font-size="20" fill="#ffffff" text-anchor="middle">Octopus SVG</text>
 </svg>`;
 
 export const SvgMinifierTool: React.FC = () => {

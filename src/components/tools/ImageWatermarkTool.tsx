@@ -11,7 +11,7 @@ export const ImageWatermarkTool: React.FC = () => {
   const { tx } = useLang();
   const [file, setFile] = useState<File | null>(null);
   const [imgEl, setImgEl] = useState<HTMLImageElement | null>(null);
-  const [text, setText] = useState('© Osminog Studio');
+  const [text, setText] = useState('© Octopus Studio');
   const [position, setPosition] = useState<Position>('bottom-right');
   const [sizePct, setSizePct] = useState(5);
   const [opacity, setOpacity] = useState(55);

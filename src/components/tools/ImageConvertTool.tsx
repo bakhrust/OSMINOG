@@ -143,7 +143,7 @@ export const ImageConvertTool: React.FC<ImageConvertToolProps> = ({ initialFiles
       }
     });
     const zipBlob = await zip.generateAsync({ type: 'blob' });
-    downloadBlob(zipBlob, `osminog-converted-${ext}.zip`);
+    downloadBlob(zipBlob, `octopus-converted-${ext}.zip`);
   };
 
   return (

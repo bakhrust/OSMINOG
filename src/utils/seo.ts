@@ -8,36 +8,40 @@ const TOOL_SET = new Set<string>(TOOLS.map((t) => t.id));
 export function resolveRouteFromLocation(
   pathname: string,
   search: string
-): { toolId: ToolId | null; category: 'all' | ToolCategory; aliasPath: string | null } {
+): { toolId: ToolId | null; category: 'all' | ToolCategory; aliasPath: string | null; isStats: boolean } {
+  const cleanPath = pathname.replace(/^\/+|\/+$/g, '').toLowerCase();
+  if (cleanPath === 'stats') {
+    return { toolId: null, category: 'all', aliasPath: null, isStats: true };
+  }
+
   const params = new URLSearchParams(search);
   const queryTool = params.get('tool');
   if (queryTool && TOOL_SET.has(queryTool)) {
-    return { toolId: queryTool as ToolId, category: 'all', aliasPath: null };
+    return { toolId: queryTool as ToolId, category: 'all', aliasPath: null, isStats: false };
   }
 
-  const cleanPath = pathname.replace(/^\/+|\/+$/g, '').toLowerCase();
   if (!cleanPath) {
     const queryCat = params.get('category');
     if (queryCat && CATEGORY_SET.has(queryCat)) {
-      return { toolId: null, category: queryCat as ToolCategory, aliasPath: null };
+      return { toolId: null, category: queryCat as ToolCategory, aliasPath: null, isStats: false };
     }
-    return { toolId: null, category: 'all', aliasPath: null };
+    return { toolId: null, category: 'all', aliasPath: null, isStats: false };
   }
 
   if (cleanPath.startsWith('category/')) {
     const cat = cleanPath.slice('category/'.length);
     if (CATEGORY_SET.has(cat)) {
-      return { toolId: null, category: cat as ToolCategory, aliasPath: null };
+      return { toolId: null, category: cat as ToolCategory, aliasPath: null, isStats: false };
     }
   }
 
   if (CATEGORY_SET.has(cleanPath)) {
-    return { toolId: null, category: cleanPath as ToolCategory, aliasPath: null };
+    return { toolId: null, category: cleanPath as ToolCategory, aliasPath: null, isStats: false };
   }
 
   const alias = SEO_TOOL_ALIASES.find((a) => a.path === cleanPath);
   if (alias && TOOL_SET.has(alias.toolId)) {
-    return { toolId: alias.toolId as ToolId, category: 'all', aliasPath: alias.path };
+    return { toolId: alias.toolId as ToolId, category: 'all', aliasPath: alias.path, isStats: false };
   }
 
   const cleanToolSlug = cleanPath.startsWith('tools/')
@@ -45,10 +49,10 @@ export function resolveRouteFromLocation(
     : cleanPath;
 
   if (TOOL_SET.has(cleanToolSlug)) {
-    return { toolId: cleanToolSlug as ToolId, category: 'all', aliasPath: null };
+    return { toolId: cleanToolSlug as ToolId, category: 'all', aliasPath: null, isStats: false };
   }
 
-  return { toolId: null, category: 'all', aliasPath: null };
+  return { toolId: null, category: 'all', aliasPath: null, isStats: false };
 }
 
 function upsertMeta(attrName: 'name' | 'property', attrValue: string, content: string) {
@@ -76,11 +80,13 @@ export function applyPageSeo({
   categoryFilter,
   lang,
   currentPath,
+  isStats = false,
 }: {
   activeDef: ToolDefinition | null;
   categoryFilter: 'all' | ToolCategory;
   lang: Lang;
   currentPath: string;
+  isStats?: boolean;
 }) {
   const origin = window.location.origin;
   const cleanCurrent = currentPath.replace(/^\/+|\/+$/g, '').toLowerCase();
@@ -91,6 +97,21 @@ export function applyPageSeo({
   let canonicalUrl = `${origin}/`;
   let jsonLd: Record<string, unknown>;
 
+  if (isStats) {
+    title = `${T[lang]?.brand || 'Octopus'} — Stats`;
+    description = '';
+    canonicalUrl = `${origin}/stats`;
+    upsertMeta('name', 'robots', 'noindex, nofollow');
+    document.title = title;
+    upsertMeta('name', 'description', description);
+    upsertMeta('property', 'og:title', title);
+    upsertMeta('property', 'og:description', description);
+    upsertCanonical(canonicalUrl);
+    return;
+  }
+
+  upsertMeta('name', 'robots', 'index, follow');
+
   if (activeDef) {
     const localized = getToolText(activeDef, lang);
     if (alias && alias.toolId === activeDef.id && lang === 'ru') {
@@ -99,7 +120,7 @@ export function applyPageSeo({
       canonicalUrl = `${origin}/${alias.path}`;
     } else {
       const freeSuffix = T[lang]?.seoToolFreeSuffix || 'Online Free';
-      title = `${localized.title} — ${freeSuffix} | Osminog`;
+      title = `${localized.title} — ${freeSuffix} | Octopus`;
       description = `${localized.description} ${T[lang]?.footerNotice || ''}`;
       canonicalUrl = `${origin}/${activeDef.id}`;
     }
@@ -109,7 +130,7 @@ export function applyPageSeo({
       '@graph': [
         {
           '@type': 'WebApplication',
-          name: `${localized.title} — Osminog`,
+          name: `${localized.title} — Octopus`,
           applicationCategory: 'UtilitiesApplication',
           operatingSystem: 'All',
           browserRequirements: 'Requires JavaScript. Modern HTML5 browser.',
@@ -127,7 +148,7 @@ export function applyPageSeo({
             {
               '@type': 'ListItem',
               position: 1,
-              name: 'Osminog',
+              name: 'Octopus',
               item: `${origin}/`,
             },
             {
@@ -150,29 +171,29 @@ export function applyPageSeo({
     const catLabel = T[lang]?.[categoryFilter] || CATEGORY_LABELS[categoryFilter];
     const catTitleSuffix = T[lang]?.seoCatTitleSuffix || 'Free Online Tools';
     const catDescSuffix = T[lang]?.seoCatDescSuffix || '';
-    title = `${catLabel} — ${catTitleSuffix} | Osminog`;
+    title = `${catLabel} — ${catTitleSuffix} | Octopus`;
     description = `${catLabel}: ${catDescSuffix}`;
     canonicalUrl = `${origin}/category/${categoryFilter}`;
 
     jsonLd = {
       '@context': 'https://schema.org',
       '@type': 'CollectionPage',
-      name: `${catLabel} — Osminog`,
+      name: `${catLabel} — Octopus`,
       url: canonicalUrl,
       description,
     };
   } else {
     title =
       lang === 'ru'
-        ? `Osminog — ${TOOLS.length} бесплатных онлайн-инструментов для PDF, Word, фото и кода`
-        : `${T[lang]?.brand || 'Osminog'} — ${TOOLS.length} ${T[lang]?.toolsCount || 'tools'} | ${T[lang]?.free || 'Free'}`;
+        ? `Octopus — ${TOOLS.length} бесплатных онлайн-инструментов для PDF, Word, фото и кода`
+        : `${T[lang]?.brand || 'Octopus'} — ${TOOLS.length} ${T[lang]?.toolsCount || 'tools'} | ${T[lang]?.free || 'Free'}`;
     description = T[lang]?.heroDesc || '';
     canonicalUrl = `${origin}/`;
 
     jsonLd = {
       '@context': 'https://schema.org',
       '@type': 'WebApplication',
-      name: 'Osminog',
+      name: 'Octopus',
       applicationCategory: 'UtilitiesApplication',
       operatingSystem: 'All',
       url: canonicalUrl,
@@ -190,15 +211,15 @@ export function applyPageSeo({
   upsertMeta('property', 'og:title', title);
   upsertMeta('property', 'og:description', description);
   upsertMeta('property', 'og:url', canonicalUrl);
-  upsertMeta('property', 'og:site_name', 'Osminog');
+  upsertMeta('property', 'og:site_name', 'Octopus');
   upsertMeta('name', 'twitter:title', title);
   upsertMeta('name', 'twitter:description', description);
   upsertCanonical(canonicalUrl);
 
-  let script = document.getElementById('osminog-ld-json') as HTMLScriptElement | null;
+  let script = document.getElementById('octopus-ld-json') as HTMLScriptElement | null;
   if (!script) {
     script = document.createElement('script');
-    script.id = 'osminog-ld-json';
+    script.id = 'octopus-ld-json';
     script.type = 'application/ld+json';
     document.head.appendChild(script);
   }

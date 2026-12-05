@@ -6,7 +6,7 @@ import { useLang } from '../../utils/langContext';
 
 type ConfigFormat = 'yaml' | 'json' | 'xml';
 
-const SAMPLE_YAML = `service: osminog-gateway
+const SAMPLE_YAML = `service: octopus-gateway
 version: 2
 ports:
   - 3000
@@ -16,7 +16,7 @@ security:
   maxUploadMb: 0
 cors:
   allowedOrigins:
-    - https://osminog.app
+    - https://octopus.app
     - http://localhost:3000`;
 
 function xmlNodeToObject(node: Element): unknown {

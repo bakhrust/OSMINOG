@@ -60,8 +60,8 @@ function buildRouteHtml(
       `<meta name="twitter:description" content="${safeDesc}" />`
     )
     .replace(
-      /<script id="osminog-ld-json" type="application\/ld\+json">[\s\S]*?<\/script>/,
-      `<script id="osminog-ld-json" type="application/ld+json">${safeLd}</script>`
+      /<script id="octopus-ld-json" type="application\/ld\+json">[\s\S]*?<\/script>/,
+      `<script id="octopus-ld-json" type="application/ld+json">${safeLd}</script>`
     );
 }
 
@@ -92,7 +92,7 @@ export default defineConfig(() => {
             return;
           }
           const templateHtml = fs.readFileSync(indexHtmlPath, 'utf-8');
-          const baseUrl = (process.env.APP_URL || 'https://osminog.app').replace(/\/+$/, '');
+          const baseUrl = (process.env.APP_URL || 'https://octopus.app').replace(/\/+$/, '');
           const makeUrl = (route: string) => (route ? `${baseUrl}/${route}` : `${baseUrl}/`);
 
           const emitRoute = (
@@ -111,15 +111,15 @@ export default defineConfig(() => {
           };
 
           for (const tool of TOOLS) {
-            const title = `${tool.title} — онлайн бесплатно без регистрации | Osminog`;
-            const description = `${tool.description} 100% локально в браузере, без отправки файлов на сервер в Osminog.`;
+            const title = `${tool.title} — онлайн бесплатно без регистрации | Octopus`;
+            const description = `${tool.description} 100% локально в браузере, без отправки файлов на сервер в Octopus.`;
             emitRoute(tool.id, {
               title,
               description,
               jsonLd: {
                 '@context': 'https://schema.org',
                 '@type': 'WebApplication',
-                name: `${tool.title} — Osminog`,
+                name: `${tool.title} — Octopus`,
                 applicationCategory: 'UtilitiesApplication',
                 operatingSystem: 'All',
                 url: makeUrl(tool.id),
@@ -149,15 +149,15 @@ export default defineConfig(() => {
           const categories = Object.keys(CATEGORY_LABELS) as ToolCategory[];
           for (const cat of categories) {
             const label = CATEGORY_LABELS[cat];
-            const title = `${label} — онлайн-инструменты бесплатно | Osminog`;
-            const description = `${label}: бесплатные локальные инструменты Osminog прямо в браузере без отправки файлов на сервер.`;
+            const title = `${label} — онлайн-инструменты бесплатно | Octopus`;
+            const description = `${label}: бесплатные локальные инструменты Octopus прямо в браузере без отправки файлов на сервер.`;
             emitRoute(`category/${cat}`, {
               title,
               description,
               jsonLd: {
                 '@context': 'https://schema.org',
                 '@type': 'CollectionPage',
-                name: `${label} — Osminog`,
+                name: `${label} — Octopus`,
                 url: makeUrl(`category/${cat}`),
                 description,
               },
@@ -191,6 +191,10 @@ export default defineConfig(() => {
       alias: {
         '@': path.resolve(__dirname, '.'),
       },
+      dedupe: ['react', 'react-dom', 'react/jsx-runtime', 'react/jsx-dev-runtime'],
+    },
+    optimizeDeps: {
+      include: ['react', 'react-dom', 'react/jsx-runtime', 'react/jsx-dev-runtime', 'lucide-react'],
     },
     server: {
       allowedHosts: true as const,

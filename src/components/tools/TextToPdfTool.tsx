@@ -9,7 +9,7 @@ type PageFormat = 'a4' | 'letter';
 type FontStyle = 'sans' | 'mono';
 
 const SAMPLE_BY_LANG: Record<Lang, string> = {
-  ru: `Техническое задание · Osminog
+  ru: `Техническое задание · Octopus
 
 1. Цель проекта
 Подготовить локальный документ с поддержкой кириллицы и автоматическим переносом длинных абзацев на новые страницы.
@@ -18,7 +18,7 @@ const SAMPLE_BY_LANG: Record<Lang, string> = {
 - Обработка происходит полностью в браузере без отправки текста на сервер.
 - Поддерживаются пустые строки для разделения смысловых блоков.
 - Итоговый файл формируется в стандартном формате PDF (A4 или US Letter).`,
-  en: `Project Specification · Osminog
+  en: `Project Specification · Octopus
 
 1. Objective
 Generate a local PDF document with full Unicode support and automatic line wrapping across pages.
@@ -27,7 +27,7 @@ Generate a local PDF document with full Unicode support and automatic line wrapp
 - Processing runs 100% locally inside your browser without uploading text to servers.
 - Blank lines cleanly separate logical blocks.
 - Output is exported in standard A4 or US Letter PDF format.`,
-  ja: `仕様書 · Osminog
+  ja: `仕様書 · Octopus
 
 1. プロジェクトの目的
 多言語テキストに対応し、長い段落を自動改行してPDFドキュメントをローカル作成します。
@@ -36,7 +36,7 @@ Generate a local PDF document with full Unicode support and automatic line wrapp
 - 処理はサーバーへ送信せずブラウザ内で完結します。
 - 空行でセクションを整理できます。
 - 出力は標準的なA4またはUS Letter形式のPDFになります。`,
-  ko: `프로젝트 사양서 · Osminog
+  ko: `프로젝트 사양서 · Octopus
 
 1. 목적
 다국어 텍스트를 지원하며 긴 문단을 자동으로 줄바꿈하여 로컬 PDF 문서를 생성합니다.
@@ -45,7 +45,7 @@ Generate a local PDF document with full Unicode support and automatic line wrapp
 - 모든 처리는 서버 전송 없이 브라우저에서 로컬로 실행됩니다.
 - 빈 줄로 단락과 블록을 깔끔하게 구분할 수 있습니다.
 - 표준 A4 또는 US Letter PDF 형식으로 저장됩니다.`,
-  ar: `مواصفات المشروع · Osminog
+  ar: `مواصفات المشروع · Octopus
 
 1. الهدف
 إعداد مستند PDF محلي مع دعم كامل للغة العربية والتفاف الأسطر تلقائياً عبر الصفحات.
@@ -54,7 +54,7 @@ Generate a local PDF document with full Unicode support and automatic line wrapp
 - تتم المعالجة بالكامل داخل المتصفح دون إرسال النصوص إلى أي خادم.
 - الأسطر الفارغة تفصل الفقرات والأقسام بوضوح.
 - يتم تصدير الملف بصيغة PDF القياسية (A4 أو US Letter).`,
-  zh: `项目需求说明书 · Osminog
+  zh: `项目需求说明书 · Octopus
 
 1. 项目目标
 生成支持多语言文本且自动换页排版的本地 PDF 文档。
@@ -63,7 +63,7 @@ Generate a local PDF document with full Unicode support and automatic line wrapp
 - 全程在浏览器本地完成处理，绝不将文本上传至服务器。
 - 支持使用空行分隔不同语义段落。
 - 最终输出为标准 A4 或 US Letter 尺寸的 PDF 文件。`,
-  fr: `Cahier des charges · Osminog
+  fr: `Cahier des charges · Octopus
 
 1. Objectif
 Générer un document PDF local avec prise en charge Unicode et retour à la ligne automatique.
@@ -105,7 +105,7 @@ function wrapParagraphs(
 
 export const TextToPdfTool: React.FC = () => {
   const { lang, tx } = useLang();
-  const [title, setTitle] = useState('document-osminog');
+  const [title, setTitle] = useState('document-octopus');
   const [content, setContent] = useState(SAMPLE_BY_LANG[lang]);
   const [edited, setEdited] = useState(false);
   const [pageSize, setPageSize] = useState<PageFormat>('a4');

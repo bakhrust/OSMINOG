@@ -74,7 +74,17 @@ export type ToolId =
   | 'pdf-censor'
   | 'code-minifier'
   | 'resume-builder'
-  | 'hash-checker';
+  | 'hash-checker'
+  | 'ocr-studio'
+  | 'id-photo'
+  | 'gif-studio'
+  | 'screen-recorder'
+  | 'pdf-protect'
+  | 'device-test'
+  | 'subtitle-editor'
+  | 'random-wheel'
+  | 'focus-studio'
+  | 'life-calculators';
 
 import { TOOL_EXTRA_TRANSLATIONS, type ExtraLang } from './toolTranslations.ts';
 
@@ -281,6 +291,78 @@ const FORMAT_TRANSLATIONS: Record<string, Record<string, string>> = {
     ar: 'px / rem / GB / °C',
     zh: 'px / rem / GB / °C',
     fr: 'px / rem / Go / °C',
+  },
+  'PNG / JPG → Текст': {
+    en: 'PNG / JPG → Text',
+    ja: 'PNG / JPG → テキスト',
+    ko: 'PNG / JPG → 텍스트',
+    ar: 'PNG / JPG → نص',
+    zh: 'PNG / JPG → 文本',
+    fr: 'PNG / JPG → Texte',
+  },
+  '3×4 / Паспорт / Виза': {
+    en: '3×4 / Passport / Visa',
+    ja: '3×4 / パスポート / ビザ',
+    ko: '3×4 / 여권 / 비자',
+    ar: '3×4 / جواز / تأشيرة',
+    zh: '3×4 / 护照 / 签证',
+    fr: '3×4 / Passeport / Visa',
+  },
+  'MP4 / Фото → GIF': {
+    en: 'MP4 / Photos → GIF',
+    ja: 'MP4 / 写真 → GIF',
+    ko: 'MP4 / 사진 → GIF',
+    ar: 'MP4 / صور → GIF',
+    zh: 'MP4 / 图片 → GIF',
+    fr: 'MP4 / Photos → GIF',
+  },
+  'WebM · Без лимитов': {
+    en: 'WebM · Unlimited',
+    ja: 'WebM · 制限なし',
+    ko: 'WebM · 무제한',
+    ar: 'WebM · بلا حدود',
+    zh: 'WebM · 无限制',
+    fr: 'WebM · Sans limite',
+  },
+  'PDF · Шифрование': {
+    en: 'PDF · Encryption',
+    ja: 'PDF · 暗号化',
+    ko: 'PDF · 암호화',
+    ar: 'PDF · تشفير',
+    zh: 'PDF · 加密解密',
+    fr: 'PDF · Chiffrement',
+  },
+  'Экран / Микро / Камера': {
+    en: 'Screen / Mic / Cam',
+    ja: '画面 / マイク / カメラ',
+    ko: '화면 / 마이크 / 웹캠',
+    ar: 'شاشة / مايك / كاميرا',
+    zh: '屏幕 / 麦克风 / 相机',
+    fr: 'Écran / Micro / Cam',
+  },
+  'Колесо / Числа / Списки': {
+    en: 'Wheel / Numbers / Lists',
+    ja: 'ルーレット / 乱数 / リスト',
+    ko: '룰렛 / 난수 / 목록',
+    ar: 'عجلة / أرقام / قوائم',
+    zh: '转盘 / 随机数 / 列表',
+    fr: 'Roue / Nombres / Listes',
+  },
+  'Pomodoro · Аудио': {
+    en: 'Pomodoro · Audio',
+    ja: 'ポモドーロ · 環境音',
+    ko: '포모도로 · 사운드',
+    ar: 'بومودورو · صوت',
+    zh: '番茄钟 · 白噪音',
+    fr: 'Pomodoro · Audio',
+  },
+  'Кредит / % / Часы': {
+    en: 'Loan / % / World Clock',
+    ja: 'ローン / % / 世界時計',
+    ko: '대출 / % / 세계 시간',
+    ar: 'قروض / % / ساعات',
+    zh: '贷款 / 复利 / 时区',
+    fr: 'Prêt / % / Fuseaux',
   },
 };
 
@@ -1669,6 +1751,186 @@ export const TOOLS: ToolDefinition[] = [
         shortTitle: 'Hash Checker',
         description: 'Compute cryptographic SHA-256 and MD5 hashes for any file right in your browser.',
         categoryLabel: 'Code & Data',
+      },
+    },
+  },
+  {
+    id: 'ocr-studio',
+    title: 'Распознавание текста с фото (OCR)',
+    shortTitle: 'Фото в текст (OCR)',
+    category: 'images',
+    categoryLabel: 'Фото и изображения',
+    description: 'Извлеките печатный текст со сканов, фотографий и скриншотов на 8 языках локально.',
+    formats: 'PNG / JPG → Текст',
+    keywords: ['ocr', 'text', 'scan', 'photo', 'распознавание', 'текст', 'скан', 'картинка'],
+    translations: {
+      en: {
+        title: 'Image to Text (OCR)',
+        shortTitle: 'Photo OCR',
+        description: 'Extract printed text from scans, photos, and screenshots in 8 languages locally.',
+        categoryLabel: 'Photos & Images',
+      },
+    },
+  },
+  {
+    id: 'id-photo',
+    title: 'Фото на документы (3×4, Паспорт, Виза)',
+    shortTitle: 'Фото на документы',
+    category: 'images',
+    categoryLabel: 'Фото и изображения',
+    description: 'Сделайте фото на паспорт или визу, выровняйте по овалу, смените фон и скачайте лист 10×15.',
+    formats: '3×4 / Паспорт / Виза',
+    keywords: ['passport', 'visa', 'id', '3x4', 'фото', 'паспорт', 'виза', 'документы'],
+    translations: {
+      en: {
+        title: 'ID & Passport Photo Maker',
+        shortTitle: 'Passport Photo',
+        description: 'Create ID, passport, or visa photos with alignment guide, background tint, and 10×15 sheet.',
+        categoryLabel: 'Photos & Images',
+      },
+    },
+  },
+  {
+    id: 'gif-studio',
+    title: 'Конвертер видео и фото в GIF',
+    shortTitle: 'Создать GIF',
+    category: 'images',
+    categoryLabel: 'Фото и изображения',
+    description: 'Превратите фрагмент видео (MP4/WebM) или серию картинок в плавную GIF-анимацию.',
+    formats: 'MP4 / Фото → GIF',
+    keywords: ['gif', 'video', 'animation', 'mp4', 'гиф', 'анимация', 'видео'],
+    translations: {
+      en: {
+        title: 'Video & Photos to GIF Maker',
+        shortTitle: 'GIF Maker',
+        description: 'Convert video clips or a sequence of photos into animated GIFs locally.',
+        categoryLabel: 'Photos & Images',
+      },
+    },
+  },
+  {
+    id: 'screen-recorder',
+    title: 'Запись экрана со звуком',
+    shortTitle: 'Запись экрана',
+    category: 'images',
+    categoryLabel: 'Фото и изображения',
+    description: 'Запишите экран, окно или вкладку браузера вместе с микрофоном и скачайте видео в WebM.',
+    formats: 'WebM · Без лимитов',
+    keywords: ['screen', 'recorder', 'capture', 'video', 'запись', 'экран', 'видео', 'микрофон'],
+    translations: {
+      en: {
+        title: 'Screen Recorder with Audio',
+        shortTitle: 'Screen Recorder',
+        description: 'Record your screen, window, or browser tab with microphone audio and export to WebM.',
+        categoryLabel: 'Photos & Images',
+      },
+    },
+  },
+  {
+    id: 'pdf-protect',
+    title: 'Поставить и снять пароль с PDF',
+    shortTitle: 'Пароль на PDF',
+    category: 'pdf',
+    categoryLabel: 'PDF-документы',
+    description: 'Защитите PDF-документ паролем или удалите защиту с зашифрованного файла по паролю.',
+    formats: 'PDF · Шифрование',
+    keywords: ['pdf', 'password', 'encrypt', 'unlock', 'пароль', 'защита', 'шифрование'],
+    translations: {
+      en: {
+        title: 'Protect & Unlock PDF',
+        shortTitle: 'PDF Password',
+        description: 'Encrypt a PDF with a password or remove password protection locally in your browser.',
+        categoryLabel: 'PDF Documents',
+      },
+    },
+  },
+  {
+    id: 'device-test',
+    title: 'Тест экрана, камеры, микро и клавиш',
+    shortTitle: 'Тест устройств',
+    category: 'dev',
+    categoryLabel: 'Код и данные',
+    description: 'Проверка монитора на битые пиксели, уровня микрофона, веб-камеры и отклика клавиатуры.',
+    formats: 'Экран / Микро / Камера',
+    keywords: ['test', 'webcam', 'mic', 'keyboard', 'pixel', 'тест', 'камера', 'микрофон', 'клавиатура'],
+    translations: {
+      en: {
+        title: 'Screen, Mic, Cam & Keyboard Test',
+        shortTitle: 'Device Tester',
+        description: 'Check dead pixels on your monitor, test microphone levels, webcam, and keyboard keys.',
+        categoryLabel: 'Code & Data',
+      },
+    },
+  },
+  {
+    id: 'subtitle-editor',
+    title: 'Конвертер и сдвиг субтитров (SRT / VTT)',
+    shortTitle: 'Субтитры SRT/VTT',
+    category: 'design',
+    categoryLabel: 'Дизайн и текст',
+    description: 'Перевод субтитров между SRT, WebVTT и текстом, а также синхронизация таймингов в мс.',
+    formats: 'SRT ↔ VTT ↔ TXT',
+    keywords: ['srt', 'vtt', 'subtitles', 'sync', 'субтитры', 'тайминг', 'видео'],
+    translations: {
+      en: {
+        title: 'Subtitle Converter & Sync (SRT/VTT)',
+        shortTitle: 'Subtitles',
+        description: 'Convert subtitles between SRT, WebVTT, and plain text, and shift timings in milliseconds.',
+        categoryLabel: 'Design',
+      },
+    },
+  },
+  {
+    id: 'random-wheel',
+    title: 'Колесо фортуны и рандомайзер',
+    shortTitle: 'Колесо и рандом',
+    category: 'design',
+    categoryLabel: 'Дизайн и текст',
+    description: 'Интерактивная рулетка для выбора вариантов, генератор случайных чисел и перемешивание списков.',
+    formats: 'Колесо / Числа / Списки',
+    keywords: ['wheel', 'random', 'picker', 'dice', 'колесо', 'рандом', 'жребий', 'числа'],
+    translations: {
+      en: {
+        title: 'Wheel of Fortune & Randomizer',
+        shortTitle: 'Random Wheel',
+        description: 'Interactive decision wheel, random number generator, and list shuffler.',
+        categoryLabel: 'Design',
+      },
+    },
+  },
+  {
+    id: 'focus-studio',
+    title: 'Pomodoro таймер и генератор шума',
+    shortTitle: 'Фокус и шум',
+    category: 'design',
+    categoryLabel: 'Дизайн и текст',
+    description: 'Таймер работы и отдыха 25/5 минут со встроенным синтезатором белого, розового и дождь-шума.',
+    formats: 'Pomodoro · Аудио',
+    keywords: ['pomodoro', 'focus', 'timer', 'noise', 'таймер', 'фокус', 'шум', 'работа'],
+    translations: {
+      en: {
+        title: 'Pomodoro Timer & Ambient Noise',
+        shortTitle: 'Focus Studio',
+        description: '25/5 focus timer paired with a built-in white, pink, and brown ambient noise generator.',
+        categoryLabel: 'Design',
+      },
+    },
+  },
+  {
+    id: 'life-calculators',
+    title: 'Кредит, сложный процент и время мира',
+    shortTitle: 'Финансы и пояса',
+    category: 'office',
+    categoryLabel: 'Word и Excel',
+    description: 'Расчёт ежемесячного платежа и переплаты по ипотеке, рост капитала и конвертер часовых поясов.',
+    formats: 'Кредит / % / Часы',
+    keywords: ['loan', 'mortgage', 'compound', 'timezone', 'кредит', 'ипотека', 'процент', 'пояс'],
+    translations: {
+      en: {
+        title: 'Loan, Compound Interest & World Time',
+        shortTitle: 'Life Calculators',
+        description: 'Calculate mortgage payments, compound investment growth, and convert global time zones.',
+        categoryLabel: 'Word & Excel',
       },
     },
   },

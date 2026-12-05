@@ -130,7 +130,7 @@ export const WordMergeTool: React.FC = () => {
       });
 
       const merged = new Document({
-        creator: 'Osminog',
+        creator: 'Octopus',
         sections: [{ children }],
       });
       const blob = await Packer.toBlob(merged);

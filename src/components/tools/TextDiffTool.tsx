@@ -5,23 +5,23 @@ import { useLang } from '../../utils/langContext';
 import type { Lang } from '../../utils/i18n';
 
 const SAMPLE_A_BY_LANG: Record<Lang, string> = {
-  ru: 'Osminog — набор утилит.\nОбработка происходит на сервере.\nБыстро и бесплатно.',
-  en: 'Osminog — a utility toolkit.\nProcessing happens on a server.\nFast and free.',
-  ja: 'Osminog — ユーティリティ集。\n処理はサーバー上で行われます。\n高速で無料です。',
-  ko: 'Osminog — 유틸리티 모음.\n처리는 서버에서 이루어집니다.\n빠르고 무료입니다.',
-  ar: 'Osminog — مجموعة أدوات.\nتتم المعالجة على الخادم.\nسريع ومجاني.',
-  zh: 'Osminog — 实用工具箱。\n文件在服务器端处理。\n快速且免费。',
-  fr: 'Osminog — boîte à outils.\nLe traitement se fait sur serveur.\nRapide et gratuit.',
+  ru: 'Octopus — набор утилит.\nОбработка происходит на сервере.\nБыстро и бесплатно.',
+  en: 'Octopus — a utility toolkit.\nProcessing happens on a server.\nFast and free.',
+  ja: 'Octopus — ユーティリティ集。\n処理はサーバー上で行われます。\n高速で無料です。',
+  ko: 'Octopus — 유틸리티 모음.\n처리는 서버에서 이루어집니다.\n빠르고 무료입니다.',
+  ar: 'Octopus — مجموعة أدوات.\nتتم المعالجة على الخادم.\nسريع ومجاني.',
+  zh: 'Octopus — 实用工具箱。\n文件在服务器端处理。\n快速且免费。',
+  fr: 'Octopus — boîte à outils.\nLe traitement se fait sur serveur.\nRapide et gratuit.',
 };
 
 const SAMPLE_B_BY_LANG: Record<Lang, string> = {
-  ru: 'Osminog — минималистичный набор утилит.\nОбработка происходит 100% локально в браузере.\nБыстро и бесплатно.',
-  en: 'Osminog — minimalist utility toolkit.\nProcessing runs 100% locally in your browser.\nFast and free.',
-  ja: 'Osminog — ミニマルなユーティリティ集。\n処理はブラウザ内で100%ローカル実行されます。\n高速で無料です。',
-  ko: 'Osminog — 미니멀 유틸리티 모음.\n처리는 브라우저에서 100% 로컬로 실행됩니다.\n빠르고 무료입니다.',
-  ar: 'Osminog — مجموعة أدوات بسيطة.\nتتم المعالجة محلياً 100% في المتصفح.\nسريع ومجاني.',
-  zh: 'Osminog — 极简实用工具箱。\n所有处理均在浏览器本地 100% 完成。\n快速且免费。',
-  fr: 'Osminog — boîte à outils minimaliste.\nLe traitement est 100 % local dans le navigateur.\nRapide et gratuit.',
+  ru: 'Octopus — минималистичный набор утилит.\nОбработка происходит 100% локально в браузере.\nБыстро и бесплатно.',
+  en: 'Octopus — minimalist utility toolkit.\nProcessing runs 100% locally in your browser.\nFast and free.',
+  ja: 'Octopus — ミニマルなユーティリティ集。\n処理はブラウザ内で100%ローカル実行されます。\n高速で無料です。',
+  ko: 'Octopus — 미니멀 유틸리티 모음.\n처리는 브라우저에서 100% 로컬로 실행됩니다.\n빠르고 무료입니다.',
+  ar: 'Octopus — مجموعة أدوات بسيطة.\nتتم المعالجة محلياً 100% في المتصفح.\nسريع ومجاني.',
+  zh: 'Octopus — 极简实用工具箱。\n所有处理均在浏览器本地 100% 完成。\n快速且免费。',
+  fr: 'Octopus — boîte à outils minimaliste.\nLe traitement est 100 % local dans le navigateur.\nRapide et gratuit.',
 };
 
 const SAMPLE_STATS_BY_LANG: Record<Lang, string> = {

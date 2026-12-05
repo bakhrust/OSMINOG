@@ -28,7 +28,7 @@ const PATRONYMICS_M = ['Александрович', 'Сергеевич', 'Ан
 const PATRONYMICS_F = ['Александровна', 'Сергеевна', 'Андреевна', 'Дмитриевна', 'Николаевна'];
 const CITIES = ['Москва', 'Санкт-Петербург', 'Казань', 'Екатеринбург', 'Новосибирск', 'Нижний Новгород', 'Краснодар', 'Самара', 'Тюмень'];
 const STATUSES = ['new', 'paid', 'processing', 'shipped', 'done'];
-const DOMAINS = ['example.ru', 'mail-test.org', 'corp-demo.ru', 'osminog.app'];
+const DOMAINS = ['example.ru', 'mail-test.org', 'corp-demo.ru', 'octopus.app'];
 
 const pick = <T,>(arr: T[]) => arr[Math.floor(Math.random() * arr.length)];
 

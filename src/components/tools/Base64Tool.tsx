@@ -6,13 +6,13 @@ import type { Lang } from '../../utils/i18n';
 import { useLang } from '../../utils/langContext';
 
 const SAMPLE_PLAIN_BY_LANG: Record<Lang, string> = {
-  ru: 'Osminog работает 100% локально в браузере.',
-  en: 'Osminog runs 100% locally in your browser.',
-  ja: 'Osminog はブラウザ上で 100% ローカル処理されます。',
-  ko: 'Osminog는 브라우저에서 100% 로컬로 작동합니다.',
-  ar: 'يعمل Osminog محلياً بنسبة 100% في متصفحك.',
-  zh: 'Osminog 100% 在您的浏览器本地运行。',
-  fr: 'Osminog fonctionne à 100 % localement dans votre navigateur.',
+  ru: 'Octopus работает 100% локально в браузере.',
+  en: 'Octopus runs 100% locally in your browser.',
+  ja: 'Octopus はブラウザ上で 100% ローカル処理されます。',
+  ko: 'Octopus는 브라우저에서 100% 로컬로 작동합니다.',
+  ar: 'يعمل Octopus محلياً بنسبة 100% في متصفحك.',
+  zh: 'Octopus 100% 在您的浏览器本地运行。',
+  fr: 'Octopus fonctionne à 100 % localement dans votre navigateur.',
 };
 
 function toBase64Utf8(text: string): string {

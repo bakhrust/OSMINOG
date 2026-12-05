@@ -11,6 +11,13 @@
   html {
     font-family: var(--font-sans);
     scroll-behavior: smooth;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  .dark html,
+  html.dark {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   h1, h2, h3, .font-display {
@@ -38,38 +45,23 @@
 }
 
 .checker-bg {
-  background-color: #f4f4f5;
+  background-color: #f3f4f6;
   background-image:
-    linear-gradient(45deg, #e4e4e7 25%, transparent 25%),
-    linear-gradient(-45deg, #e4e4e7 25%, transparent 25%),
-    linear-gradient(45deg, transparent 75%, #e4e4e7 75%),
-    linear-gradient(-45deg, transparent 75%, #e4e4e7 75%);
+    linear-gradient(45deg, #e5e7eb 25%, transparent 25%),
+    linear-gradient(-45deg, #e5e7eb 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #e5e7eb 75%),
+    linear-gradient(-45deg, transparent 75%, #e5e7eb 75%);
   background-size: 16px 16px;
   background-position: 0 0, 0 8px, 8px -8px, -8px 0;
 }
 
 .dark .checker-bg {
-  background-color: #13151a;
+  background-color: #121419;
   background-image:
-    linear-gradient(45deg, #1f222a 25%, transparent 25%),
-    linear-gradient(-45deg, #1f222a 25%, transparent 25%),
-    linear-gradient(45deg, transparent 75%, #1f222a 75%),
-    linear-gradient(-45deg, transparent 75%, #1f222a 75%);
-}
-
-/* Subtle architectural grid backdrop for hero showcase */
-.studio-grid-bg {
-  background-image:
-    linear-gradient(to right, rgba(24, 24, 27, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(24, 24, 27, 0.04) 1px, transparent 1px);
-  background-size: 24px 24px;
-}
-
-.dark .studio-grid-bg {
-  background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
-  background-size: 24px 24px;
+    linear-gradient(45deg, #1b1e26 25%, transparent 25%),
+    linear-gradient(-45deg, #1b1e26 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #1b1e26 75%),
+    linear-gradient(-45deg, transparent 75%, #1b1e26 75%);
 }
 
 .no-scrollbar::-webkit-scrollbar {
@@ -80,20 +72,19 @@
   scrollbar-width: none;
 }
 
-/* Thin subtle scrollbar for navigation rail */
 .thin-scrollbar::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
+  width: 4px;
+  height: 4px;
 }
 .thin-scrollbar::-webkit-scrollbar-track {
   background: transparent;
 }
 .thin-scrollbar::-webkit-scrollbar-thumb {
-  background: rgba(113, 113, 122, 0.25);
-  border-radius: 9999px;
+  background: rgba(113, 113, 122, 0.28);
+  border-radius: 2px;
 }
 .thin-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: rgba(113, 113, 122, 0.45);
+  background: rgba(113, 113, 122, 0.5);
 }
 
 .pb-safe {

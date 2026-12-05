@@ -165,7 +165,7 @@ export const ExcelConvertTool: React.FC = () => {
         new Blob([out], {
           type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
         }),
-        'osminog-export.xlsx'
+        'octopus-export.xlsx'
       );
     } catch {
       setError('Проверьте корректность JSON-массива или CSV-текста.');

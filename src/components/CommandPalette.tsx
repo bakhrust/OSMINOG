@@ -64,34 +64,34 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose, o
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-start justify-center sm:pt-[12vh] sm:px-4 bg-zinc-950/45 dark:bg-black/75 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-end sm:items-start justify-center sm:pt-[12vh] sm:px-4 bg-black/45 dark:bg-black/75"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label={t('quickSearch')}
     >
       <div
-        className="w-full sm:max-w-2xl bg-white dark:bg-[#13151A] border-t sm:border border-zinc-200 dark:border-zinc-800 rounded-t-2xl sm:rounded-2xl shadow-2xl overflow-hidden pb-safe"
+        className="w-full sm:max-w-xl bg-white dark:bg-[#121419] border-t sm:border border-[#E4E5E9] dark:border-[#22252E] rounded-t-lg sm:rounded-md overflow-hidden pb-safe"
         onClick={(e) => e.stopPropagation()}
         onKeyDown={handleKeyDown}
       >
-        <div className="w-9 h-1 bg-zinc-300 dark:bg-zinc-700 rounded-full mx-auto mt-3 mb-1 sm:hidden" />
+        <div className="w-9 h-1 bg-[#E4E5E9] dark:bg-[#22252E] rounded-full mx-auto mt-2.5 mb-0.5 sm:hidden" />
 
-        <div className="flex items-center gap-3 px-4 sm:px-5 py-3.5 border-b border-zinc-200 dark:border-zinc-800">
-          <Search className="w-4 h-4 text-[#EA580C] shrink-0" />
+        <div className="flex items-center gap-2.5 px-3.5 sm:px-4 h-12 border-b border-[#E4E5E9] dark:border-[#22252E]">
+          <Search className="w-4 h-4 text-[#1D4ED8] dark:text-[#60A5FA] shrink-0" />
           <input
             ref={inputRef}
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t('quickSearchPlaceholder')}
-            className="w-full bg-transparent text-base sm:text-sm text-zinc-950 dark:text-zinc-50 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none min-h-[40px]"
+            className="w-full bg-transparent text-sm text-[#111215] dark:text-[#EDEDEF] placeholder:text-[#646975] dark:placeholder:text-[#8E95A4] focus:outline-none h-9"
           />
           {query && (
             <button
               type="button"
               onClick={() => setQuery('')}
-              className="text-xs font-medium text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 px-2 py-1 rounded"
+              className="text-xs font-medium text-[#646975] hover:text-[#111215] dark:text-[#8E95A4] dark:hover:text-[#EDEDEF] px-2 py-1 rounded"
             >
               {t('clear')}
             </button>
@@ -100,15 +100,15 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose, o
             type="button"
             onClick={onClose}
             aria-label={t('close')}
-            className="min-w-[40px] min-h-[40px] flex items-center justify-center text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-lg transition-colors"
+            className="w-8 h-8 flex items-center justify-center text-[#646975] hover:text-[#111215] dark:text-[#8E95A4] dark:hover:text-[#EDEDEF] hover:bg-[#F7F7F8] dark:hover:bg-[#171920] rounded transition-colors shrink-0"
           >
-            <X className="w-5 h-5 sm:w-4 sm:h-4" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="max-h-[62vh] sm:max-h-[400px] overflow-y-auto thin-scrollbar divide-y divide-zinc-100 dark:divide-zinc-800/80">
+        <div className="max-h-[62vh] sm:max-h-[380px] overflow-y-auto thin-scrollbar divide-y divide-[#E4E5E9] dark:divide-[#22252E]">
           {filtered.length === 0 ? (
-            <div className="py-12 text-center text-sm text-zinc-500 dark:text-zinc-400">
+            <div className="py-10 text-center text-xs text-[#646975] dark:text-[#8E95A4]">
               {t('noResults')} «{query}»
             </div>
           ) : (
@@ -124,27 +124,41 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose, o
                     onSelect(tool.id);
                     onClose();
                   }}
-                  className={`w-full px-4 sm:px-5 py-3 min-h-[56px] flex items-center justify-between gap-4 text-start transition-colors ${
+                  className={`w-full px-3.5 sm:px-4 py-2.5 flex items-center justify-between gap-4 text-start transition-colors ${
                     isSelected
-                      ? 'bg-orange-50/70 dark:bg-orange-950/20'
-                      : 'hover:bg-zinc-50 dark:hover:bg-zinc-900/50'
+                      ? 'bg-[#EFF4FF] dark:bg-[#182238]'
+                      : 'hover:bg-[#F7F7F8] dark:hover:bg-[#171920]'
                   }`}
                 >
                   <div className="min-w-0">
-                    <div className="flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400">
-                      <span className={isSelected ? 'text-[#EA580C] dark:text-orange-400 font-medium' : ''}>
+                    <div className="flex items-center gap-2 text-[11px] text-[#646975] dark:text-[#8E95A4]">
+                      <span
+                        className={
+                          isSelected
+                            ? 'text-[#1D4ED8] dark:text-[#60A5FA] font-medium'
+                            : ''
+                        }
+                      >
                         {loc.categoryLabel}
                       </span>
                       <span aria-hidden="true">·</span>
-                      <span className="font-mono text-[11px]">{getToolFormats(tool, lang)}</span>
+                      <span className="font-mono text-[10px]">{getToolFormats(tool, lang)}</span>
                     </div>
-                    <p className="text-sm font-semibold text-zinc-950 dark:text-zinc-50 mt-0.5 truncate">
+                    <p
+                      className={`text-[13px] font-medium mt-0.5 truncate ${
+                        isSelected
+                          ? 'text-[#1D4ED8] dark:text-[#60A5FA]'
+                          : 'text-[#111215] dark:text-[#EDEDEF]'
+                      }`}
+                    >
                       {loc.title}
                     </p>
                   </div>
                   <ArrowRight
-                    className={`w-4 h-4 shrink-0 transition-transform ${
-                      isSelected ? 'text-[#EA580C] dark:text-orange-400 translate-x-0.5' : 'text-zinc-300 dark:text-zinc-600'
+                    className={`w-3.5 h-3.5 shrink-0 transition-transform ${
+                      isSelected
+                        ? 'text-[#1D4ED8] dark:text-[#60A5FA] translate-x-0.5'
+                        : 'text-[#9CA3AF] dark:text-[#4B5563]'
                     }`}
                   />
                 </button>
@@ -153,9 +167,9 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose, o
           )}
         </div>
 
-        <div className="hidden sm:flex px-5 py-2.5 border-t border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-[#0B0C0F] items-center justify-between text-xs text-zinc-500 dark:text-zinc-400">
+        <div className="hidden sm:flex px-4 py-2 border-t border-[#E4E5E9] dark:border-[#22252E] bg-[#F7F7F8] dark:bg-[#171920] items-center justify-between text-[11px] text-[#646975] dark:text-[#8E95A4]">
           <span>{t('paletteNavHint')}</span>
-          <span className="font-mono text-[11px] tabular-nums">
+          <span className="font-mono tabular-nums">
             {filtered.length} / {TOOLS.length} · {t('paletteEscHint')}
           </span>
         </div>

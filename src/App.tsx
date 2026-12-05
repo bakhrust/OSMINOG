@@ -3,10 +3,17 @@ import { Lang, LANGUAGES, T } from './utils/i18n';
 import { LangContext, translateUiText, useLang } from './utils/langContext';
 import { applyPageSeo, resolveRouteFromLocation } from './utils/seo';
 import {
+  fetchOnlineCount,
+  trackHeartbeat,
+  trackPageView,
+  trackToolUsage,
+} from './utils/analyticsClient';
+import {
   Archive,
   ArrowDown,
   ArrowLeft,
   ArrowLeftRight,
+  ArrowRight,
   ArrowUpDown,
   ArrowUpRight,
   BadgeCheck,
@@ -15,17 +22,21 @@ import {
   Blend,
   BookOpen,
   Braces,
+  Calculator,
   CalendarDays,
+  Captions,
   CaseSensitive,
   Check,
   ChevronDown,
   ChevronRight,
+  Clapperboard,
   Clock,
   Code2,
   Combine,
   Contrast,
   Crop,
   Database,
+  Dices,
   Eraser,
   EyeOff,
   FileCode,
@@ -41,7 +52,6 @@ import {
   Globe,
   Grid2x2,
   Grid3X3,
-  HardDrive,
   Hash,
   Heart,
   History,
@@ -56,6 +66,7 @@ import {
   Maximize2,
   Menu,
   Minimize2,
+  MonitorCheck,
   Moon,
   Music,
   Palette,
@@ -71,6 +82,7 @@ import {
   Replace,
   Ruler,
   ScanLine,
+  ScanText,
   Scissors,
   Search,
   Settings,
@@ -78,16 +90,17 @@ import {
   ShieldAlert,
   ShieldCheck,
   ShieldOff,
-  Sparkles,
   Split,
   Stamp,
   Star,
   Sun,
   Table2,
+  Timer,
+  Upload,
   User,
-  Wallet,
+  UserCheck,
+  Video,
   X,
-  Zap,
 } from 'lucide-react';
 import { ToolCategory, ToolDefinition, ToolId, TOOLS, getToolFormats, getToolText } from './types/tools';
 
@@ -112,6 +125,9 @@ const MobileRecentSheet = lazy(() =>
 );
 const MobileSettingsSheet = lazy(() =>
   import('./components/MobileSheets').then((m) => ({ default: m.MobileSettingsSheet }))
+);
+const StatsPage = lazy(() =>
+  import('./components/StatsPage').then((m) => ({ default: m.StatsPage }))
 );
 
 const BarcodeGenTool = lazyTool(() => import('./components/tools/BarcodeGenTool'), 'BarcodeGenTool');
@@ -188,6 +204,16 @@ const PdfCensorTool = lazyTool(() => import('./components/tools/PdfCensorTool'),
 const CodeMinifierTool = lazyTool(() => import('./components/tools/CodeMinifierTool'), 'CodeMinifierTool');
 const ResumeBuilderTool = lazyTool(() => import('./components/tools/ResumeBuilderTool'), 'ResumeBuilderTool');
 const HashCheckerTool = lazyTool(() => import('./components/tools/HashCheckerTool'), 'HashCheckerTool');
+const OcrStudioTool = lazyTool(() => import('./components/tools/OcrStudioTool'), 'OcrStudioTool');
+const IdPhotoTool = lazyTool(() => import('./components/tools/IdPhotoTool'), 'IdPhotoTool');
+const GifStudioTool = lazyTool(() => import('./components/tools/GifStudioTool'), 'GifStudioTool');
+const ScreenRecorderTool = lazyTool(() => import('./components/tools/ScreenRecorderTool'), 'ScreenRecorderTool');
+const PdfProtectTool = lazyTool(() => import('./components/tools/PdfProtectTool'), 'PdfProtectTool');
+const DeviceTestTool = lazyTool(() => import('./components/tools/DeviceTestTool'), 'DeviceTestTool');
+const SubtitleEditorTool = lazyTool(() => import('./components/tools/SubtitleEditorTool'), 'SubtitleEditorTool');
+const RandomWheelTool = lazyTool(() => import('./components/tools/RandomWheelTool'), 'RandomWheelTool');
+const FocusStudioTool = lazyTool(() => import('./components/tools/FocusStudioTool'), 'FocusStudioTool');
+const LifeCalculatorsTool = lazyTool(() => import('./components/tools/LifeCalculatorsTool'), 'LifeCalculatorsTool');
 
 class ToolErrorBoundary extends Component<
   { resetKey: string; errorText: string; retryText: string; children: React.ReactNode },
@@ -208,12 +234,12 @@ class ToolErrorBoundary extends Component<
   render() {
     if (this.state.hasError) {
       return (
-        <div className="p-8 text-center border border-zinc-200 dark:border-zinc-800 rounded-2xl bg-white dark:bg-[#13151A] space-y-3">
-          <p className="text-sm text-zinc-700 dark:text-zinc-300">{this.props.errorText}</p>
+        <div className="p-6 text-center border border-[#E4E5E9] dark:border-[#22252E] rounded-md bg-white dark:bg-[#121419] space-y-3">
+          <p className="text-sm text-[#454952] dark:text-[#A1A7B3]">{this.props.errorText}</p>
           <button
             type="button"
             onClick={() => this.setState({ hasError: false })}
-            className="px-4 min-h-[38px] text-xs font-medium text-white bg-[#EA580C] hover:bg-[#DC4C06] rounded-lg transition-colors"
+            className="px-4 min-h-[36px] text-xs font-medium text-white bg-[#1D4ED8] hover:bg-[#1E40AF] dark:bg-[#2563EB] dark:hover:bg-[#1D4ED8] rounded-md transition-colors"
           >
             {this.props.retryText}
           </button>
@@ -226,21 +252,21 @@ class ToolErrorBoundary extends Component<
 
 type IconComponent = React.FC<{ className?: string }>;
 
-const OsminogMark: React.FC<{ className?: string }> = ({ className = 'w-5 h-5' }) => (
+const OctopusMark: React.FC<{ className?: string }> = ({ className = 'w-4 h-4' }) => (
   <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
     <path
       d="M6.2 9.4a5.8 5.8 0 0 1 11.6 0c0 2.55-1.35 4.25-3.5 4.65H9.7C7.55 13.65 6.2 11.95 6.2 9.4Z"
-      className="fill-[#EA580C] dark:fill-orange-500"
+      className="fill-[#D9481F] dark:fill-[#FB7147]"
     />
     <path
       d="M7.5 12.8C6.4 15.3 4.9 16.5 3.3 15.8M9.7 13.7C9.4 16.5 8.5 18.6 7.3 19.8M12 13.9V20.4M14.3 13.7C14.6 16.5 15.5 18.6 16.7 19.8M16.5 12.8C17.6 15.3 19.1 16.5 20.7 15.8"
       stroke="currentColor"
       strokeWidth="2.1"
       strokeLinecap="round"
-      className="text-[#EA580C] dark:text-orange-500"
+      className="text-[#111215] dark:text-[#EDEDEF]"
     />
-    <circle cx="9.8" cy="9.4" r="1.15" className="fill-white dark:fill-[#0B0C0F]" />
-    <circle cx="14.2" cy="9.4" r="1.15" className="fill-white dark:fill-[#0B0C0F]" />
+    <circle cx="9.8" cy="9.4" r="1.15" className="fill-white dark:fill-[#0D0E12]" />
+    <circle cx="14.2" cy="9.4" r="1.15" className="fill-white dark:fill-[#0D0E12]" />
   </svg>
 );
 
@@ -253,43 +279,67 @@ const CATEGORY_META: Record<
     iconBox: string;
     hoverBorder: string;
     accentText: string;
+    groupHoverText: string;
     dotColor: string;
+    borderTop: string;
+    borderBottom: string;
+    softBg: string;
   }
 > = {
   images: {
     icon: ImageIcon,
-    iconBox: 'bg-sky-50 text-sky-600 dark:bg-sky-950/60 dark:text-sky-400',
-    hoverBorder: 'hover:border-sky-500/70 dark:hover:border-sky-400/70',
-    accentText: 'text-sky-600 dark:text-sky-400',
-    dotColor: 'bg-sky-500',
+    iconBox: 'bg-[#FDF1ED] text-[#D9481F] dark:bg-[#2A140F] dark:text-[#FB7147]',
+    hoverBorder: 'hover:border-[#D9481F]/50 dark:hover:border-[#FB7147]/50',
+    accentText: 'text-[#D9481F] dark:text-[#FB7147]',
+    groupHoverText: 'group-hover:text-[#D9481F] dark:group-hover:text-[#FB7147]',
+    dotColor: 'bg-[#D9481F] dark:bg-[#FB7147]',
+    borderTop: 'border-t-[#D9481F] dark:border-t-[#FB7147]',
+    borderBottom: 'border-b-[#D9481F] dark:border-b-[#FB7147]',
+    softBg: 'bg-[#FDF1ED] dark:bg-[#2A140F]',
   },
   pdf: {
     icon: FileText,
-    iconBox: 'bg-rose-50 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400',
-    hoverBorder: 'hover:border-rose-500/70 dark:hover:border-rose-400/70',
-    accentText: 'text-rose-600 dark:text-rose-400',
-    dotColor: 'bg-rose-500',
+    iconBox: 'bg-[#FDF0F2] text-[#C81E3A] dark:bg-[#2B1218] dark:text-[#F43F5E]',
+    hoverBorder: 'hover:border-[#C81E3A]/50 dark:hover:border-[#F43F5E]/50',
+    accentText: 'text-[#C81E3A] dark:text-[#F43F5E]',
+    groupHoverText: 'group-hover:text-[#C81E3A] dark:group-hover:text-[#F43F5E]',
+    dotColor: 'bg-[#C81E3A] dark:bg-[#F43F5E]',
+    borderTop: 'border-t-[#C81E3A] dark:border-t-[#F43F5E]',
+    borderBottom: 'border-b-[#C81E3A] dark:border-b-[#F43F5E]',
+    softBg: 'bg-[#FDF0F2] dark:bg-[#2B1218]',
   },
   office: {
     icon: FileSpreadsheet,
-    iconBox: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400',
-    hoverBorder: 'hover:border-emerald-500/70 dark:hover:border-emerald-400/70',
-    accentText: 'text-emerald-600 dark:text-emerald-400',
-    dotColor: 'bg-emerald-500',
+    iconBox: 'bg-[#EDF8F7] text-[#0F766E] dark:bg-[#0E2624] dark:text-[#2DD4BF]',
+    hoverBorder: 'hover:border-[#0F766E]/50 dark:hover:border-[#2DD4BF]/50',
+    accentText: 'text-[#0F766E] dark:text-[#2DD4BF]',
+    groupHoverText: 'group-hover:text-[#0F766E] dark:group-hover:text-[#2DD4BF]',
+    dotColor: 'bg-[#0F766E] dark:bg-[#2DD4BF]',
+    borderTop: 'border-t-[#0F766E] dark:border-t-[#2DD4BF]',
+    borderBottom: 'border-b-[#0F766E] dark:border-b-[#2DD4BF]',
+    softBg: 'bg-[#EDF8F7] dark:bg-[#0E2624]',
   },
   dev: {
     icon: Code2,
-    iconBox: 'bg-amber-50 text-amber-600 dark:bg-amber-950/60 dark:text-amber-400',
-    hoverBorder: 'hover:border-amber-500/70 dark:hover:border-amber-400/70',
-    accentText: 'text-amber-600 dark:text-amber-400',
-    dotColor: 'bg-amber-500',
+    iconBox: 'bg-[#EEF3FE] text-[#1D4ED8] dark:bg-[#131F36] dark:text-[#60A5FA]',
+    hoverBorder: 'hover:border-[#1D4ED8]/50 dark:hover:border-[#60A5FA]/50',
+    accentText: 'text-[#1D4ED8] dark:text-[#60A5FA]',
+    groupHoverText: 'group-hover:text-[#1D4ED8] dark:group-hover:text-[#60A5FA]',
+    dotColor: 'bg-[#1D4ED8] dark:bg-[#60A5FA]',
+    borderTop: 'border-t-[#1D4ED8] dark:border-t-[#60A5FA]',
+    borderBottom: 'border-b-[#1D4ED8] dark:border-b-[#60A5FA]',
+    softBg: 'bg-[#EEF3FE] dark:bg-[#131F36]',
   },
   design: {
     icon: Palette,
-    iconBox: 'bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-400',
-    hoverBorder: 'hover:border-indigo-500/70 dark:hover:border-indigo-400/70',
-    accentText: 'text-indigo-600 dark:text-indigo-400',
-    dotColor: 'bg-indigo-500',
+    iconBox: 'bg-[#FEF6E8] text-[#B45309] dark:bg-[#291E0B] dark:text-[#FBBF24]',
+    hoverBorder: 'hover:border-[#B45309]/50 dark:hover:border-[#FBBF24]/50',
+    accentText: 'text-[#B45309] dark:text-[#FBBF24]',
+    groupHoverText: 'group-hover:text-[#B45309] dark:group-hover:text-[#FBBF24]',
+    dotColor: 'bg-[#B45309] dark:bg-[#FBBF24]',
+    borderTop: 'border-t-[#B45309] dark:border-t-[#FBBF24]',
+    borderBottom: 'border-b-[#B45309] dark:border-b-[#FBBF24]',
+    softBg: 'bg-[#FEF6E8] dark:bg-[#291E0B]',
   },
 };
 
@@ -306,7 +356,7 @@ const TOOL_ICONS: Record<ToolId, IconComponent> = {
   'svg-to-png': Shapes,
   'screenshot-frame': Frame,
   'pixel-studio': Grid2x2,
-  'favicon-gen': Sparkles,
+  'favicon-gen': Globe,
   'image-exif': ShieldOff,
   'image-watermark': Stamp,
   'image-palette': Palette,
@@ -360,7 +410,7 @@ const TOOL_ICONS: Record<ToolId, IconComponent> = {
   'markdown-editor': FileCode,
   'unit-converter': Ruler,
   'heic-converter': ImageIcon,
-  'svg-minifier': Sparkles,
+  'svg-minifier': Minimize2,
   'audio-studio': Music,
   'video-studio': Film,
   'pdf-diff': FileDiff,
@@ -368,6 +418,16 @@ const TOOL_ICONS: Record<ToolId, IconComponent> = {
   'code-minifier': FileCode,
   'resume-builder': User,
   'hash-checker': KeyRound,
+  'ocr-studio': ScanText,
+  'id-photo': UserCheck,
+  'gif-studio': Clapperboard,
+  'screen-recorder': Video,
+  'pdf-protect': ShieldCheck,
+  'device-test': MonitorCheck,
+  'subtitle-editor': Captions,
+  'random-wheel': Dices,
+  'focus-studio': Timer,
+  'life-calculators': Calculator,
 };
 
 const RECENT_KEY = '5par_recent_tools';
@@ -386,14 +446,25 @@ export default function App() {
     []
   );
   const [activeTool, setActiveTool] = useState<ToolId | null>(initialRoute.toolId);
+  const [isStatsRoute, setIsStatsRoute] = useState<boolean>(initialRoute.isStats);
   const [categoryFilter, setCategoryFilter] = useState<CatalogFilter>(initialRoute.category);
   const [currentPath, setCurrentPath] = useState<string>(window.location.pathname || '/');
+  const [onlineCount, setOnlineCount] = useState<number | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [sidebarFilter, setSidebarFilter] = useState('');
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [donateOpen, setDonateOpen] = useState(false);
   const [langMenuOpen, setLangMenuOpen] = useState(false);
   const [mobileSheet, setMobileSheet] = useState<MobileSheet>('none');
+  const [deckCategory, setDeckCategory] = useState<ToolCategory>('images');
+  const [isDraggingFile, setIsDraggingFile] = useState(false);
+  const [routedFile, setRoutedFile] = useState<{
+    name: string;
+    sizeLabel: string;
+    ext: string;
+    matchedIds: ToolId[];
+  } | null>(null);
+  const routerFileInputRef = useRef<HTMLInputElement>(null);
   const langMenuRef = useRef<HTMLDivElement>(null);
 
   const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
@@ -406,9 +477,9 @@ export default function App() {
 
   const [catalogView, setCatalogView] = useState<CatalogViewMode>(() => {
     try {
-      return localStorage.getItem(CATALOG_VIEW_KEY) === 'list' ? 'list' : 'grid';
+      return localStorage.getItem(CATALOG_VIEW_KEY) === 'grid' ? 'grid' : 'list';
     } catch {
-      return 'grid';
+      return 'list';
     }
   });
 
@@ -575,10 +646,39 @@ export default function App() {
     setCurrentPath(targetPath);
   };
 
+  const refreshOnlineCount = async () => {
+    const count = await fetchOnlineCount();
+    if (typeof count === 'number') {
+      setOnlineCount(count);
+    }
+  };
+
+  useEffect(() => {
+    if (!initialRoute.isStats) {
+      trackPageView(lang);
+      if (initialRoute.toolId) {
+        trackToolUsage(initialRoute.toolId, lang);
+      }
+    }
+    void refreshOnlineCount();
+
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        trackHeartbeat(lang);
+        void refreshOnlineCount();
+      }
+    }, 35000);
+
+    return () => window.clearInterval(timer);
+    // Track initial visit and poll header online indicator once on mount
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   useEffect(() => {
     const onPopState = () => {
       const resolved = resolveRouteFromLocation(window.location.pathname, window.location.search);
       setActiveTool(resolved.toolId);
+      setIsStatsRoute(resolved.isStats);
       setCategoryFilter(resolved.category);
       setCurrentPath(window.location.pathname || '/');
     };
@@ -591,9 +691,11 @@ export default function App() {
     if (found) {
       setExpandedCats((prev) => ({ ...prev, [found.category]: true }));
     }
+    setIsStatsRoute(false);
     setActiveTool(id);
     setMobileSheet('none');
     navigateTo(explicitPath || `/${id}`);
+    trackToolUsage(id, lang);
     setRecentIds((prev) => {
       const next = [id, ...prev.filter((item) => item !== id)].slice(0, 6);
       try {
@@ -607,6 +709,7 @@ export default function App() {
   };
 
   const selectCategory = (cat: CatalogFilter, scrollCatalog = true) => {
+    setIsStatsRoute(false);
     setActiveTool(null);
     setMobileSheet('none');
     setCategoryFilter(cat);
@@ -632,6 +735,56 @@ export default function App() {
     } catch {
       // ignore storage errors
     }
+  };
+
+  const matchToolsForFile = (fileName: string, mimeType = ''): ToolId[] => {
+    const ext = fileName.split('.').pop()?.toLowerCase() || '';
+    if (ext === 'pdf' || mimeType === 'application/pdf') {
+      return ['pdf-compress', 'pdf-merge', 'pdf-split', 'pdf-to-text', 'pdf-to-images', 'pdf-sign'];
+    }
+    if (ext === 'heic' || ext === 'heif') {
+      return ['heic-converter', 'image-compress', 'image-resize', 'image-exif'];
+    }
+    if (ext === 'svg' || mimeType === 'image/svg+xml') {
+      return ['svg-minifier', 'svg-to-png', 'favicon-gen', 'image-palette'];
+    }
+    if (['png', 'jpg', 'jpeg', 'webp', 'avif', 'bmp'].includes(ext) || mimeType.startsWith('image/')) {
+      return ['image-compress', 'image-bg-remove', 'image-convert', 'image-resize', 'image-exif', 'ocr-studio'];
+    }
+    if (['xlsx', 'xls', 'ods', 'csv', 'tsv'].includes(ext)) {
+      return ['excel-viewer', 'excel-convert', 'excel-merge', 'csv-json', 'excel-split'];
+    }
+    if (['docx', 'doc', 'rtf'].includes(ext)) {
+      return ['word-reader', 'word-to-pdf', 'word-tables-to-excel', 'word-template', 'office-diff'];
+    }
+    if (['json', 'yaml', 'yml', 'xml', 'toml', 'sql', 'js', 'ts', 'css', 'html', 'md'].includes(ext)) {
+      return ['json-studio', 'config-convert', 'code-minifier', 'sql-formatter', 'text-diff', 'markdown-editor'];
+    }
+    if (['mp3', 'wav', 'ogg', 'm4a', 'flac', 'aac'].includes(ext) || mimeType.startsWith('audio/')) {
+      return ['audio-studio', 'subtitle-editor', 'hash-checker'];
+    }
+    if (['mp4', 'mov', 'webm', 'mkv', 'avi'].includes(ext) || mimeType.startsWith('video/')) {
+      return ['video-studio', 'gif-studio', 'subtitle-editor'];
+    }
+    if (ext === 'gif') {
+      return ['gif-studio', 'image-compress', 'image-resize'];
+    }
+    if (ext === 'zip') {
+      return ['zip-studio', 'hash-checker'];
+    }
+    return ['hash-checker', 'base64-url', 'zip-studio', 'text-diff'];
+  };
+
+  const handleRouteFile = (file: File) => {
+    const ext = (file.name.split('.').pop() || 'FILE').toUpperCase();
+    const kb = file.size / 1024;
+    const sizeLabel = kb >= 1024 ? `${(kb / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(kb))} KB`;
+    setRoutedFile({
+      name: file.name,
+      sizeLabel,
+      ext,
+      matchedIds: matchToolsForFile(file.name, file.type),
+    });
   };
 
   const categoryCounts = useMemo(() => {
@@ -704,8 +857,9 @@ export default function App() {
       categoryFilter: categoryFilter === 'favorites' ? 'all' : categoryFilter,
       lang,
       currentPath,
+      isStats: isStatsRoute,
     });
-  }, [activeDef, categoryFilter, lang, currentPath]);
+  }, [activeDef, categoryFilter, lang, currentPath, isStatsRoute]);
 
   const renderActiveTool = (id: ToolId) => {
     switch (id) {
@@ -857,6 +1011,26 @@ export default function App() {
         return <ResumeBuilderTool />;
       case 'hash-checker':
         return <HashCheckerTool />;
+      case 'ocr-studio':
+        return <OcrStudioTool />;
+      case 'id-photo':
+        return <IdPhotoTool />;
+      case 'gif-studio':
+        return <GifStudioTool />;
+      case 'screen-recorder':
+        return <ScreenRecorderTool />;
+      case 'pdf-protect':
+        return <PdfProtectTool />;
+      case 'device-test':
+        return <DeviceTestTool />;
+      case 'subtitle-editor':
+        return <SubtitleEditorTool />;
+      case 'random-wheel':
+        return <RandomWheelTool />;
+      case 'focus-studio':
+        return <FocusStudioTool />;
+      case 'life-calculators':
+        return <LifeCalculatorsTool />;
     }
   };
 
@@ -865,16 +1039,16 @@ export default function App() {
 
   return (
     <LangContext.Provider value={{ lang, setLang, t, tx }}>
-      <div className="min-h-screen flex flex-col lg:flex-row bg-[#FAFAFB] text-zinc-950 dark:bg-[#0B0C0F] dark:text-zinc-50 transition-colors duration-150">
-        {/* Desktop Collapsible Workspace Rail (lg+) */}
+      <div className="min-h-screen flex flex-col lg:flex-row bg-[#F5F3EE] text-[#111215] dark:bg-[#0D0E12] dark:text-[#EDEDEF]">
+        {/* Desktop Collapsible Studio Instrument Rail (lg+) */}
         <aside
-          className={`hidden lg:flex flex-col shrink-0 border-e border-zinc-200/80 dark:border-zinc-800/80 bg-white dark:bg-[#13151A] sticky top-0 h-screen z-30 transition-all duration-200 ${
-            sidebarCollapsed ? 'w-[72px]' : 'w-[268px]'
+          className={`hidden lg:flex flex-col shrink-0 border-e border-[#E1DDD4] dark:border-[#242731] bg-white dark:bg-[#14161D] sticky top-0 h-screen z-30 transition-[width] duration-150 ${
+            sidebarCollapsed ? 'w-[58px]' : 'w-[254px]'
           }`}
         >
-          {/* Rail Brand Header (matches Top Header h-16) */}
+          {/* Rail Brand Header */}
           <div
-            className={`h-16 px-4 border-b border-zinc-200/80 dark:border-zinc-800/80 flex items-center shrink-0 ${
+            className={`h-12 px-3 border-b border-[#E1DDD4] dark:border-[#242731] flex items-center shrink-0 ${
               sidebarCollapsed ? 'justify-center' : 'justify-between gap-2'
             }`}
           >
@@ -886,101 +1060,109 @@ export default function App() {
                   selectCategory('all', false);
                 }
               }}
-              className="font-display text-lg font-extrabold tracking-tight text-zinc-950 dark:text-zinc-50 inline-flex items-center gap-2.5 hover:opacity-85 transition-opacity whitespace-nowrap shrink-0"
+              className="font-display text-sm font-bold tracking-tight text-[#111215] dark:text-[#EDEDEF] inline-flex items-center gap-2.5 hover:opacity-85 transition-opacity whitespace-nowrap shrink-0"
               title={t('brand')}
             >
-              <span className="w-8 h-8 rounded-xl bg-orange-50 dark:bg-orange-950/50 border border-orange-200/70 dark:border-orange-900/50 flex items-center justify-center shrink-0">
-                <OsminogMark className="w-5 h-5" />
+              <span className="w-7 h-7 rounded-md border border-[#E1DDD4] dark:border-[#242731] bg-[#FDF1ED] dark:bg-[#231410] flex items-center justify-center shrink-0">
+                <OctopusMark className="w-4 h-4" />
               </span>
-              {!sidebarCollapsed && <span>{t('brand')}</span>}
+              {!sidebarCollapsed && (
+                <span className="flex items-baseline gap-1.5">
+                  <span>{t('brand')}</span>
+                  <span className="font-mono text-[10px] font-medium text-[#8C887F] dark:text-[#787E8C]">
+                    {TOOLS.length}
+                  </span>
+                </span>
+              )}
             </a>
           </div>
 
           {sidebarCollapsed ? (
-            /* Compact Icon Rail */
-            <div className="flex-1 py-4 px-2 flex flex-col items-center gap-2 overflow-y-auto no-scrollbar">
+            /* Compact Pigment-Indexed Icon Rail */
+            <div className="flex-1 py-3 px-1.5 flex flex-col items-center gap-1 overflow-y-auto no-scrollbar">
               <button
                 type="button"
                 onClick={() => selectCategory('all', false)}
                 title={t('allTools')}
-                className={`w-11 h-11 rounded-xl flex items-center justify-center transition-colors ${
-                  !activeTool && categoryFilter === 'all'
-                    ? 'bg-[#EA580C] text-white shadow-xs'
-                    : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800'
+                className={`w-10 h-10 rounded-md flex items-center justify-center transition-colors ${
+                  !activeTool && !isStatsRoute && categoryFilter === 'all'
+                    ? 'bg-[#111215] text-white dark:bg-[#EDEDEF] dark:text-[#111215]'
+                    : 'text-[#5E5B55] dark:text-[#8E95A4] hover:bg-[#F5F3EE] dark:hover:bg-[#1C1F29]'
                 }`}
               >
-                <LayoutGrid className="w-4.5 h-4.5" />
+                <LayoutGrid className="w-4 h-4" />
               </button>
 
               <button
                 type="button"
                 onClick={() => setPaletteOpen(true)}
                 title={`${t('quickSearch')} (⌘K)`}
-                className="w-11 h-11 rounded-xl flex items-center justify-center text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+                className="w-10 h-10 rounded-md flex items-center justify-center text-[#5E5B55] dark:text-[#8E95A4] hover:bg-[#F5F3EE] dark:hover:bg-[#1C1F29] transition-colors"
               >
-                <Search className="w-4.5 h-4.5" />
+                <Search className="w-4 h-4" />
               </button>
 
-              <div className="w-7 h-px bg-zinc-200 dark:bg-zinc-800 my-1" />
+              <div className="w-6 h-px bg-[#E1DDD4] dark:bg-[#242731] my-1" />
 
               {CATEGORY_ORDER.map((cat) => {
                 const meta = CATEGORY_META[cat];
                 const CatIcon = meta.icon;
-                const isActive = activeDef?.category === cat || (!activeDef && categoryFilter === cat);
+                const isActive = activeDef?.category === cat || (!activeDef && !isStatsRoute && categoryFilter === cat);
                 return (
                   <button
                     key={cat}
                     type="button"
                     onClick={() => selectCategory(cat)}
                     title={`${t(cat)} (${categoryCounts[cat]})`}
-                    className={`w-11 h-11 rounded-xl flex items-center justify-center transition-colors ${
+                    className={`relative w-10 h-10 rounded-md flex items-center justify-center transition-colors ${
                       isActive
-                        ? `${meta.iconBox} ring-1 ring-inset ring-current/25`
-                        : 'text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800'
+                        ? `${meta.softBg} ${meta.accentText}`
+                        : 'text-[#5E5B55] dark:text-[#8E95A4] hover:bg-[#F5F3EE] dark:hover:bg-[#1C1F29]'
                     }`}
                   >
-                    <CatIcon className="w-4.5 h-4.5" />
+                    <CatIcon className="w-4 h-4" />
+                    <span className={`absolute top-1.5 end-1.5 w-1.5 h-1.5 rounded-full ${meta.dotColor}`} />
                   </button>
                 );
               })}
 
               {favoriteTools.length > 0 && (
                 <>
-                  <div className="w-7 h-px bg-zinc-200 dark:bg-zinc-800 my-1" />
+                  <div className="w-6 h-px bg-[#E1DDD4] dark:bg-[#242731] my-1" />
                   <button
                     type="button"
                     onClick={() => selectCategory('favorites')}
                     title={`${t('favorites')} (${favoriteTools.length})`}
-                    className={`w-11 h-11 rounded-xl flex items-center justify-center transition-colors ${
-                      !activeDef && categoryFilter === 'favorites'
-                        ? 'bg-amber-50 text-amber-600 dark:bg-amber-950/50 dark:text-amber-400'
-                        : 'text-amber-500 hover:bg-zinc-100 dark:hover:bg-zinc-800'
+                    className={`w-10 h-10 rounded-md flex items-center justify-center transition-colors ${
+                      !activeDef && !isStatsRoute && categoryFilter === 'favorites'
+                        ? 'bg-[#FEF6E8] text-[#B45309] dark:bg-[#291E0B] dark:text-[#FBBF24]'
+                        : 'text-[#5E5B55] dark:text-[#8E95A4] hover:bg-[#F5F3EE] dark:hover:bg-[#1C1F29]'
                     }`}
                   >
-                    <Star className="w-4.5 h-4.5 fill-amber-400" />
+                    <Star className="w-4 h-4" />
                   </button>
                 </>
               )}
             </div>
           ) : (
-            /* Expanded Accordion Navigation Tree */
+            /* Expanded Expressive Instrument Tree */
             <>
-              <div className="p-3 border-b border-zinc-200/80 dark:border-zinc-800/80 shrink-0">
+              <div className="p-2.5 border-b border-[#E1DDD4] dark:border-[#242731] shrink-0 space-y-2">
                 <div className="relative">
-                  <Search className="w-3.5 h-3.5 text-zinc-400 absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Search className="w-3.5 h-3.5 text-[#8C887F] dark:text-[#787E8C] absolute start-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     type="text"
                     value={sidebarFilter}
                     onChange={(e) => setSidebarFilter(e.target.value)}
                     placeholder={t('toolsFilterPlaceholder')}
-                    className="w-full min-h-[36px] ps-8 pe-7 py-1.5 text-xs bg-zinc-100/80 dark:bg-[#0B0C0F] border border-zinc-200/80 dark:border-zinc-800 rounded-lg focus:outline-none focus:border-[#EA580C] text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400"
+                    className="w-full min-h-[32px] ps-8 pe-6 py-1 text-xs bg-[#F5F3EE] dark:bg-[#0D0E12] border border-[#E1DDD4] dark:border-[#242731] rounded-md focus:outline-none focus:border-[#1D4ED8] dark:focus:border-[#3B82F6] text-[#111215] dark:text-[#EDEDEF] placeholder:text-[#8C887F]"
                   />
                   {sidebarFilter && (
                     <button
                       type="button"
                       onClick={() => setSidebarFilter('')}
                       aria-label={t('clear')}
-                      className="absolute end-1.5 top-1/2 -translate-y-1/2 p-1 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200"
+                      className="absolute end-1.5 top-1/2 -translate-y-1/2 p-0.5 text-[#8C887F] hover:text-[#111215] dark:hover:text-[#EDEDEF]"
                     >
                       <X className="w-3 h-3" />
                     </button>
@@ -988,8 +1170,7 @@ export default function App() {
                 </div>
               </div>
 
-              <nav className="flex-1 p-3 space-y-4 overflow-y-auto thin-scrollbar" aria-label={t('categories')}>
-                {/* Home / All Link */}
+              <nav className="flex-1 p-2 space-y-2.5 overflow-y-auto thin-scrollbar" aria-label={t('categories')}>
                 <a
                   href="/"
                   onClick={(e) => {
@@ -998,14 +1179,14 @@ export default function App() {
                       selectCategory('all', false);
                     }
                   }}
-                  className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-colors ${
-                    !activeTool && categoryFilter === 'all'
-                      ? 'bg-[#EA580C] text-white shadow-xs'
-                      : 'text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800/70'
+                  className={`flex items-center justify-between px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors ${
+                    !activeTool && !isStatsRoute && categoryFilter === 'all'
+                      ? 'bg-[#111215] text-white dark:bg-[#EDEDEF] dark:text-[#111215] font-semibold'
+                      : 'text-[#454952] dark:text-[#A1A7B3] hover:bg-[#F5F3EE] dark:hover:bg-[#1C1F29]'
                   }`}
                 >
-                  <span className="flex items-center gap-2.5 min-w-0">
-                    <LayoutGrid className="w-4 h-4 shrink-0" />
+                  <span className="flex items-center gap-2 min-w-0">
+                    <LayoutGrid className="w-3.5 h-3.5 shrink-0" />
                     <span className="truncate">{t('allTools')}</span>
                   </span>
                   <span className="font-mono text-[11px] opacity-80 tabular-nums shrink-0">
@@ -1013,28 +1194,28 @@ export default function App() {
                   </span>
                 </a>
 
-                {/* Favorites Quick Block */}
                 {favoriteTools.length > 0 && !sidebarQ && (
-                  <div className="space-y-1">
+                  <div className="space-y-0.5">
                     <button
                       type="button"
                       onClick={() => selectCategory('favorites')}
-                      className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition-colors ${
-                        !activeTool && categoryFilter === 'favorites'
-                          ? 'bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300'
-                          : 'text-amber-600 dark:text-amber-400 hover:bg-zinc-100 dark:hover:bg-zinc-800/60'
+                      className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors ${
+                        !activeTool && !isStatsRoute && categoryFilter === 'favorites'
+                          ? 'bg-[#FEF6E8] text-[#B45309] dark:bg-[#291E0B] dark:text-[#FBBF24]'
+                          : 'text-[#454952] dark:text-[#A1A7B3] hover:bg-[#F5F3EE] dark:hover:bg-[#1C1F29]'
                       }`}
                     >
-                      <span className="flex items-center gap-1.5 min-w-0">
-                        <Star className="w-3.5 h-3.5 fill-amber-400 shrink-0" />
+                      <span className="flex items-center gap-2 min-w-0">
+                        <Star className="w-3.5 h-3.5 shrink-0 text-[#D97706]" />
                         <span className="truncate">{t('favorites')}</span>
                       </span>
-                      <span className="font-mono tabular-nums">{favoriteTools.length}</span>
+                      <span className="font-mono text-[11px] opacity-75 tabular-nums">{favoriteTools.length}</span>
                     </button>
-                    <div className="space-y-0.5 ps-2 border-s border-zinc-200 dark:border-zinc-800 ms-2.5">
+                    <div className="space-y-0.5 ps-2 border-s border-[#E1DDD4] dark:border-[#242731] ms-3">
                       {favoriteTools.slice(0, 6).map((tool) => {
                         const ToolIcon = TOOL_ICONS[tool.id];
                         const isActiveTool = activeTool === tool.id;
+                        const catMeta = CATEGORY_META[tool.category];
                         return (
                           <a
                             key={tool.id}
@@ -1045,13 +1226,13 @@ export default function App() {
                                 openTool(tool.id);
                               }
                             }}
-                            className={`w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs transition-colors ${
+                            className={`w-full flex items-center gap-2 px-2 py-1 rounded text-xs transition-colors ${
                               isActiveTool
-                                ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950 font-medium'
-                                : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800/60'
+                                ? `${catMeta.softBg} ${catMeta.accentText} font-medium`
+                                : 'text-[#5E5B55] dark:text-[#8E95A4] hover:text-[#111215] dark:hover:text-[#EDEDEF] hover:bg-[#F5F3EE] dark:hover:bg-[#1C1F29]'
                             }`}
                           >
-                            <ToolIcon className="w-3.5 h-3.5 shrink-0 opacity-75" />
+                            <ToolIcon className="w-3.5 h-3.5 shrink-0 opacity-80" />
                             <span className="truncate">{getToolText(tool, lang).shortTitle}</span>
                           </a>
                         );
@@ -1060,9 +1241,8 @@ export default function App() {
                   </div>
                 )}
 
-                {/* Accordion Categories */}
-                <div className="space-y-1.5">
-                  {CATEGORY_ORDER.map((cat) => {
+                <div className="space-y-1">
+                  {CATEGORY_ORDER.map((cat, catIdx) => {
                     const meta = CATEGORY_META[cat];
                     const CatIcon = meta.icon;
                     const catTools = TOOLS.filter((tool) => {
@@ -1080,46 +1260,51 @@ export default function App() {
                     if (sidebarQ && catTools.length === 0) return null;
 
                     const isExpanded = Boolean(sidebarQ) || expandedCats[cat];
-                    const isCatSelected = !activeDef && categoryFilter === cat;
+                    const isCatSelected =
+                      activeDef?.category === cat || (!activeDef && !isStatsRoute && categoryFilter === cat);
 
                     return (
-                      <div key={cat} className="space-y-1">
-                        <div className="flex items-center gap-1">
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setExpandedCats((prev) => ({ ...prev, [cat]: !prev[cat] }))
-                            }
-                            aria-expanded={isExpanded}
-                            className={`flex-1 flex items-center justify-between px-2.5 py-2 rounded-xl text-xs font-semibold transition-colors min-w-0 ${
-                              isCatSelected
-                                ? 'bg-zinc-100 dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50'
-                                : 'text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100/80 dark:hover:bg-zinc-800/60'
-                            }`}
-                          >
-                            <span className="flex items-center gap-2.5 min-w-0">
-                              <span
-                                className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 ${meta.iconBox}`}
-                              >
-                                <CatIcon className="w-3.5 h-3.5" />
+                      <div key={cat} className="space-y-0.5">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setExpandedCats((prev) => ({ ...prev, [cat]: !prev[cat] }))
+                          }
+                          aria-expanded={isExpanded}
+                          className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors min-w-0 ${
+                            isCatSelected
+                              ? `${meta.softBg} text-[#111215] dark:text-[#EDEDEF]`
+                              : 'text-[#454952] dark:text-[#A1A7B3] hover:bg-[#F5F3EE] dark:hover:bg-[#1C1F29]'
+                          }`}
+                        >
+                          <span className="flex items-center gap-2 min-w-0">
+                            <span className={`w-1.5 h-3.5 rounded-[1px] shrink-0 ${meta.dotColor}`} />
+                            <CatIcon
+                              className={`w-3.5 h-3.5 shrink-0 ${
+                                isCatSelected ? meta.accentText : 'text-[#5E5B55] dark:text-[#8E95A4]'
+                              }`}
+                            />
+                            <span className="truncate">
+                              <span className="font-mono text-[10px] opacity-60 me-1">
+                                0{catIdx + 1}
                               </span>
-                              <span className="truncate">{t(`short${cat.charAt(0).toUpperCase()}${cat.slice(1)}`)}</span>
+                              {t(`short${cat.charAt(0).toUpperCase()}${cat.slice(1)}`)}
                             </span>
-                            <span className="flex items-center gap-1.5 shrink-0">
-                              <span className="font-mono text-[11px] text-zinc-400 tabular-nums">
-                                {catTools.length}
-                              </span>
-                              <ChevronDown
-                                className={`w-3.5 h-3.5 text-zinc-400 transition-transform duration-150 ${
-                                  isExpanded ? 'rotate-180' : ''
-                                }`}
-                              />
+                          </span>
+                          <span className="flex items-center gap-1.5 shrink-0">
+                            <span className="font-mono text-[11px] text-[#8C887F] dark:text-[#787E8C] tabular-nums">
+                              {catTools.length}
                             </span>
-                          </button>
-                        </div>
+                            <ChevronDown
+                              className={`w-3 h-3 text-[#8C887F] transition-transform duration-150 ${
+                                isExpanded ? 'rotate-180' : ''
+                              }`}
+                            />
+                          </span>
+                        </button>
 
                         {isExpanded && (
-                          <div className="space-y-0.5 ps-2.5 border-s border-zinc-200 dark:border-zinc-800 ms-5">
+                          <div className="space-y-0.5 ps-2 border-s border-[#E1DDD4] dark:border-[#242731] ms-3.5">
                             {catTools.map((tool) => {
                               const ToolIcon = TOOL_ICONS[tool.id];
                               const isActiveTool = activeTool === tool.id;
@@ -1133,16 +1318,14 @@ export default function App() {
                                       openTool(tool.id);
                                     }
                                   }}
-                                  className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs transition-colors ${
+                                  className={`w-full flex items-center gap-2 px-2 py-1 rounded text-xs transition-colors ${
                                     isActiveTool
-                                      ? 'bg-orange-50 text-[#EA580C] dark:bg-orange-950/35 dark:text-orange-400 font-semibold'
-                                      : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100 hover:bg-zinc-100/70 dark:hover:bg-zinc-800/50'
+                                      ? `${meta.softBg} ${meta.accentText} font-semibold`
+                                      : 'text-[#5E5B55] dark:text-[#8E95A4] hover:text-[#111215] dark:hover:text-[#EDEDEF] hover:bg-[#F5F3EE] dark:hover:bg-[#1C1F29]'
                                   }`}
                                 >
-                                  <span className="flex items-center gap-2 min-w-0">
-                                    <ToolIcon className="w-3.5 h-3.5 shrink-0 opacity-75" />
-                                    <span className="truncate">{getToolText(tool, lang).shortTitle}</span>
-                                  </span>
+                                  <ToolIcon className="w-3.5 h-3.5 shrink-0 opacity-80" />
+                                  <span className="truncate">{getToolText(tool, lang).shortTitle}</span>
                                 </a>
                               );
                             })}
@@ -1157,21 +1340,21 @@ export default function App() {
           )}
 
           {/* Rail Privacy Footer */}
-          <div className="p-3 border-t border-zinc-200/80 dark:border-zinc-800/80 shrink-0">
+          <div className="px-3 py-2.5 border-t border-[#E1DDD4] dark:border-[#242731] shrink-0">
             {sidebarCollapsed ? (
               <div
-                className="flex justify-center text-emerald-600 dark:text-emerald-400"
+                className="flex justify-center text-[#0F766E] dark:text-[#2DD4BF]"
                 title={t('privacyBadge')}
               >
                 <ShieldCheck className="w-4 h-4" />
               </div>
             ) : (
-              <div className="flex items-center justify-between gap-2 text-[11px] text-zinc-500 dark:text-zinc-400 px-1">
-                <span className="inline-flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400 font-medium truncate">
+              <div className="flex items-center justify-between gap-2 text-[11px] text-[#5E5B55] dark:text-[#8E95A4]">
+                <span className="inline-flex items-center gap-1.5 text-[#0F766E] dark:text-[#2DD4BF] font-medium truncate">
                   <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
                   <span className="truncate">{t('zeroBytes')}</span>
                 </span>
-                <span className="font-mono text-[10px] opacity-70 shrink-0">Local</span>
+                <span className="font-mono text-[10px] opacity-80 shrink-0">Local</span>
               </div>
             )}
           </div>
@@ -1179,22 +1362,22 @@ export default function App() {
 
         {/* Main Content Column */}
         <div className="flex-1 flex flex-col min-w-0">
-          {/* Unified Responsive Top Header Bar */}
-          <header className="sticky top-0 z-30 h-14 md:h-16 border-b border-zinc-200/80 dark:border-zinc-800/80 bg-white/85 dark:bg-[#0B0C0F]/85 backdrop-blur-md">
-            <div className="h-full px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
-              {/* Left Zone: Brand on mobile/tablet OR Sidebar Toggle + Breadcrumbs/Categories on Desktop */}
+          {/* Top Bar (48px) with Department Pigment Indicators */}
+          <header className="sticky top-0 z-30 h-12 border-b border-[#E1DDD4] dark:border-[#242731] bg-white dark:bg-[#14161D]">
+            <div className="h-full px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+              {/* Left Zone: Sidebar Toggle + Breadcrumbs or Colored Department Links */}
               <div className="flex items-center gap-3 min-w-0">
                 <button
                   type="button"
                   onClick={() => setSidebarCollapsed((c) => !c)}
                   aria-label={sidebarCollapsed ? t('expandSidebar') : t('collapseSidebar')}
                   title={sidebarCollapsed ? t('expandSidebar') : t('collapseSidebar')}
-                  className="hidden lg:inline-flex w-9 h-9 items-center justify-center rounded-xl text-zinc-500 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-50 hover:bg-zinc-100 dark:hover:bg-zinc-800/70 transition-colors shrink-0"
+                  className="hidden lg:inline-flex w-8 h-8 items-center justify-center rounded-md text-[#5E5B55] hover:text-[#111215] dark:text-[#8E95A4] dark:hover:text-[#EDEDEF] hover:bg-[#F5F3EE] dark:hover:bg-[#1C1F29] transition-colors shrink-0"
                 >
                   {sidebarCollapsed ? (
-                    <PanelLeftOpen className="w-4.5 h-4.5" />
+                    <PanelLeftOpen className="w-4 h-4" />
                   ) : (
-                    <PanelLeftClose className="w-4.5 h-4.5" />
+                    <PanelLeftClose className="w-4 h-4" />
                   )}
                 </button>
 
@@ -1207,19 +1390,18 @@ export default function App() {
                       selectCategory('all', false);
                     }
                   }}
-                  className="lg:hidden font-display text-lg font-extrabold tracking-tight text-zinc-950 dark:text-zinc-50 inline-flex items-center gap-2 whitespace-nowrap shrink-0"
+                  className="lg:hidden font-display text-sm font-bold tracking-tight text-[#111215] dark:text-[#EDEDEF] inline-flex items-center gap-2 whitespace-nowrap shrink-0"
                 >
-                  <span className="w-7 h-7 rounded-lg bg-orange-50 dark:bg-orange-950/50 border border-orange-200/70 dark:border-orange-900/50 flex items-center justify-center shrink-0">
-                    <OsminogMark className="w-4 h-4" />
+                  <span className="w-6 h-6 rounded border border-[#E1DDD4] dark:border-[#242731] bg-[#FDF1ED] dark:bg-[#231410] flex items-center justify-center shrink-0">
+                    <OctopusMark className="w-3.5 h-3.5" />
                   </span>
                   <span>{t('brand')}</span>
                 </a>
 
-                {/* Desktop Contextual Breadcrumbs (when tool active) OR Clean Single-Line Nav Links */}
                 {activeDef ? (
                   <nav
                     aria-label="Breadcrumb"
-                    className="hidden lg:flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400 min-w-0"
+                    className="hidden lg:flex items-center gap-1.5 text-xs text-[#5E5B55] dark:text-[#8E95A4] min-w-0"
                   >
                     <a
                       href="/"
@@ -1229,11 +1411,11 @@ export default function App() {
                           selectCategory('all', false);
                         }
                       }}
-                      className="hover:text-zinc-950 dark:hover:text-zinc-100 transition-colors whitespace-nowrap shrink-0"
+                      className="hover:text-[#111215] dark:hover:text-[#EDEDEF] transition-colors whitespace-nowrap shrink-0"
                     >
                       {t('allTools')}
                     </a>
-                    <ChevronRight className="w-3.5 h-3.5 text-zinc-400 shrink-0 rtl:rotate-180" />
+                    <ChevronRight className="w-3.5 h-3.5 opacity-60 shrink-0 rtl:rotate-180" />
                     <a
                       href={`/category/${activeDef.category}`}
                       onClick={(e) => {
@@ -1242,22 +1424,24 @@ export default function App() {
                           selectCategory(activeDef.category);
                         }
                       }}
-                      className="hover:text-zinc-950 dark:hover:text-zinc-100 transition-colors whitespace-nowrap shrink-0"
+                      className={`inline-flex items-center gap-1.5 font-medium transition-colors whitespace-nowrap shrink-0 ${CATEGORY_META[activeDef.category].accentText}`}
                     >
+                      <span className={`w-1.5 h-1.5 rounded-full ${CATEGORY_META[activeDef.category].dotColor}`} />
                       {t(activeDef.category)}
                     </a>
-                    <ChevronRight className="w-3.5 h-3.5 text-zinc-400 shrink-0 rtl:rotate-180" />
-                    <span className="font-semibold text-zinc-950 dark:text-zinc-50 truncate max-w-[260px]">
+                    <ChevronRight className="w-3.5 h-3.5 opacity-60 shrink-0 rtl:rotate-180" />
+                    <span className="font-semibold text-[#111215] dark:text-[#EDEDEF] truncate max-w-[260px]">
                       {getToolText(activeDef, lang).title}
                     </span>
                   </nav>
                 ) : (
                   <nav
                     aria-label={t('categories')}
-                    className="hidden md:flex items-center gap-5 text-xs font-medium text-zinc-600 dark:text-zinc-400"
+                    className="hidden md:flex items-center gap-5 text-xs font-medium text-[#5E5B55] dark:text-[#8E95A4]"
                   >
                     {CATEGORY_ORDER.map((cat) => {
-                      const isActive = categoryFilter === cat;
+                      const meta = CATEGORY_META[cat];
+                      const isActive = !isStatsRoute && categoryFilter === cat;
                       const shortKey = `short${cat.charAt(0).toUpperCase()}${cat.slice(1)}`;
                       return (
                         <a
@@ -1269,13 +1453,14 @@ export default function App() {
                               selectCategory(isActive ? 'all' : cat);
                             }
                           }}
-                          className={`py-1.5 border-b-2 transition-colors whitespace-nowrap shrink-0 ${
+                          className={`h-12 inline-flex items-center gap-1.5 border-b-2 transition-colors whitespace-nowrap shrink-0 ${
                             isActive
-                              ? 'border-[#EA580C] text-zinc-950 dark:text-zinc-50 font-semibold'
-                              : 'border-transparent hover:text-zinc-950 dark:hover:text-zinc-100'
+                              ? `${meta.borderBottom} text-[#111215] dark:text-[#EDEDEF] font-semibold`
+                              : 'border-transparent hover:text-[#111215] dark:hover:text-[#EDEDEF]'
                           }`}
                         >
-                          {t(shortKey)}
+                          <span className={`w-1.5 h-1.5 rounded-full ${meta.dotColor}`} />
+                          <span>{t(shortKey)}</span>
                         </a>
                       );
                     })}
@@ -1283,50 +1468,61 @@ export default function App() {
                 )}
               </div>
 
-              {/* Right Zone: Search Trigger, Language Dropdown, Theme Switch, Donate CTA */}
-              <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                {/* Command Search Trigger */}
+              {/* Right Zone: Live Online Widget, Search Trigger, Language Dropdown, Theme Switch, Donate CTA */}
+              <div className="flex items-center gap-1.5 shrink-0">
+                <div
+                  title={tx('Сейчас на сайте')}
+                  aria-label={tx('Сейчас на сайте')}
+                  className="inline-flex items-center gap-1.5 px-2.5 h-8 text-xs font-mono font-medium text-[#0F766E] dark:text-[#2DD4BF] bg-[#EDF8F7] dark:bg-[#0E2624] border border-[#0F766E]/20 dark:border-[#2DD4BF]/25 rounded-md whitespace-nowrap shrink-0 tabular-nums select-none"
+                >
+                  <span className="relative flex h-1.5 w-1.5 shrink-0">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#0F766E] dark:bg-[#2DD4BF] opacity-65" />
+                    <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-[#0F766E] dark:bg-[#2DD4BF]" />
+                  </span>
+                  <span>{onlineCount !== null ? onlineCount : '—'}</span>
+                  <span className="hidden sm:inline font-sans text-[11px]">{tx('онлайн')}</span>
+                </div>
+
                 <button
                   type="button"
                   onClick={() => setPaletteOpen(true)}
                   aria-label={t('quickSearch')}
-                  className="inline-flex items-center gap-2 px-2.5 sm:px-3 min-h-[36px] text-xs text-zinc-600 dark:text-zinc-300 bg-zinc-100/90 dark:bg-[#13151A] hover:bg-zinc-200/80 dark:hover:bg-zinc-800 border border-zinc-200/80 dark:border-zinc-800 rounded-xl transition-colors whitespace-nowrap shrink-0"
+                  className="inline-flex items-center justify-center gap-2 px-2.5 h-8 text-xs text-[#454952] dark:text-[#A1A7B3] bg-[#F7F7F8] dark:bg-[#0C0D10] hover:border-[#B9BDC7] dark:hover:border-[#363B47] border border-[#E4E5E9] dark:border-[#22252E] rounded-md transition-colors whitespace-nowrap shrink-0"
                 >
-                  <Search className="w-3.5 h-3.5 text-zinc-500" />
+                  <Search className="w-3.5 h-3.5 text-[#8E95A4]" />
                   <span className="hidden sm:inline">{t('quickSearch')}</span>
-                  <span className="hidden md:inline font-mono text-[10px] text-zinc-400 bg-white dark:bg-[#0B0C0F] px-1.5 py-0.5 rounded border border-zinc-200 dark:border-zinc-700">
+                  <span className="hidden md:inline font-mono text-[10px] text-[#8E95A4] bg-white dark:bg-[#121419] px-1 py-0.5 rounded border border-[#E4E5E9] dark:border-[#22252E]">
                     ⌘K
                   </span>
                 </button>
 
-                {/* Tablet Services Menu Trigger (md only) */}
                 <button
                   type="button"
                   onClick={() => setMobileSheet((prev) => (prev === 'services' ? 'none' : 'services'))}
-                  className="hidden md:inline-flex lg:hidden items-center gap-1.5 px-3 min-h-[36px] text-xs font-medium text-zinc-700 dark:text-zinc-200 bg-zinc-100 dark:bg-[#13151A] border border-zinc-200 dark:border-zinc-800 rounded-xl whitespace-nowrap shrink-0"
+                  className="hidden md:inline-flex lg:hidden items-center gap-1.5 px-2.5 h-8 text-xs font-medium text-[#454952] dark:text-[#A1A7B3] bg-[#F7F7F8] dark:bg-[#0C0D10] border border-[#E4E5E9] dark:border-[#22252E] rounded-md whitespace-nowrap shrink-0"
                 >
                   <Menu className="w-3.5 h-3.5" />
                   <span>{t('services')}</span>
                 </button>
 
-                {/* Desktop/Tablet Language Dropdown */}
-                <div className="relative hidden md:block" ref={langMenuRef}>
+                {/* Language Dropdown (Mobile & Desktop) */}
+                <div className="relative" ref={langMenuRef}>
                   <button
                     type="button"
                     onClick={() => setLangMenuOpen((v) => !v)}
                     aria-expanded={langMenuOpen}
                     aria-label={t('languageLabel')}
-                    className="inline-flex items-center gap-1.5 px-2.5 min-h-[36px] text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800/80 border border-zinc-200/80 dark:border-zinc-800 rounded-xl transition-colors whitespace-nowrap shrink-0"
+                    className="inline-flex items-center gap-1 px-2 h-8 text-xs font-medium text-[#454952] dark:text-[#A1A7B3] hover:border-[#B9BDC7] dark:hover:border-[#363B47] border border-[#E4E5E9] dark:border-[#22252E] rounded-md transition-colors whitespace-nowrap shrink-0"
                   >
-                    <Globe className="w-3.5 h-3.5 text-zinc-500" />
+                    <Globe className="w-3.5 h-3.5 text-[#8E95A4] shrink-0" />
                     <span className="uppercase font-mono text-[11px]">{currentLangInfo.code}</span>
-                    <ChevronDown className="w-3 h-3 text-zinc-400" />
+                    <ChevronDown className="w-3 h-3 text-[#8E95A4] shrink-0" />
                   </button>
 
                   {langMenuOpen && (
                     <div
                       role="menu"
-                      className="absolute end-0 mt-2 w-44 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#13151A] shadow-xl py-1.5 z-50"
+                      className="absolute end-0 mt-1.5 w-44 rounded-md border border-[#E4E5E9] dark:border-[#22252E] bg-white dark:bg-[#121419] py-1 z-50"
                     >
                       {LANGUAGES.map((l) => (
                         <button
@@ -1337,10 +1533,10 @@ export default function App() {
                             setLang(l.code);
                             setLangMenuOpen(false);
                           }}
-                          className={`w-full px-3 py-2 text-xs flex items-center justify-between gap-2 transition-colors ${
+                          className={`w-full px-3 py-1.5 text-xs flex items-center justify-between gap-2 transition-colors ${
                             lang === l.code
-                              ? 'bg-orange-50/80 dark:bg-orange-950/30 text-[#EA580C] dark:text-orange-400 font-semibold'
-                              : 'text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800/60'
+                              ? 'bg-[#EFF4FF] dark:bg-[#182238] text-[#1D4ED8] dark:text-[#60A5FA] font-semibold'
+                              : 'text-[#454952] dark:text-[#A1A7B3] hover:bg-[#F7F7F8] dark:hover:bg-[#191C22]'
                           }`}
                         >
                           <span className="flex items-center gap-2 min-w-0">
@@ -1360,349 +1556,468 @@ export default function App() {
                   onClick={() => setDark((d) => !d)}
                   aria-label={dark ? t('toggleLightTheme') : t('toggleDarkTheme')}
                   title={dark ? t('toggleLightTheme') : t('toggleDarkTheme')}
-                  className="hidden md:inline-flex w-9 h-9 items-center justify-center rounded-xl border border-zinc-200/80 dark:border-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800/80 transition-colors shrink-0"
+                  className="hidden md:inline-flex w-8 h-8 items-center justify-center rounded-md border border-[#E4E5E9] dark:border-[#22252E] text-[#646975] dark:text-[#A1A7B3] hover:bg-[#F2F3F5] dark:hover:bg-[#191C22] transition-colors shrink-0"
                 >
-                  {dark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-zinc-700" />}
+                  {dark ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
                 </button>
 
                 {/* Primary Donate CTA */}
                 <button
                   type="button"
                   onClick={() => setDonateOpen(true)}
-                  className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 min-h-[36px] text-xs font-semibold text-white bg-[#EA580C] hover:bg-[#DC4C06] rounded-xl transition-colors whitespace-nowrap shrink-0 shadow-xs"
+                  className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 h-8 text-xs font-medium text-white bg-[#1D4ED8] hover:bg-[#1E40AF] dark:bg-[#2563EB] dark:hover:bg-[#1D4ED8] rounded-md transition-colors whitespace-nowrap shrink-0"
                 >
-                  <Heart className="w-3.5 h-3.5 fill-current" />
-                  <span>{t('donateBtn')}</span>
+                  <Heart className="w-3.5 h-3.5 shrink-0" />
+                  <span className="hidden min-[380px]:inline">{t('donateBtn')}</span>
                 </button>
               </div>
             </div>
           </header>
 
           {/* Main Viewport */}
-          <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-10 pt-6 pb-24 md:pt-8 md:pb-14">
-            {!activeDef ? (
-              <div className="space-y-10">
-                {/* Redesigned Hero Section */}
-                <section className="space-y-6">
-                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
-                    <div className="lg:col-span-7 flex flex-col justify-center space-y-5">
-                      <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400 tabular-nums">
-                        <span className="text-emerald-700 dark:text-emerald-400 font-semibold">
-                          {t('privacyBadge')}
-                        </span>{' '}
-                        <span aria-hidden="true">·</span> {TOOLS.length} {t('servicesCountSuffix')}
-                      </p>
+          <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-24 md:py-6">
+            {isStatsRoute ? (
+              <Suspense
+                fallback={
+                  <div className="p-8 text-center border border-[#E1DDD4] dark:border-[#242731] rounded-md bg-white dark:bg-[#14161D] text-xs text-[#5E5B55]">
+                    {t('loading')}
+                  </div>
+                }
+              >
+                <StatsPage
+                  onBackHome={() => selectCategory('all', false)}
+                  onOpenTool={(id) => openTool(id)}
+                  toolIcons={TOOL_ICONS}
+                />
+              </Suspense>
+            ) : !activeDef ? (
+              <div className="space-y-6">
+                {/* Creative Asymmetric Studio Launchpad: Smart File Router + 5-Station Switchboard */}
+                <section className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+                  {/* Left Panel (7 cols): Editorial Launchpad + Live Smart File Drop Router */}
+                  <div className="lg:col-span-7 bg-white dark:bg-[#14161D] border border-[#E1DDD4] dark:border-[#242731] rounded-md overflow-hidden flex flex-col justify-between">
+                    {/* 5-Pigment Architectural Studio Bar (No Gradients) */}
+                    <div className="grid grid-cols-5 h-1">
+                      <span className="bg-[#D9481F]" />
+                      <span className="bg-[#C81E3A]" />
+                      <span className="bg-[#0F766E]" />
+                      <span className="bg-[#1D4ED8]" />
+                      <span className="bg-[#B45309]" />
+                    </div>
 
-                      <h1 className="font-display text-3xl sm:text-4xl xl:text-[46px] font-extrabold tracking-tight leading-[1.12] text-balance text-zinc-950 dark:text-zinc-50">
-                        {lang === 'ru' ? (
-                          <>
-                            Работайте с{' '}
-                            <span className="bg-gradient-to-r from-[#EA580C] via-amber-500 to-rose-500 bg-clip-text text-transparent">
-                              файлами, фото и кодом
-                            </span>{' '}
-                            прямо в браузере
-                          </>
-                        ) : lang === 'en' ? (
-                          <>
-                            Work with{' '}
-                            <span className="bg-gradient-to-r from-[#EA580C] via-amber-500 to-rose-500 bg-clip-text text-transparent">
-                              files, photos & code
-                            </span>{' '}
-                            right in your browser
-                          </>
-                        ) : lang === 'ja' ? (
-                          <>
-                            ブラウザだけで{' '}
-                            <span className="bg-gradient-to-r from-[#EA580C] via-amber-500 to-rose-500 bg-clip-text text-transparent">
-                              ファイル・写真・コード
-                            </span>{' '}
-                            を処理
-                          </>
-                        ) : lang === 'ko' ? (
-                          <>
-                            브라우저에서 바로{' '}
-                            <span className="bg-gradient-to-r from-[#EA580C] via-amber-500 to-rose-500 bg-clip-text text-transparent">
-                              파일, 사진, 코드
-                            </span>{' '}
-                            작업
-                          </>
-                        ) : lang === 'ar' ? (
-                          <>
-                            اعمل على{' '}
-                            <span className="bg-gradient-to-r from-[#EA580C] via-amber-500 to-rose-500 bg-clip-text text-transparent">
-                              الملفات والصور والبرمجة
-                            </span>{' '}
-                            مباشرة في متصفحك
-                          </>
-                        ) : lang === 'zh' ? (
-                          <>
-                            在浏览器中直接处理{' '}
-                            <span className="bg-gradient-to-r from-[#EA580C] via-amber-500 to-rose-500 bg-clip-text text-transparent">
-                              文件、照片与代码
-                            </span>
-                          </>
+                    <div className="p-5 sm:p-6 space-y-5 flex-1 flex flex-col justify-between">
+                      <div className="space-y-2.5">
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
+                          <span className="inline-flex items-center gap-1.5 text-[#0F766E] dark:text-[#2DD4BF] font-medium">
+                            <span className="w-1.5 h-1.5 rounded-full bg-[#0F766E] dark:bg-[#2DD4BF]" />
+                            {t('privacyBadge')}
+                          </span>
+                          <span className="text-[#8C887F] dark:text-[#787E8C] tabular-nums">
+                            {TOOLS.length} {t('servicesCountSuffix')} · {t('freePrice')}
+                          </span>
+                        </div>
+
+                        <h1 className="font-display text-2xl sm:text-[28px] font-bold tracking-tight leading-[1.15] text-balance text-[#111215] dark:text-[#EDEDEF]">
+                          {lang === 'ru'
+                            ? 'Работайте с файлами, фото и кодом прямо в браузере'
+                            : lang === 'en'
+                            ? 'Work with files, photos & code right in your browser'
+                            : lang === 'ja'
+                            ? 'ブラウザだけでファイル・写真・コードを処理'
+                            : lang === 'ko'
+                            ? '브라우저에서 바로 파일, 사진, 코드 작업'
+                            : lang === 'ar'
+                            ? 'اعمل على الملفات والصور والبرمجة مباشرة في متصفحك'
+                            : lang === 'zh'
+                            ? '在浏览器中直接处理文件、照片与代码'
+                            : 'Travaillez avec fichiers, photos et code dans le navigateur'}
+                        </h1>
+
+                        <p className="text-xs sm:text-[13px] text-[#5E5B55] dark:text-[#8E95A4] leading-relaxed max-w-xl">
+                          {t('heroDesc')}
+                        </p>
+                      </div>
+
+                      {/* Interactive Smart File Router Dropzone */}
+                      <div
+                        onDragOver={(e) => {
+                          e.preventDefault();
+                          setIsDraggingFile(true);
+                        }}
+                        onDragLeave={() => setIsDraggingFile(false)}
+                        onDrop={(e) => {
+                          e.preventDefault();
+                          setIsDraggingFile(false);
+                          const dropped = e.dataTransfer.files?.[0];
+                          if (dropped) handleRouteFile(dropped);
+                        }}
+                        className={`rounded-md border border-dashed transition-colors p-3.5 ${
+                          isDraggingFile
+                            ? 'border-[#D9481F] bg-[#FDF1ED] dark:border-[#FB7147] dark:bg-[#2A140F]'
+                            : 'border-[#CFCAC0] dark:border-[#2F3340] bg-[#FAF8F4] dark:bg-[#0D0E12]'
+                        }`}
+                      >
+                        <input
+                          ref={routerFileInputRef}
+                          type="file"
+                          className="sr-only"
+                          onChange={(e) => {
+                            const picked = e.target.files?.[0];
+                            if (picked) handleRouteFile(picked);
+                            e.target.value = '';
+                          }}
+                        />
+
+                        {!routedFile ? (
+                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div className="flex items-start gap-2.5 min-w-0">
+                              <span className="w-8 h-8 rounded bg-[#FDF1ED] dark:bg-[#2A140F] text-[#D9481F] dark:text-[#FB7147] flex items-center justify-center shrink-0">
+                                <Upload className="w-4 h-4" />
+                              </span>
+                              <div className="min-w-0">
+                                <p className="text-xs font-semibold text-[#111215] dark:text-[#EDEDEF]">
+                                  {tx('Перетащите файл сюда — подберём нужный инструмент')}
+                                </p>
+                                <p className="text-[11px] text-[#5E5B55] dark:text-[#8E95A4] truncate mt-0.5">
+                                  {tx('Или выберите файл с устройства (.pdf, .png, .xlsx, .docx, .json...)')}
+                                </p>
+                              </div>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => routerFileInputRef.current?.click()}
+                              className="px-3 h-8 text-xs font-medium text-[#111215] dark:text-[#EDEDEF] bg-white dark:bg-[#14161D] border border-[#E1DDD4] dark:border-[#242731] hover:border-[#D9481F] dark:hover:border-[#FB7147] rounded-md transition-colors whitespace-nowrap shrink-0"
+                            >
+                              {tx('Выбрать файл')}
+                            </button>
+                          </div>
                         ) : (
-                          <>
-                            Travaillez avec{' '}
-                            <span className="bg-gradient-to-r from-[#EA580C] via-amber-500 to-rose-500 bg-clip-text text-transparent">
-                              fichiers, photos et code
-                            </span>{' '}
-                            dans le navigateur
-                          </>
+                          <div className="space-y-2.5">
+                            <div className="flex items-center justify-between gap-2">
+                              <div className="flex items-center gap-2 min-w-0 text-xs">
+                                <span className="font-mono text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#111215] text-white dark:bg-[#EDEDEF] dark:text-[#111215]">
+                                  {routedFile.ext}
+                                </span>
+                                <span className="font-medium text-[#111215] dark:text-[#EDEDEF] truncate">
+                                  {routedFile.name}
+                                </span>
+                                <span className="font-mono text-[11px] text-[#8C887F] shrink-0">
+                                  {routedFile.sizeLabel}
+                                </span>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => setRoutedFile(null)}
+                                className="text-[11px] font-medium text-[#5E5B55] hover:text-[#111215] dark:text-[#8E95A4] dark:hover:text-[#EDEDEF] shrink-0"
+                              >
+                                {tx('Сбросить')}
+                              </button>
+                            </div>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                              {routedFile.matchedIds.slice(0, 4).map((mId) => {
+                                const def = TOOLS.find((item) => item.id === mId);
+                                if (!def) return null;
+                                const MIcon = TOOL_ICONS[def.id];
+                                const mMeta = CATEGORY_META[def.category];
+                                return (
+                                  <button
+                                    key={def.id}
+                                    type="button"
+                                    onClick={() => openTool(def.id)}
+                                    className="px-2.5 py-2 rounded border border-[#E1DDD4] dark:border-[#242731] bg-white dark:bg-[#14161D] hover:border-[#111215] dark:hover:border-[#EDEDEF] flex items-center justify-between gap-2 text-start transition-colors"
+                                  >
+                                    <span className="inline-flex items-center gap-2 min-w-0">
+                                      <MIcon className={`w-3.5 h-3.5 shrink-0 ${mMeta.accentText}`} />
+                                      <span className="text-xs font-medium text-[#111215] dark:text-[#EDEDEF] truncate">
+                                        {getToolText(def, lang).shortTitle}
+                                      </span>
+                                    </span>
+                                    <ArrowUpRight className="w-3 h-3 text-[#8C887F] shrink-0" />
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </div>
                         )}
-                      </h1>
+                      </div>
 
-                      <p className="text-sm sm:text-base text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl">
-                        {t('heroDesc')}
-                      </p>
-
-                      <div className="flex flex-wrap items-center gap-3 pt-1">
+                      {/* Launchpad Action Row */}
+                      <div className="flex flex-wrap items-center gap-2 pt-1">
                         <a
                           href="#catalog"
-                          className="inline-flex items-center justify-center gap-2 px-5 min-h-[44px] text-sm font-semibold text-white bg-[#EA580C] hover:bg-[#DC4C06] rounded-xl transition-colors whitespace-nowrap shrink-0 shadow-xs"
+                          className="inline-flex items-center justify-center gap-1.5 px-3.5 h-9 text-xs font-semibold text-white bg-[#111215] hover:bg-[#272A30] dark:bg-[#EDEDEF] dark:text-[#111215] dark:hover:bg-white rounded-md transition-colors whitespace-nowrap shrink-0"
                         >
                           <span>{t('selectToolBtn')}</span>
-                          <ArrowDown className="w-4 h-4" />
+                          <ArrowDown className="w-3.5 h-3.5" />
                         </a>
 
                         <button
                           type="button"
                           onClick={() => setPaletteOpen(true)}
-                          className="inline-flex items-center justify-center gap-2 px-4 min-h-[44px] text-sm font-medium text-zinc-800 dark:text-zinc-200 bg-white dark:bg-[#13151A] border border-zinc-200 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-600 rounded-xl transition-colors whitespace-nowrap shrink-0"
+                          className="inline-flex items-center justify-center gap-2 px-3 h-9 text-xs font-medium text-[#111215] dark:text-[#EDEDEF] bg-[#F5F3EE] dark:bg-[#0D0E12] border border-[#E1DDD4] dark:border-[#242731] hover:border-[#8C887F] dark:hover:border-[#4B5563] rounded-md transition-colors whitespace-nowrap shrink-0"
                         >
-                          <Search className="w-4 h-4 text-zinc-500" />
+                          <Search className="w-3.5 h-3.5 text-[#5E5B55] dark:text-[#8E95A4]" />
                           <span>{t('quickSearch')}</span>
-                          <span className="hidden sm:inline font-mono text-xs text-zinc-400">⌘K</span>
+                          <span className="hidden sm:inline font-mono text-[10px] text-[#8C887F]">⌘K</span>
                         </button>
                       </div>
-
-                      {/* Quick Popular Shortcuts — Clean Unboxed Text Links */}
-                      <div className="pt-1 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-zinc-500 dark:text-zinc-400">
-                        <span className="font-medium text-zinc-400 dark:text-zinc-500">
-                          {t('popularTools')}:
-                        </span>
-                        {(
-                          [
-                            { id: 'pdf-to-text', path: '/pdf-to-word', label: t('aliasPdfToWord') },
-                            { id: 'image-compress', path: '/compress-image', label: t('aliasCompressImg') },
-                            { id: 'image-bg-remove', path: '/remove-background', label: t('aliasRemoveBg') },
-                            { id: 'pdf-merge', path: '/merge-pdf', label: t('aliasMergePdf') },
-                            { id: 'qr-studio', path: '/qr-generator', label: t('aliasQrGen') },
-                          ] as const
-                        ).map((item) => (
-                          <a
-                            key={item.id}
-                            href={item.path}
-                            onClick={(e) => {
-                              if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
-                                e.preventDefault();
-                                openTool(item.id, item.path);
-                              }
-                            }}
-                            className="inline-flex items-center gap-1 text-zinc-700 dark:text-zinc-300 hover:text-[#EA580C] dark:hover:text-orange-400 hover:underline underline-offset-4 transition-colors whitespace-nowrap"
-                          >
-                            <span>{item.label}</span>
-                            <ArrowUpRight className="w-3 h-3 opacity-60" />
-                          </a>
-                        ))}
-                      </div>
                     </div>
+                  </div>
 
-                    {/* Interactive Local Workbench Card */}
-                    <div className="lg:col-span-5">
-                      <div className="h-full rounded-2xl border border-zinc-200/90 dark:border-zinc-800 bg-white dark:bg-[#13151A] studio-grid-bg p-5 flex flex-col justify-between gap-4">
-                        <div className="flex items-center justify-between gap-3 border-b border-zinc-200/80 dark:border-zinc-800/80 pb-3.5">
-                          <div className="flex items-center gap-2.5 min-w-0">
-                            <span className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400 flex items-center justify-center shrink-0">
-                              <HardDrive className="w-4 h-4" />
-                            </span>
-                            <div className="min-w-0">
-                              <p className="text-xs font-semibold text-zinc-950 dark:text-zinc-50 truncate">
-                                {t('localFirst')}
-                              </p>
-                              <p className="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
-                                {t('localFirstSub')}
-                              </p>
-                            </div>
-                          </div>
-                          <span className="font-mono text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 whitespace-nowrap shrink-0 tabular-nums">
-                            {t('zeroBytes')}
-                          </span>
-                        </div>
-
-                        {/* Interactive 5-Category Matrix */}
-                        <div className="space-y-1.5">
-                          {CATEGORY_ORDER.map((cat) => {
-                            const meta = CATEGORY_META[cat];
-                            const CatIcon = meta.icon;
+                  {/* Right Panel (5 cols): Interactive 5-Station Department Switchboard */}
+                  {(() => {
+                    const activeMeta = CATEGORY_META[deckCategory];
+                    const ActiveCatIcon = activeMeta.icon;
+                    const deckTools = TOOLS.filter((tool) => tool.category === deckCategory).slice(0, 5);
+                    return (
+                      <div className="lg:col-span-5 bg-white dark:bg-[#14161D] border border-[#E1DDD4] dark:border-[#242731] rounded-md overflow-hidden flex flex-col justify-between">
+                        {/* 5 Numbered Station Selector Tabs */}
+                        <div className="grid grid-cols-5 border-b border-[#E1DDD4] dark:border-[#242731] bg-[#FAF8F4] dark:bg-[#0D0E12] divide-x divide-[#E1DDD4] dark:divide-[#242731]">
+                          {CATEGORY_ORDER.map((cat, idx) => {
+                            const cMeta = CATEGORY_META[cat];
+                            const isSelected = deckCategory === cat;
+                            const shortKey = `short${cat.charAt(0).toUpperCase()}${cat.slice(1)}`;
                             return (
                               <button
                                 key={cat}
                                 type="button"
-                                onClick={() => selectCategory(cat)}
-                                className="w-full px-3 py-2.5 rounded-xl bg-white/90 dark:bg-[#0B0C0F]/80 hover:bg-zinc-50 dark:hover:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800/80 hover:border-zinc-300 dark:hover:border-zinc-700 flex items-center justify-between gap-3 text-start transition-colors group"
+                                onMouseEnter={() => setDeckCategory(cat)}
+                                onClick={() => setDeckCategory(cat)}
+                                className={`relative py-2.5 px-1.5 text-center transition-colors ${
+                                  isSelected
+                                    ? 'bg-white dark:bg-[#14161D] text-[#111215] dark:text-[#EDEDEF]'
+                                    : 'text-[#5E5B55] dark:text-[#8E95A4] hover:text-[#111215] dark:hover:text-[#EDEDEF]'
+                                }`}
                               >
-                                <div className="flex items-center gap-2.5 min-w-0">
-                                  <span
-                                    className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${meta.iconBox}`}
-                                  >
-                                    <CatIcon className="w-3.5 h-3.5" />
-                                  </span>
-                                  <div className="min-w-0">
-                                    <p className="text-xs font-semibold text-zinc-950 dark:text-zinc-100 truncate">
-                                      {t(cat)}
-                                    </p>
-                                    <p className="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
-                                      {t(`${cat}Sub`)}
-                                    </p>
-                                  </div>
-                                </div>
-                                <div className="flex items-center gap-2 shrink-0">
-                                  <span className="font-mono text-xs font-medium text-zinc-500 dark:text-zinc-400 tabular-nums">
-                                    {categoryCounts[cat]}
-                                  </span>
-                                  <ArrowUpRight className="w-3.5 h-3.5 text-zinc-300 dark:text-zinc-600 group-hover:text-[#EA580C] transition-colors" />
-                                </div>
+                                {isSelected && (
+                                  <span className={`absolute top-0 inset-x-0 h-[3px] ${cMeta.dotColor}`} />
+                                )}
+                                <span
+                                  className={`block font-mono text-[10px] font-semibold ${
+                                    isSelected ? cMeta.accentText : 'opacity-65'
+                                  }`}
+                                >
+                                  0{idx + 1}
+                                </span>
+                                <span className="block text-[11px] font-medium truncate mt-0.5">
+                                  {t(shortKey)}
+                                </span>
                               </button>
                             );
                           })}
                         </div>
 
-                        <div className="pt-2 border-t border-zinc-200/80 dark:border-zinc-800/80 flex items-center justify-between gap-2 text-[11px] text-zinc-500 dark:text-zinc-400">
-                          <span className="inline-flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400 font-medium">
-                            <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
-                            {t('heroBytesZero')}
+                        {/* Active Department Banner */}
+                        <div className={`px-4 py-3 border-b border-[#E1DDD4] dark:border-[#242731] flex items-center justify-between gap-3 ${activeMeta.softBg}`}>
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <ActiveCatIcon className={`w-4 h-4 shrink-0 ${activeMeta.accentText}`} />
+                            <div className="min-w-0">
+                              <p className="text-xs font-bold text-[#111215] dark:text-[#EDEDEF] truncate">
+                                {t(deckCategory)}
+                              </p>
+                              <p className="text-[11px] text-[#5E5B55] dark:text-[#8E95A4] truncate">
+                                {t(`${deckCategory}Sub`)}
+                              </p>
+                            </div>
+                          </div>
+                          <span className={`font-mono text-xs font-bold tabular-nums shrink-0 ${activeMeta.accentText}`}>
+                            {categoryCounts[deckCategory]}
                           </span>
-                          <span className="font-mono tabular-nums">WebAssembly · Canvas</span>
                         </div>
+
+                        {/* Live 5-Tool Patch List */}
+                        <div className="flex-1 divide-y divide-[#E1DDD4] dark:divide-[#242731]">
+                          {deckTools.map((tool) => {
+                            const ToolIcon = TOOL_ICONS[tool.id];
+                            const loc = getToolText(tool, lang);
+                            return (
+                              <a
+                                key={tool.id}
+                                href={`/${tool.id}`}
+                                onClick={(e) => {
+                                  if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+                                    e.preventDefault();
+                                    openTool(tool.id);
+                                  }
+                                }}
+                                className="group px-4 py-2.5 flex items-center justify-between gap-3 hover:bg-[#FAF8F4] dark:hover:bg-[#191C24] transition-colors"
+                              >
+                                <span className="inline-flex items-center gap-2.5 min-w-0">
+                                  <ToolIcon className={`w-3.5 h-3.5 shrink-0 transition-colors text-[#5E5B55] dark:text-[#8E95A4] ${activeMeta.groupHoverText}`} />
+                                  <span className="text-xs font-medium text-[#111215] dark:text-[#EDEDEF] truncate">
+                                    {loc.shortTitle}
+                                  </span>
+                                </span>
+                                <span className="inline-flex items-center gap-2 shrink-0">
+                                  <span className="font-mono text-[10px] text-[#8C887F] dark:text-[#787E8C]">
+                                    {getToolFormats(tool, lang).split('·')[0].trim()}
+                                  </span>
+                                  <ArrowUpRight className={`w-3.5 h-3.5 opacity-45 group-hover:opacity-100 transition-opacity ${activeMeta.accentText}`} />
+                                </span>
+                              </a>
+                            );
+                          })}
+                        </div>
+
+                        {/* Deck Footer Action */}
+                        <button
+                          type="button"
+                          onClick={() => selectCategory(deckCategory)}
+                          className="w-full px-4 py-2.5 border-t border-[#E1DDD4] dark:border-[#242731] bg-[#FAF8F4] dark:bg-[#0D0E12] hover:bg-[#F0ECE4] dark:hover:bg-[#191C24] flex items-center justify-between text-xs font-medium text-[#111215] dark:text-[#EDEDEF] transition-colors"
+                        >
+                          <span>{tx('Открыть весь раздел')}</span>
+                          <ArrowRight className={`w-3.5 h-3.5 rtl:rotate-180 ${activeMeta.accentText}`} />
+                        </button>
                       </div>
-                    </div>
+                    );
+                  })()}
+                </section>
+
+                {/* Quick Workflows Strip — Pigment-Topped Studio Task Cards */}
+                <section className="space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-[11px] uppercase tracking-wider text-[#5E5B55] dark:text-[#8E95A4]">
+                      {tx('Готовые сценарии')}
+                    </span>
+                    <span className="text-[11px] font-mono text-[#8C887F] dark:text-[#787E8C]">
+                      {t('noServer')} · {t('noRegTime')}
+                    </span>
                   </div>
-
-                  {/* 3 Core Guarantees Strip */}
-                  <div className="grid grid-cols-1 md:grid-cols-3 rounded-2xl border border-zinc-200/90 dark:border-zinc-800 bg-white dark:bg-[#13151A] divide-y md:divide-y-0 md:divide-x divide-zinc-200/80 dark:divide-zinc-800 overflow-hidden">
-                    <div className="p-4 sm:p-5 flex items-start gap-3.5">
-                      <span className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 bg-emerald-50 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400">
-                        <ShieldCheck className="w-5 h-5" />
-                      </span>
-                      <div className="space-y-1 min-w-0">
-                        <div className="flex items-baseline justify-between gap-2">
-                          <h2 className="text-sm font-semibold text-zinc-950 dark:text-zinc-50">
-                            {t('noServer')}
-                          </h2>
-                          <span className="font-mono text-xs font-semibold text-emerald-600 dark:text-emerald-400 tabular-nums shrink-0">
-                            {t('zeroBytes')}
-                          </span>
-                        </div>
-                        <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
-                          {t('noServerDesc')}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="p-4 sm:p-5 flex items-start gap-3.5">
-                      <span className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 bg-sky-50 text-sky-600 dark:bg-sky-950/60 dark:text-sky-400">
-                        <Wallet className="w-5 h-5" />
-                      </span>
-                      <div className="space-y-1 min-w-0">
-                        <div className="flex items-baseline justify-between gap-2">
-                          <h2 className="text-sm font-semibold text-zinc-950 dark:text-zinc-50">
-                            {t('free')}
-                          </h2>
-                          <span className="font-mono text-xs font-semibold text-sky-600 dark:text-sky-400 tabular-nums shrink-0">
-                            {t('freePrice')}
-                          </span>
-                        </div>
-                        <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
-                          {t('freeDesc')}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="p-4 sm:p-5 flex items-start gap-3.5">
-                      <span className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 bg-amber-50 text-amber-600 dark:bg-amber-950/60 dark:text-amber-400">
-                        <Zap className="w-5 h-5" />
-                      </span>
-                      <div className="space-y-1 min-w-0">
-                        <div className="flex items-baseline justify-between gap-2">
-                          <h2 className="text-sm font-semibold text-zinc-950 dark:text-zinc-50">
-                            {t('noReg')}
-                          </h2>
-                          <span className="font-mono text-xs font-semibold text-amber-600 dark:text-amber-400 tabular-nums shrink-0">
-                            {t('noRegTime')}
-                          </span>
-                        </div>
-                        <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
-                          {t('noRegDesc')}
-                        </p>
-                      </div>
-                    </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+                    {(
+                      [
+                        {
+                          id: 'image-compress',
+                          cat: 'images',
+                          path: '/compress-image',
+                          label: t('aliasCompressImg'),
+                          flow: 'JPG / PNG → -80%',
+                        },
+                        {
+                          id: 'pdf-to-text',
+                          cat: 'pdf',
+                          path: '/pdf-to-word',
+                          label: t('aliasPdfToWord'),
+                          flow: 'PDF → DOCX / TXT',
+                        },
+                        {
+                          id: 'excel-convert',
+                          cat: 'office',
+                          path: '/excel-convert',
+                          label: getToolText(TOOLS.find((x) => x.id === 'excel-convert')!, lang).shortTitle,
+                          flow: 'XLSX ⇄ JSON / CSV',
+                        },
+                        {
+                          id: 'image-bg-remove',
+                          cat: 'images',
+                          path: '/remove-background',
+                          label: t('aliasRemoveBg'),
+                          flow: 'BG → Alpha PNG',
+                        },
+                        {
+                          id: 'qr-studio',
+                          cat: 'design',
+                          path: '/qr-generator',
+                          label: t('aliasQrGen'),
+                          flow: 'URL → SVG / PNG',
+                        },
+                      ] as const
+                    ).map((wf, idx) => {
+                      const wMeta = CATEGORY_META[wf.cat];
+                      const WIcon = TOOL_ICONS[wf.id];
+                      return (
+                        <a
+                          key={wf.id}
+                          href={wf.path}
+                          onClick={(e) => {
+                            if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+                              e.preventDefault();
+                              openTool(wf.id, wf.path);
+                            }
+                          }}
+                          className={`group p-3 bg-white dark:bg-[#14161D] border border-[#E1DDD4] dark:border-[#242731] border-t-2 ${wMeta.borderTop} rounded-md hover:bg-[#FAF8F4] dark:hover:bg-[#191C24] transition-colors flex flex-col justify-between gap-2`}
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className={`font-mono text-[10px] font-semibold ${wMeta.accentText}`}>
+                              0{idx + 1} · {wf.flow}
+                            </span>
+                            <WIcon className="w-3.5 h-3.5 text-[#8C887F] group-hover:text-[#111215] dark:group-hover:text-[#EDEDEF] transition-colors shrink-0" />
+                          </div>
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-xs font-semibold text-[#111215] dark:text-[#EDEDEF] truncate">
+                              {wf.label}
+                            </span>
+                            <ArrowUpRight className={`w-3.5 h-3.5 shrink-0 opacity-40 group-hover:opacity-100 ${wMeta.accentText} transition-opacity`} />
+                          </div>
+                        </a>
+                      );
+                    })}
                   </div>
                 </section>
 
-                {/* Catalog Controls: Search, Category Tabs, Grid/List View Toggle */}
-                <section id="catalog" className="scroll-mt-24 space-y-4 pt-4 border-t border-zinc-200/80 dark:border-zinc-800/80">
+                {/* Catalog Controls: Search, Pigment Category Tabs, List/Matrix View Toggle */}
+                <section id="catalog" className="scroll-mt-16 space-y-3 pt-4 border-t border-[#E1DDD4] dark:border-[#242731]">
                   <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                      <h2 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-zinc-950 dark:text-zinc-50">
+                    <div className="flex items-baseline gap-2.5">
+                      <h2 className="font-display text-base sm:text-lg font-semibold tracking-tight text-[#111215] dark:text-[#EDEDEF]">
                         {t('catalogTitle')}
                       </h2>
-                      <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5 tabular-nums">
-                        {t('footerNotice')}
-                      </p>
+                      <span className="font-mono text-xs text-[#8C887F] tabular-nums">
+                        {TOOLS.length}
+                      </span>
                     </div>
 
-                    {/* Grid / List View Switcher */}
-                    <div className="inline-flex items-center p-1 bg-zinc-100 dark:bg-[#13151A] border border-zinc-200/80 dark:border-zinc-800 rounded-xl">
-                      <button
-                        type="button"
-                        onClick={() => setCatalogView('grid')}
-                        aria-label={t('viewGrid')}
-                        title={t('viewGrid')}
-                        className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg transition-colors ${
-                          catalogView === 'grid'
-                            ? 'bg-white dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 shadow-xs'
-                            : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
-                        }`}
-                      >
-                        <LayoutGrid className="w-3.5 h-3.5" />
-                        <span className="hidden sm:inline">{t('viewGrid')}</span>
-                      </button>
+                    {/* Table / Matrix View Switcher */}
+                    <div className="inline-flex items-center p-0.5 bg-[#EAE6DD] dark:bg-[#191C24] border border-[#E1DDD4] dark:border-[#242731] rounded-md">
                       <button
                         type="button"
                         onClick={() => setCatalogView('list')}
                         aria-label={t('viewList')}
                         title={t('viewList')}
-                        className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg transition-colors ${
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded transition-colors ${
                           catalogView === 'list'
-                            ? 'bg-white dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 shadow-xs'
-                            : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
+                            ? 'bg-white dark:bg-[#14161D] text-[#111215] dark:text-[#EDEDEF]'
+                            : 'text-[#5E5B55] dark:text-[#8E95A4] hover:text-[#111215] dark:hover:text-[#EDEDEF]'
                         }`}
                       >
                         <List className="w-3.5 h-3.5" />
                         <span className="hidden sm:inline">{t('viewList')}</span>
                       </button>
+                      <button
+                        type="button"
+                        onClick={() => setCatalogView('grid')}
+                        aria-label={t('viewGrid')}
+                        title={t('viewGrid')}
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded transition-colors ${
+                          catalogView === 'grid'
+                            ? 'bg-white dark:bg-[#14161D] text-[#111215] dark:text-[#EDEDEF]'
+                            : 'text-[#5E5B55] dark:text-[#8E95A4] hover:text-[#111215] dark:hover:text-[#EDEDEF]'
+                        }`}
+                      >
+                        <LayoutGrid className="w-3.5 h-3.5" />
+                        <span className="hidden sm:inline">{t('viewGrid')}</span>
+                      </button>
                     </div>
                   </div>
 
-                  <div className="flex flex-col lg:flex-row lg:items-center gap-3">
+                  <div className="flex flex-col lg:flex-row lg:items-center gap-2.5">
                     <div className="relative flex-1 max-w-md">
-                      <Search className="w-4 h-4 text-zinc-400 absolute start-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <Search className="w-3.5 h-3.5 text-[#8C887F] absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                       <input
                         type="text"
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         placeholder={t('searchPlaceholder')}
-                        className="w-full min-h-[42px] ps-10 pe-9 py-2 text-base sm:text-sm bg-white dark:bg-[#13151A] border border-zinc-200 dark:border-zinc-800 rounded-xl focus:outline-none focus:border-[#EA580C]"
+                        className="w-full min-h-[36px] ps-9 pe-8 py-1.5 text-sm sm:text-xs bg-white dark:bg-[#14161D] border border-[#E1DDD4] dark:border-[#242731] rounded-md focus:outline-none focus:border-[#1D4ED8] dark:focus:border-[#3B82F6]"
                       />
                       {searchQuery && (
                         <button
                           type="button"
                           onClick={() => setSearchQuery('')}
                           aria-label={t('clear')}
-                          className="absolute end-1 top-1/2 -translate-y-1/2 min-w-[38px] min-h-[38px] flex items-center justify-center text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200"
+                          className="absolute end-1 top-1/2 -translate-y-1/2 min-w-[32px] min-h-[32px] flex items-center justify-center text-[#8C887F] hover:text-[#111215] dark:hover:text-[#EDEDEF]"
                         >
-                          <X className="w-4 h-4" />
+                          <X className="w-3.5 h-3.5" />
                         </button>
                       )}
                     </div>
@@ -1711,10 +2026,10 @@ export default function App() {
                       <button
                         type="button"
                         onClick={() => selectCategory('all', false)}
-                        className={`inline-flex items-center px-3.5 min-h-[40px] text-xs font-medium rounded-xl whitespace-nowrap shrink-0 transition-colors ${
+                        className={`inline-flex items-center px-3 min-h-[36px] text-xs font-medium rounded-md whitespace-nowrap shrink-0 transition-colors ${
                           categoryFilter === 'all'
-                            ? 'bg-[#EA580C] text-white shadow-xs'
-                            : 'bg-white dark:bg-[#13151A] text-zinc-600 dark:text-zinc-400 border border-zinc-200 dark:border-zinc-800 hover:text-zinc-950 dark:hover:text-zinc-100'
+                            ? 'bg-[#111215] text-white dark:bg-[#EDEDEF] dark:text-[#111215]'
+                            : 'bg-white dark:bg-[#14161D] text-[#454952] dark:text-[#A1A7B3] border border-[#E1DDD4] dark:border-[#242731] hover:text-[#111215] dark:hover:text-[#EDEDEF]'
                         }`}
                       >
                         {t('all')}{' '}
@@ -1727,25 +2042,22 @@ export default function App() {
                           onClick={() =>
                             setCategoryFilter((prev) => (prev === 'favorites' ? 'all' : 'favorites'))
                           }
-                          className={`inline-flex items-center gap-1.5 px-3.5 min-h-[40px] text-xs font-medium rounded-xl whitespace-nowrap shrink-0 transition-colors ${
+                          className={`inline-flex items-center gap-1.5 px-3 min-h-[36px] text-xs font-medium rounded-md whitespace-nowrap shrink-0 transition-colors ${
                             categoryFilter === 'favorites'
-                              ? 'bg-amber-500 text-white shadow-xs'
-                              : 'bg-white dark:bg-[#13151A] text-amber-600 dark:text-amber-400 border border-zinc-200 dark:border-zinc-800 hover:border-amber-400'
+                              ? 'bg-[#B45309] text-white dark:bg-[#FBBF24] dark:text-[#111215]'
+                              : 'bg-white dark:bg-[#14161D] text-[#454952] dark:text-[#A1A7B3] border border-[#E1DDD4] dark:border-[#242731] hover:text-[#111215] dark:hover:text-[#EDEDEF]'
                           }`}
                         >
-                          <Star
-                            className={`w-3.5 h-3.5 ${
-                              categoryFilter === 'favorites' ? 'fill-white' : 'fill-amber-400'
-                            }`}
-                          />
+                          <Star className="w-3 h-3" />
                           <span>{t('favorites')}</span>
-                          <span className="font-mono opacity-80 tabular-nums">
+                          <span className="font-mono opacity-75 tabular-nums">
                             {favoriteTools.length}
                           </span>
                         </button>
                       )}
 
                       {CATEGORY_ORDER.map((cat) => {
+                        const meta = CATEGORY_META[cat];
                         const isActive = categoryFilter === cat;
                         const shortKey = `short${cat.charAt(0).toUpperCase()}${cat.slice(1)}`;
                         return (
@@ -1753,14 +2065,15 @@ export default function App() {
                             key={cat}
                             type="button"
                             onClick={() => selectCategory(isActive ? 'all' : cat)}
-                            className={`inline-flex items-center px-3.5 min-h-[40px] text-xs font-medium rounded-xl whitespace-nowrap shrink-0 transition-colors ${
+                            className={`inline-flex items-center gap-1.5 px-3 min-h-[36px] text-xs font-medium rounded-md whitespace-nowrap shrink-0 transition-colors ${
                               isActive
-                                ? 'bg-zinc-950 text-white dark:bg-zinc-100 dark:text-zinc-950'
-                                : 'bg-white dark:bg-[#13151A] text-zinc-600 dark:text-zinc-400 border border-zinc-200 dark:border-zinc-800 hover:text-zinc-950 dark:hover:text-zinc-100'
+                                ? `${meta.softBg} ${meta.accentText} border border-current`
+                                : 'bg-white dark:bg-[#14161D] text-[#454952] dark:text-[#A1A7B3] border border-[#E1DDD4] dark:border-[#242731] hover:text-[#111215] dark:hover:text-[#EDEDEF]'
                             }`}
                           >
-                            {t(shortKey)}
-                            <span className="font-mono opacity-70 ms-1.5 tabular-nums">
+                            <span className={`w-1.5 h-1.5 rounded-full ${meta.dotColor}`} />
+                            <span>{t(shortKey)}</span>
+                            <span className="font-mono opacity-70 tabular-nums">
                               {categoryCounts[cat]}
                             </span>
                           </button>
@@ -1772,13 +2085,14 @@ export default function App() {
 
                 {/* Recently Opened Tools Quick Bar */}
                 {showRecentBar && recentTools.length > 0 && !searchQuery && (
-                  <section className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-500 dark:text-zinc-400 me-1">
+                  <section className="flex flex-wrap items-center gap-1.5">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#5E5B55] dark:text-[#8E95A4] me-1">
                       <History className="w-3.5 h-3.5" />
                       {t('recent')}:
                     </span>
                     {recentTools.map((tool) => {
                       const ToolIcon = TOOL_ICONS[tool.id];
+                      const rMeta = CATEGORY_META[tool.category];
                       return (
                         <a
                           key={tool.id}
@@ -1789,9 +2103,9 @@ export default function App() {
                               openTool(tool.id);
                             }
                           }}
-                          className="inline-flex items-center gap-2 px-3 min-h-[36px] bg-white dark:bg-[#13151A] border border-zinc-200 dark:border-zinc-800 hover:border-[#EA580C] dark:hover:border-orange-500 rounded-xl text-xs font-medium text-zinc-800 dark:text-zinc-200 whitespace-nowrap shrink-0 transition-colors"
+                          className="inline-flex items-center gap-1.5 px-2.5 min-h-[30px] bg-white dark:bg-[#14161D] border border-[#E1DDD4] dark:border-[#242731] hover:border-[#111215] dark:hover:border-[#EDEDEF] rounded-md text-xs font-medium text-[#111215] dark:text-[#EDEDEF] whitespace-nowrap shrink-0 transition-colors"
                         >
-                          <ToolIcon className="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400" />
+                          <ToolIcon className={`w-3 h-3 ${rMeta.accentText}`} />
                           <span>{getToolText(tool, lang).shortTitle}</span>
                         </a>
                       );
@@ -1801,8 +2115,8 @@ export default function App() {
 
                 {/* Directory Sections */}
                 {groupedCategories.length === 0 ? (
-                  <div className="py-16 px-4 text-center border border-zinc-200 dark:border-zinc-800 rounded-2xl bg-white dark:bg-[#13151A]">
-                    <p className="text-sm text-zinc-600 dark:text-zinc-400">
+                  <div className="py-12 px-4 text-center border border-[#E1DDD4] dark:border-[#242731] rounded-md bg-white dark:bg-[#14161D]">
+                    <p className="text-sm text-[#5E5B55] dark:text-[#8E95A4]">
                       {t('noResults')} «{searchQuery}».
                     </p>
                     <button
@@ -1811,30 +2125,27 @@ export default function App() {
                         setSearchQuery('');
                         selectCategory('all', false);
                       }}
-                      className="mt-4 px-5 min-h-[40px] text-xs font-semibold text-white bg-[#EA580C] hover:bg-[#DC4C06] rounded-xl transition-colors"
+                      className="mt-3 px-4 min-h-[36px] text-xs font-medium text-white bg-[#1D4ED8] hover:bg-[#1E40AF] dark:bg-[#2563EB] rounded-md transition-colors"
                     >
                       {t('showAllCategories')}
                     </button>
                   </div>
                 ) : (
-                  <div className="space-y-10">
+                  <div className="space-y-6">
                     {groupedCategories.map(({ category, items }, sectionIdx) => {
                       const meta = CATEGORY_META[category];
                       const CatIcon = meta.icon;
 
                       return (
-                        <section key={category} className="space-y-4">
-                          <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-zinc-200/80 dark:border-zinc-800/80">
-                            <div className="flex items-center gap-2.5 min-w-0">
-                              <span
-                                className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${meta.iconBox}`}
-                              >
-                                <CatIcon className="w-4 h-4" />
+                        <section key={category} className="space-y-2">
+                          <div className="flex flex-wrap items-baseline justify-between gap-2">
+                            <div className="flex items-center gap-2 min-w-0">
+                              <span className={`w-1 h-4 rounded-[1px] shrink-0 ${meta.dotColor}`} />
+                              <span className={`font-mono text-xs font-semibold tabular-nums ${meta.accentText}`}>
+                                {String(sectionIdx + 1).padStart(2, '0')}
                               </span>
-                              <span className="font-mono text-xs text-zinc-400 dark:text-zinc-500 tabular-nums">
-                                {String(sectionIdx + 1).padStart(2, '0')}.
-                              </span>
-                              <h2 className="font-display text-lg font-bold text-zinc-950 dark:text-zinc-50 truncate">
+                              <CatIcon className={`w-3.5 h-3.5 shrink-0 ${meta.accentText}`} />
+                              <h2 className="font-display text-sm font-bold text-[#111215] dark:text-[#EDEDEF] truncate">
                                 <a
                                   href={`/category/${category}`}
                                   onClick={(e) => {
@@ -1843,21 +2154,22 @@ export default function App() {
                                       selectCategory(category);
                                     }
                                   }}
-                                  className="hover:text-[#EA580C] dark:hover:text-orange-400 transition-colors"
+                                  className="hover:underline underline-offset-4 transition-colors"
                                 >
                                   {t(category)}
                                 </a>
                               </h2>
                             </div>
-                            <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                            <p className="text-xs text-[#5E5B55] dark:text-[#8E95A4]">
                               {t(`${category}Sub`)}{' '}
                               <span aria-hidden="true">·</span>{' '}
                               <span className="font-mono tabular-nums">{items.length}</span>
                             </p>
                           </div>
 
-                          {catalogView === 'grid' ? (
-                            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
+                          {catalogView === 'list' ? (
+                            /* Pigment-Tagged Dense Tabular Directory */
+                            <div className="border border-[#E1DDD4] dark:border-[#242731] rounded-md bg-white dark:bg-[#14161D] overflow-hidden divide-y divide-[#E1DDD4] dark:divide-[#242731]">
                               {items.map((tool: ToolDefinition) => {
                                 const ToolIcon = TOOL_ICONS[tool.id];
                                 const isFav = favoriteIds.includes(tool.id);
@@ -1866,73 +2178,7 @@ export default function App() {
                                 return (
                                   <div
                                     key={tool.id}
-                                    className={`relative group rounded-2xl border border-zinc-200/90 dark:border-zinc-800 bg-white dark:bg-[#13151A] ${meta.hoverBorder} transition-all duration-150`}
-                                  >
-                                    <a
-                                      href={`/${tool.id}`}
-                                      onClick={(e) => {
-                                        if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
-                                          e.preventDefault();
-                                          openTool(tool.id);
-                                        }
-                                      }}
-                                      className="p-4.5 text-start flex flex-col justify-between gap-3.5 h-full rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EA580C]"
-                                    >
-                                      <div className="flex items-center justify-between gap-2 w-full pe-7">
-                                        <div className="flex items-center gap-2.5 min-w-0">
-                                          <span
-                                            className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${meta.iconBox}`}
-                                          >
-                                            <ToolIcon className="w-4 h-4" />
-                                          </span>
-                                          <span className="font-mono text-[11px] text-zinc-400 dark:text-zinc-500 truncate">
-                                            {getToolFormats(tool, lang)}
-                                          </span>
-                                        </div>
-                                        <ArrowUpRight
-                                          className={`w-4 h-4 text-zinc-300 dark:text-zinc-600 transition-transform duration-150 shrink-0 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 ${meta.accentText} opacity-65 group-hover:opacity-100`}
-                                        />
-                                      </div>
-
-                                      <div className="space-y-1">
-                                        <h3 className="font-display text-[15px] font-bold text-zinc-950 dark:text-zinc-50 truncate">
-                                          {loc.title}
-                                        </h3>
-                                        <p className="text-[13px] text-zinc-500 dark:text-zinc-400 line-clamp-2 leading-snug">
-                                          {loc.description}
-                                        </p>
-                                      </div>
-                                    </a>
-
-                                    <button
-                                      type="button"
-                                      onClick={(e) => toggleFavorite(tool.id, e)}
-                                      aria-label={isFav ? t('removeFavorite') : t('addFavorite')}
-                                      title={isFav ? t('removeFavorite') : t('addFavorite')}
-                                      className={`absolute top-4 end-3.5 p-1.5 rounded-lg transition-colors ${
-                                        isFav
-                                          ? 'text-amber-500 hover:text-amber-600'
-                                          : 'text-zinc-300 dark:text-zinc-600 hover:text-amber-500 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100'
-                                      }`}
-                                    >
-                                      <Star className={`w-3.5 h-3.5 ${isFav ? 'fill-amber-400' : ''}`} />
-                                    </button>
-                                  </div>
-                                );
-                              })}
-                            </div>
-                          ) : (
-                            /* Compact High-Density List View */
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                              {items.map((tool: ToolDefinition) => {
-                                const ToolIcon = TOOL_ICONS[tool.id];
-                                const isFav = favoriteIds.includes(tool.id);
-                                const loc = getToolText(tool, lang);
-
-                                return (
-                                  <div
-                                    key={tool.id}
-                                    className={`group flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl border border-zinc-200/90 dark:border-zinc-800 bg-white dark:bg-[#13151A] ${meta.hoverBorder} transition-colors`}
+                                    className="group flex items-center justify-between gap-3 px-3.5 min-h-[44px] py-2 hover:bg-[#FAF8F4] dark:hover:bg-[#191C24] transition-colors"
                                   >
                                     <a
                                       href={`/${tool.id}`}
@@ -1944,36 +2190,108 @@ export default function App() {
                                       }}
                                       className="flex items-center gap-3 min-w-0 flex-1"
                                     >
-                                      <span
-                                        className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${meta.iconBox}`}
-                                      >
+                                      <span className={`w-6 h-6 rounded flex items-center justify-center shrink-0 ${meta.iconBox}`}>
                                         <ToolIcon className="w-3.5 h-3.5" />
                                       </span>
-                                      <div className="min-w-0">
-                                        <p className="text-xs font-semibold text-zinc-950 dark:text-zinc-50 truncate">
-                                          {loc.title}
-                                        </p>
-                                        <p className="font-mono text-[10px] text-zinc-400 dark:text-zinc-500 truncate">
-                                          {getToolFormats(tool, lang)}
-                                        </p>
-                                      </div>
+                                      <span className="text-[13px] font-medium text-[#111215] dark:text-[#EDEDEF] truncate sm:w-56 shrink-0">
+                                        {loc.title}
+                                      </span>
+                                      <span className="hidden md:block text-xs text-[#5E5B55] dark:text-[#8E95A4] truncate flex-1">
+                                        {loc.description}
+                                      </span>
                                     </a>
 
-                                    <div className="flex items-center gap-1 shrink-0">
+                                    <div className="flex items-center gap-3 shrink-0">
+                                      <span className="hidden sm:inline font-mono text-[11px] text-[#8C887F] dark:text-[#787E8C] tabular-nums">
+                                        {getToolFormats(tool, lang)}
+                                      </span>
                                       <button
                                         type="button"
                                         onClick={(e) => toggleFavorite(tool.id, e)}
                                         aria-label={isFav ? t('removeFavorite') : t('addFavorite')}
-                                        className={`p-1.5 rounded-lg transition-colors ${
+                                        className={`p-1 rounded transition-colors ${
                                           isFav
-                                            ? 'text-amber-500'
-                                            : 'text-zinc-300 dark:text-zinc-600 hover:text-amber-500'
+                                            ? 'text-[#D97706]'
+                                            : 'text-[#CFCAC0] dark:text-[#343946] hover:text-[#D97706]'
                                         }`}
                                       >
-                                        <Star className={`w-3.5 h-3.5 ${isFav ? 'fill-amber-400' : ''}`} />
+                                        <Star className={`w-3.5 h-3.5 ${isFav ? 'fill-[#D97706]' : ''}`} />
                                       </button>
-                                      <ArrowUpRight className="w-3.5 h-3.5 text-zinc-300 dark:text-zinc-600 group-hover:text-[#EA580C] transition-colors" />
+                                      <a
+                                        href={`/${tool.id}`}
+                                        aria-label={loc.title}
+                                        onClick={(e) => {
+                                          if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+                                            e.preventDefault();
+                                            openTool(tool.id);
+                                          }
+                                        }}
+                                        className={`text-[#8C887F] ${meta.groupHoverText} transition-colors`}
+                                      >
+                                        <ArrowUpRight className="w-3.5 h-3.5" />
+                                      </a>
                                     </div>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          ) : (
+                            /* Architectural Hairlined Matrix View with Pigment Icon Tiles */
+                            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-px bg-[#E1DDD4] dark:bg-[#242731] border border-[#E1DDD4] dark:border-[#242731] rounded-md overflow-hidden">
+                              {items.map((tool: ToolDefinition) => {
+                                const ToolIcon = TOOL_ICONS[tool.id];
+                                const isFav = favoriteIds.includes(tool.id);
+                                const loc = getToolText(tool, lang);
+
+                                return (
+                                  <div
+                                    key={tool.id}
+                                    className="relative group bg-white dark:bg-[#14161D] hover:bg-[#FAF8F4] dark:hover:bg-[#191C24] transition-colors"
+                                  >
+                                    <a
+                                      href={`/${tool.id}`}
+                                      onClick={(e) => {
+                                        if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+                                          e.preventDefault();
+                                          openTool(tool.id);
+                                        }
+                                      }}
+                                      className="p-3.5 text-start flex flex-col justify-between gap-2.5 h-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8]"
+                                    >
+                                      <div className="flex items-center justify-between gap-2 pe-6">
+                                        <span className="inline-flex items-center gap-2.5 min-w-0">
+                                          <span className={`w-6 h-6 rounded flex items-center justify-center shrink-0 ${meta.iconBox}`}>
+                                            <ToolIcon className="w-3.5 h-3.5" />
+                                          </span>
+                                          <h3 className="text-[13px] font-semibold text-[#111215] dark:text-[#EDEDEF] truncate">
+                                            {loc.title}
+                                          </h3>
+                                        </span>
+                                      </div>
+
+                                      <p className="text-xs text-[#5E5B55] dark:text-[#8E95A4] line-clamp-2 leading-snug">
+                                        {loc.description}
+                                      </p>
+
+                                      <div className="flex items-center justify-between gap-2 pt-1 text-[11px] font-mono text-[#8C887F] dark:text-[#787E8C]">
+                                        <span className="truncate">{getToolFormats(tool, lang)}</span>
+                                        <ArrowUpRight className={`w-3.5 h-3.5 shrink-0 opacity-50 group-hover:opacity-100 ${meta.groupHoverText} transition-opacity`} />
+                                      </div>
+                                    </a>
+
+                                    <button
+                                      type="button"
+                                      onClick={(e) => toggleFavorite(tool.id, e)}
+                                      aria-label={isFav ? t('removeFavorite') : t('addFavorite')}
+                                      title={isFav ? t('removeFavorite') : t('addFavorite')}
+                                      className={`absolute top-3 end-2.5 p-1 rounded transition-colors ${
+                                        isFav
+                                          ? 'text-[#D97706]'
+                                          : 'text-[#CFCAC0] dark:text-[#343946] hover:text-[#D97706] sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100'
+                                      }`}
+                                    >
+                                      <Star className={`w-3.5 h-3.5 ${isFav ? 'fill-[#D97706]' : ''}`} />
+                                    </button>
                                   </div>
                                 );
                               })}
@@ -1986,8 +2304,8 @@ export default function App() {
                 )}
               </div>
             ) : (
-              /* Redesigned Focused Tool Workspace */
-              <div className="space-y-6">
+              /* Focused Precision Tool Workspace */
+              <div className="space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <a
                     href="/"
@@ -1997,24 +2315,24 @@ export default function App() {
                         selectCategory('all', false);
                       }
                     }}
-                    className="inline-flex items-center gap-2 px-3 -ms-3 min-h-[40px] text-xs font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100 rounded-xl transition-colors"
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-[#646975] dark:text-[#8E95A4] hover:text-[#111215] dark:hover:text-[#EDEDEF] transition-colors"
                   >
-                    <ArrowLeft className="w-4 h-4 rtl:rotate-180" />
+                    <ArrowLeft className="w-3.5 h-3.5 rtl:rotate-180" />
                     {t('backToAll')}
                   </a>
 
                   <button
                     type="button"
                     onClick={(e) => toggleFavorite(activeDef.id, e)}
-                    className={`inline-flex items-center gap-1.5 px-3 min-h-[36px] text-xs font-medium rounded-xl border transition-colors ${
+                    className={`inline-flex items-center gap-1.5 px-2.5 min-h-[32px] text-xs font-medium rounded-md border transition-colors ${
                       favoriteIds.includes(activeDef.id)
-                        ? 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800/60'
-                        : 'bg-white dark:bg-[#13151A] text-zinc-600 dark:text-zinc-400 border-zinc-200 dark:border-zinc-800 hover:border-amber-400'
+                        ? 'bg-[#FFFBEB] text-[#B45309] border-[#FDE68A] dark:bg-[#271F0E] dark:text-[#FBBF24] dark:border-[#453214]'
+                        : 'bg-white dark:bg-[#121419] text-[#646975] dark:text-[#8E95A4] border-[#E4E5E9] dark:border-[#22252E] hover:border-[#B9BDC7]'
                     }`}
                   >
                     <Star
                       className={`w-3.5 h-3.5 ${
-                        favoriteIds.includes(activeDef.id) ? 'fill-amber-400 text-amber-500' : ''
+                        favoriteIds.includes(activeDef.id) ? 'fill-[#D97706] text-[#D97706]' : ''
                       }`}
                     />
                     <span>
@@ -2023,11 +2341,12 @@ export default function App() {
                   </button>
                 </div>
 
-                {/* Horizontal scrollable sibling switcher */}
-                <div className="flex items-center gap-1 p-1 bg-zinc-100/90 dark:bg-[#13151A] border border-zinc-200/80 dark:border-zinc-800 rounded-xl overflow-x-auto no-scrollbar max-w-full">
+                {/* Horizontal Sibling Switcher Strip */}
+                <div className="flex items-center gap-1 p-1 bg-[#EAE6DD] dark:bg-[#191C24] border border-[#E1DDD4] dark:border-[#242731] rounded-md overflow-x-auto no-scrollbar max-w-full">
                   {siblingTools.map((sib) => {
                     const SiblingIcon = TOOL_ICONS[sib.id];
                     const active = sib.id === activeDef.id;
+                    const sibMeta = CATEGORY_META[sib.category];
                     return (
                       <a
                         key={sib.id}
@@ -2038,13 +2357,13 @@ export default function App() {
                             openTool(sib.id);
                           }
                         }}
-                        className={`inline-flex items-center gap-2 px-3 min-h-[36px] text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 ${
+                        className={`inline-flex items-center gap-1.5 px-2.5 min-h-[30px] text-xs font-medium rounded transition-colors whitespace-nowrap shrink-0 ${
                           active
-                            ? 'bg-white dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 border border-zinc-200/80 dark:border-zinc-700 shadow-xs'
-                            : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-200'
+                            ? 'bg-white dark:bg-[#14161D] text-[#111215] dark:text-[#EDEDEF] border border-[#E1DDD4] dark:border-[#242731]'
+                            : 'text-[#5E5B55] dark:text-[#8E95A4] hover:text-[#111215] dark:hover:text-[#EDEDEF]'
                         }`}
                       >
-                        <SiblingIcon className={`w-3.5 h-3.5 ${active ? 'text-[#EA580C]' : 'opacity-75'}`} />
+                        <SiblingIcon className={`w-3.5 h-3.5 ${active ? sibMeta.accentText : 'opacity-75'}`} />
                         <span>{getToolText(sib, lang).shortTitle}</span>
                       </a>
                     );
@@ -2053,26 +2372,27 @@ export default function App() {
 
                 {(() => {
                   const ActiveIcon = TOOL_ICONS[activeDef.id];
-                  const meta = CATEGORY_META[activeDef.category];
                   const loc = getToolText(activeDef, lang);
+                  const activeToolMeta = CATEGORY_META[activeDef.category];
                   return (
-                    <div className="p-5 rounded-2xl border border-zinc-200/90 dark:border-zinc-800 bg-white dark:bg-[#13151A] flex items-start gap-4">
-                      <div
-                        className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${meta.iconBox}`}
-                      >
-                        <ActiveIcon className="w-5 h-5" />
-                      </div>
-                      <div className="min-w-0">
-                        <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                          {loc.categoryLabel} <span aria-hidden="true">·</span>{' '}
-                          <span className="font-mono">{getToolFormats(activeDef, lang)}</span>
-                        </p>
-                        <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-zinc-950 dark:text-zinc-50 mt-0.5 text-balance">
-                          {loc.title}
-                        </h1>
-                        <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-1">
-                          {loc.description}
-                        </p>
+                    <div className={`px-4 py-3.5 rounded-md border border-[#E1DDD4] dark:border-[#242731] border-t-2 ${activeToolMeta.borderTop} bg-white dark:bg-[#14161D] flex flex-wrap items-center justify-between gap-3`}>
+                      <div className="flex items-start gap-3 min-w-0">
+                        <div className={`w-8 h-8 rounded flex items-center justify-center shrink-0 mt-0.5 ${activeToolMeta.iconBox}`}>
+                          <ActiveIcon className="w-4 h-4" />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-[11px] text-[#5E5B55] dark:text-[#8E95A4]">
+                            <span className={`font-medium ${activeToolMeta.accentText}`}>{loc.categoryLabel}</span>{' '}
+                            <span aria-hidden="true">·</span>{' '}
+                            <span className="font-mono">{getToolFormats(activeDef, lang)}</span>
+                          </p>
+                          <h1 className="font-display text-lg sm:text-xl font-bold tracking-tight text-[#111215] dark:text-[#EDEDEF] text-balance">
+                            {loc.title}
+                          </h1>
+                          <p className="text-xs text-[#5E5B55] dark:text-[#8E95A4] mt-0.5">
+                            {loc.description}
+                          </p>
+                        </div>
                       </div>
                     </div>
                   );
@@ -2085,7 +2405,7 @@ export default function App() {
                 >
                   <Suspense
                     fallback={
-                      <div className="p-10 text-center border border-zinc-200 dark:border-zinc-800 rounded-2xl bg-white dark:bg-[#13151A] text-xs text-zinc-500">
+                      <div className="p-8 text-center border border-[#E4E5E9] dark:border-[#22252E] rounded-md bg-white dark:bg-[#121419] text-xs text-[#646975]">
                         {t('loading')}
                       </div>
                     }
@@ -2097,37 +2417,37 @@ export default function App() {
                 {/* SEO Info & Related Links Section */}
                 <section
                   aria-label={getToolText(activeDef, lang).title}
-                  className="mt-8 pt-6 border-t border-zinc-200/80 dark:border-zinc-800/80 space-y-5"
+                  className="mt-6 pt-5 border-t border-[#E4E5E9] dark:border-[#22252E] space-y-4"
                 >
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                    <div className="p-4 rounded-xl border border-zinc-200/90 dark:border-zinc-800 bg-white dark:bg-[#13151A]">
-                      <h2 className="text-xs font-semibold text-zinc-950 dark:text-zinc-100">
+                  <div className="grid grid-cols-1 md:grid-cols-3 border border-[#E4E5E9] dark:border-[#22252E] rounded-md bg-white dark:bg-[#121419] divide-y md:divide-y-0 md:divide-x divide-[#E4E5E9] dark:divide-[#22252E]">
+                    <div className="p-3.5">
+                      <h2 className="text-xs font-semibold text-[#111215] dark:text-[#EDEDEF]">
                         {t('noServer')}
                       </h2>
-                      <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1 leading-relaxed">
+                      <p className="text-xs text-[#646975] dark:text-[#8E95A4] mt-1 leading-relaxed">
                         {t('noServerDesc')}
                       </p>
                     </div>
-                    <div className="p-4 rounded-xl border border-zinc-200/90 dark:border-zinc-800 bg-white dark:bg-[#13151A]">
-                      <h2 className="text-xs font-semibold text-zinc-950 dark:text-zinc-100">
+                    <div className="p-3.5">
+                      <h2 className="text-xs font-semibold text-[#111215] dark:text-[#EDEDEF]">
                         {t('free')}
                       </h2>
-                      <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1 leading-relaxed">
+                      <p className="text-xs text-[#646975] dark:text-[#8E95A4] mt-1 leading-relaxed">
                         {t('freeDesc')}
                       </p>
                     </div>
-                    <div className="p-4 rounded-xl border border-zinc-200/90 dark:border-zinc-800 bg-white dark:bg-[#13151A]">
-                      <h2 className="text-xs font-semibold text-zinc-950 dark:text-zinc-100">
+                    <div className="p-3.5">
+                      <h2 className="text-xs font-semibold font-mono text-[#111215] dark:text-[#EDEDEF]">
                         {getToolFormats(activeDef, lang)}
                       </h2>
-                      <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1 leading-relaxed">
+                      <p className="text-xs text-[#646975] dark:text-[#8E95A4] mt-1 leading-relaxed">
                         {getToolText(activeDef, lang).description}
                       </p>
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
-                    <span className="text-zinc-500 dark:text-zinc-400 font-medium">{t('popularTools')}:</span>
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs">
+                    <span className="text-[#646975] dark:text-[#8E95A4] font-medium">{t('popularTools')}:</span>
                     {(
                       [
                         { id: 'pdf-to-text', path: '/pdf-to-word', label: t('aliasPdfToWord') },
@@ -2137,20 +2457,22 @@ export default function App() {
                         { id: 'pdf-to-images', path: '/pdf-to-jpg', label: t('aliasPdfToJpg') },
                         { id: 'image-bg-remove', path: '/remove-background', label: t('aliasRemoveBg') },
                       ] as const
-                    ).map((link) => (
-                      <a
-                        key={link.id}
-                        href={link.path}
-                        onClick={(e) => {
-                          if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
-                            e.preventDefault();
-                            openTool(link.id, link.path);
-                          }
-                        }}
-                        className="text-zinc-600 dark:text-zinc-300 hover:text-[#EA580C] dark:hover:text-orange-400 hover:underline underline-offset-4 transition-colors"
-                      >
-                        {link.label}
-                      </a>
+                    ).map((link, idx) => (
+                      <React.Fragment key={link.id}>
+                        {idx > 0 && <span className="text-[#C5C8D1] dark:text-[#343946]" aria-hidden="true">·</span>}
+                        <a
+                          href={link.path}
+                          onClick={(e) => {
+                            if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+                              e.preventDefault();
+                              openTool(link.id, link.path);
+                            }
+                          }}
+                          className="text-[#111215] dark:text-[#EDEDEF] hover:text-[#1D4ED8] dark:hover:text-[#60A5FA] hover:underline underline-offset-4 transition-colors"
+                        >
+                          {link.label}
+                        </a>
+                      </React.Fragment>
                     ))}
                   </div>
                 </section>
@@ -2159,18 +2481,18 @@ export default function App() {
           </main>
 
           {/* Clean Footer */}
-          <footer className="hidden md:block border-t border-zinc-200/80 dark:border-zinc-800/80 py-7 mt-auto bg-white/60 dark:bg-[#13151A]/40">
-            <div className="max-w-6xl mx-auto px-6 lg:px-10 space-y-3 text-xs text-zinc-500 dark:text-zinc-400">
+          <footer className="hidden md:block border-t border-[#E1DDD4] dark:border-[#242731] py-5 mt-auto bg-white dark:bg-[#14161D]">
+            <div className="max-w-6xl mx-auto px-6 lg:px-8 space-y-2.5 text-xs text-[#5E5B55] dark:text-[#8E95A4]">
               <div className="flex flex-wrap items-center justify-between gap-4">
-                <span className="inline-flex items-center gap-2 font-semibold text-zinc-950 dark:text-zinc-100">
-                  <OsminogMark className="w-4 h-4" />
+                <span className="inline-flex items-center gap-2 font-semibold text-[#111215] dark:text-[#EDEDEF]">
+                  <OctopusMark className="w-4 h-4" />
                   <span>
                     {t('brand')} · {t('localFirst')}
                   </span>
                 </span>
                 <span>{t('footerNotice')}</span>
               </div>
-              <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[11px] text-zinc-400 dark:text-zinc-500">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px]">
                 {(
                   [
                     { id: 'pdf-to-text', path: '/pdf-to-word', label: t('aliasPdfToWord') },
@@ -2192,7 +2514,7 @@ export default function App() {
                         openTool(item.id, item.path);
                       }
                     }}
-                    className="hover:text-zinc-900 dark:hover:text-zinc-200 transition-colors"
+                    className="hover:text-[#111215] dark:hover:text-[#EDEDEF] transition-colors"
                   >
                     {item.label}
                   </a>
@@ -2205,9 +2527,9 @@ export default function App() {
         {/* Mobile Fixed Bottom Navigation Bar */}
         <nav
           aria-label={t('mobileNavAria')}
-          className="fixed bottom-0 left-0 right-0 z-40 md:hidden bg-white/95 dark:bg-[#13151A]/95 backdrop-blur-md border-t border-zinc-200 dark:border-zinc-800 pb-safe"
+          className="fixed bottom-0 left-0 right-0 z-40 md:hidden bg-white dark:bg-[#121419] border-t border-[#E4E5E9] dark:border-[#22252E] pb-safe"
         >
-          <div className="grid grid-cols-5 h-14 items-center">
+          <div className="grid grid-cols-5 h-13 items-center">
             {(
               [
                 { id: 'home', label: t('homeShort'), icon: LayoutGrid },
@@ -2218,7 +2540,7 @@ export default function App() {
               ] as const
             ).map(({ id, label, icon: Icon }) => {
               const active =
-                (id === 'home' && mobileSheet === 'none' && !paletteOpen && !activeTool) ||
+                (id === 'home' && mobileSheet === 'none' && !paletteOpen && !activeTool && !isStatsRoute) ||
                 (id === 'services' && mobileSheet === 'services') ||
                 (id === 'search' && paletteOpen) ||
                 (id === 'recent' && mobileSheet === 'recent') ||
@@ -2250,14 +2572,14 @@ export default function App() {
                   onClick={handleClick}
                   className={`relative h-full flex flex-col items-center justify-center gap-0.5 transition-colors ${
                     active
-                      ? 'text-[#EA580C] dark:text-[#FB923C]'
-                      : 'text-zinc-500 dark:text-zinc-400'
+                      ? 'text-[#1D4ED8] dark:text-[#60A5FA]'
+                      : 'text-[#646975] dark:text-[#8E95A4]'
                   }`}
                 >
                   {active && (
-                    <span className="absolute top-0 inset-x-4 h-0.5 rounded-full bg-[#EA580C] dark:bg-[#FB923C]" />
+                    <span className="absolute top-0 inset-x-3 h-0.5 bg-[#1D4ED8] dark:bg-[#60A5FA]" />
                   )}
-                  <Icon className="w-5 h-5" />
+                  <Icon className="w-4 h-4" />
                   <span className="text-[10px] font-medium leading-none truncate max-w-full px-1">
                     {label}
                   </span>

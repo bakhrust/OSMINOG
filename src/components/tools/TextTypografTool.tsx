@@ -151,7 +151,7 @@ export const TextTypografTool: React.FC = () => {
           </button>
           <button
             type="button"
-            onClick={() => downloadText(output, 'typograf-osminog.txt')}
+            onClick={() => downloadText(output, 'typograf-octopus.txt')}
             className="inline-flex items-center gap-1.5 px-3 min-h-[38px] text-xs font-medium border border-zinc-200 dark:border-zinc-700 hover:border-zinc-950 dark:hover:border-zinc-300 rounded-md"
           >
             <Download className="w-3.5 h-3.5" />

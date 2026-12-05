@@ -134,7 +134,7 @@ export const ImagesToPdfTool: React.FC<ImagesToPdfToolProps> = ({ initialFiles }
         }
       }
       const outBytes = await pdfDoc.save();
-      downloadBlob(new Blob([new Uint8Array(outBytes)], { type: 'application/pdf' }), 'osminog-images.pdf');
+      downloadBlob(new Blob([new Uint8Array(outBytes)], { type: 'application/pdf' }), 'octopus-images.pdf');
     } catch {
       setError('Не удалось создать PDF из выбранных изображений.');
     } finally {

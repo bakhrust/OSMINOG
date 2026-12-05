@@ -15,7 +15,7 @@ export const ZipStudioTool: React.FC = () => {
   const { lang, tx } = useLang();
   const [mode, setMode] = useState<'create' | 'extract'>('create');
   const [packFiles, setPackFiles] = useState<File[]>([]);
-  const [archiveName, setArchiveName] = useState('osminog-archive.zip');
+  const [archiveName, setArchiveName] = useState('octopus-archive.zip');
   const [entries, setEntries] = useState<ZipEntryItem[]>([]);
   const [zipFileName, setZipFileName] = useState('');
   const [error, setError] = useState<string | null>(null);

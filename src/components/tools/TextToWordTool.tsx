@@ -16,7 +16,7 @@ import { useLang } from '../../utils/langContext';
 import type { Lang } from '../../utils/i18n';
 
 const SAMPLE_BY_LANG: Record<Lang, string> = {
-  ru: `# Квартальный отчёт Osminog
+  ru: `# Квартальный отчёт Octopus
 
 ## 1. Итоги периода
 Все ключевые задачи выполнены **в полном объёме** и в согласованные сроки. Обработка документов теперь происходит полностью локально.
@@ -30,7 +30,7 @@ const SAMPLE_BY_LANG: Record<Lang, string> = {
 | Изображения | Готово | 16 инструментов |
 | PDF-документы | Готово | 11 инструментов |
 | Word и Excel | Готово | 15 инструментов |`,
-  en: `# Quarterly Report — Osminog
+  en: `# Quarterly Report — Octopus
 
 ## 1. Period Summary
 All key objectives were completed **in full** and on schedule. Document processing now runs 100% locally in your browser.
@@ -44,7 +44,7 @@ All key objectives were completed **in full** and on schedule. Document processi
 | Images | Ready | 16 tools |
 | PDF Docs | Ready | 11 tools |
 | Word & Excel | Ready | 15 tools |`,
-  ja: `# 四半期レポート — Osminog
+  ja: `# 四半期レポート — Octopus
 
 ## 1. 期間の総括
 主要な目標は**すべて予定通り**に完了しました。ドキュメント処理はお使いの端末内で完全にローカル実行されます。
@@ -58,7 +58,7 @@ All key objectives were completed **in full** and on schedule. Document processi
 | 画像処理 | 完了 | 16 ツール |
 | PDF文書 | 完了 | 11 ツール |
 | Word・Excel | 完了 | 15 ツール |`,
-  ko: `# 분기 보고서 — Osminog
+  ko: `# 분기 보고서 — Octopus
 
 ## 1. 기간 요약
 모든 핵심 과제가 **일정에 맞춰** 완료되었습니다. 이제 문서 처리는 브라우저에서 100% 로컬로 실행됩니다.
@@ -72,7 +72,7 @@ All key objectives were completed **in full** and on schedule. Document processi
 | 이미지 | 완료 | 16개 도구 |
 | PDF 문서 | 완료 | 11개 도구 |
 | Word 및 Excel | 완료 | 15개 도구 |`,
-  ar: `# التقرير الربع سنوي — Osminog
+  ar: `# التقرير الربع سنوي — Octopus
 
 ## 1. ملخص الفترة
 تم إنجاز جميع المهام الرئيسية **بالكامل** وفي المواعيد المحددة. تتم معالجة المستندات الآن محلياً بالكامل داخل المتصفح.
@@ -86,7 +86,7 @@ All key objectives were completed **in full** and on schedule. Document processi
 | الصور | جاهز | 16 أداة |
 | مستندات PDF | جاهز | 11 أداة |
 | Word و Excel | جاهز | 15 أداة |`,
-  zh: `# Osminog 季度报告
+  zh: `# Octopus 季度报告
 
 ## 1. 阶段总结
 所有关键任务均已**按期保质**完成。现在所有文档处理均可直接在您的浏览器本地完成。
@@ -100,7 +100,7 @@ All key objectives were completed **in full** and on schedule. Document processi
 | 图像处理 | 已完成 | 16 款工具 |
 | PDF 文档 | 已完成 | 11 款工具 |
 | Word 与 Excel | 已完成 | 15 款工具 |`,
-  fr: `# Rapport trimestriel — Osminog
+  fr: `# Rapport trimestriel — Octopus
 
 ## 1. Bilan de la période
 Tous les objectifs clés ont été atteints **dans les délais**. Le traitement des documents s'effectue désormais entièrement en local.
@@ -133,7 +133,7 @@ function parseInlineRuns(text: string, font: string, sizeHalfPt: number): TextRu
 
 export const TextToWordTool: React.FC = () => {
   const { lang, tx } = useLang();
-  const [fileName, setFileName] = useState('report-osminog');
+  const [fileName, setFileName] = useState('report-octopus');
   const [fontName, setFontName] = useState('Calibri');
   const [fontSizePt, setFontSizePt] = useState(11);
   const [content, setContent] = useState(() => SAMPLE_BY_LANG[lang]);
@@ -252,7 +252,7 @@ export const TextToWordTool: React.FC = () => {
       }
 
       const doc = new Document({
-        creator: 'Osminog',
+        creator: 'Octopus',
         title: fileName.trim() || 'Document',
         sections: [{ children }],
       });

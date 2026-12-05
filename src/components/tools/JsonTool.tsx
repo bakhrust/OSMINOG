@@ -4,7 +4,7 @@ import { copyToClipboard, downloadText } from '../../utils/format';
 import { useLang } from '../../utils/langContext';
 
 const SAMPLE_JSON = `{
-  "service": "Osminog",
+  "service": "Octopus",
   "localOnly": true,
   "version": 1,
   "tools": ["images", "pdf", "json", "qr"],

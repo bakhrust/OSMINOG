@@ -3,7 +3,7 @@ import { Check, Copy, Download } from 'lucide-react';
 import { copyToClipboard, downloadText } from '../../utils/format';
 import { useLang } from '../../utils/langContext';
 
-const SAMPLE_CODE = `/* Osminog Style */
+const SAMPLE_CODE = `/* Octopus Style */
 .header {
   display: flex;
   justify-content: space-between;

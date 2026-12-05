@@ -25,7 +25,7 @@ interface GeneratedIcon {
 export const FaviconGenTool: React.FC = () => {
   const { tx } = useLang();
   const [icons, setIcons] = useState<GeneratedIcon[]>([]);
-  const [appName, setAppName] = useState('Osminog App');
+  const [appName, setAppName] = useState('Octopus App');
   const [bgRadius, setBgRadius] = useState(20); // % radius
 
   const renderIcon = (img: HTMLImageElement, size: number, radiusPct: number): Promise<Blob> => {
@@ -83,8 +83,8 @@ export const FaviconGenTool: React.FC = () => {
     const zip = new JSZip();
     icons.forEach((ic) => zip.file(ic.name, ic.blob));
     const manifest = {
-      name: appName || 'Osminog App',
-      short_name: appName || 'Osminog',
+      name: appName || 'Octopus App',
+      short_name: appName || 'Octopus',
       icons: [
         { src: '/android-chrome-192x192.png', sizes: '192x192', type: 'image/png' },
         { src: '/android-chrome-512x512.png', sizes: '512x512', type: 'image/png' },
@@ -93,7 +93,7 @@ export const FaviconGenTool: React.FC = () => {
     };
     zip.file('site.webmanifest', JSON.stringify(manifest, null, 2));
     const out = await zip.generateAsync({ type: 'blob' });
-    downloadBlob(out, 'osminog-favicons.zip');
+    downloadBlob(out, 'octopus-favicons.zip');
   };
 
   return (
