@@ -194,7 +194,7 @@ export const WordBatchReplaceTool: React.FC = () => {
       )}
 
       {files.length > 0 && (
-        <div className="p-4 sm:p-5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181B] space-y-4">
+        <div className="p-4 sm:p-5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-[#FCFCFD] dark:bg-[#16181E] space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-sm font-semibold text-zinc-950 dark:text-zinc-50">
               {tx('Правила замены')}
@@ -204,7 +204,7 @@ export const WordBatchReplaceTool: React.FC = () => {
                 type="checkbox"
                 checked={caseSensitive}
                 onChange={(e) => setCaseSensitive(e.target.checked)}
-                className="accent-[#EA580C]"
+                className="accent-[#1D4ED8] dark:accent-[#3B82F6]"
               />
               <span>{tx('Учитывать регистр')}</span>
             </label>
@@ -300,7 +300,7 @@ export const WordBatchReplaceTool: React.FC = () => {
       )}
 
       {files.length > 0 && (
-        <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181B] divide-y divide-zinc-200 dark:divide-zinc-800">
+        <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-[#FCFCFD] dark:bg-[#16181E] divide-y divide-zinc-200 dark:divide-zinc-800">
           {(results.length > 0
             ? results
             : files.map((f) => ({ name: f.name, size: f.size, replacementsCount: -1, blob: null }))

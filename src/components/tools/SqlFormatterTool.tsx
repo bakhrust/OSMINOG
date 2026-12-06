@@ -47,7 +47,7 @@ export const SqlFormatterTool: React.FC = () => {
 
   return (
     <div className="space-y-4">
-      <div className="p-4 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181B] flex flex-wrap items-center justify-between gap-3">
+      <div className="p-4 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-[#FCFCFD] dark:bg-[#16181E] flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <select
             value={dialect}
@@ -129,7 +129,7 @@ export const SqlFormatterTool: React.FC = () => {
           rows={16}
           spellCheck={false}
           placeholder={tx('Вставьте SQL-запрос...')}
-          className="w-full p-4 font-mono text-xs leading-relaxed rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181B] focus:outline-none focus:border-zinc-950 dark:focus:border-zinc-300"
+          className="w-full p-4 font-mono text-xs leading-relaxed rounded-lg border border-zinc-200 dark:border-zinc-800 bg-[#FCFCFD] dark:bg-[#16181E] focus:outline-none focus:border-zinc-950 dark:focus:border-zinc-300"
         />
         <textarea
           readOnly

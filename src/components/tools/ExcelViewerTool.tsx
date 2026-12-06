@@ -161,7 +161,7 @@ export const ExcelViewerTool: React.FC = () => {
       {sheetNames.length > 0 && (
         <div className="space-y-4">
           {/* Toolbar */}
-          <div className="bg-white dark:bg-[#13131A] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="bg-[#FCFCFD] dark:bg-[#16181E] border border-zinc-200 dark:border-zinc-800 rounded-[10px] p-4 flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-3 min-w-0">
               <div className="min-w-0">
                 <p className="text-sm font-semibold truncate">{fileName}</p>
@@ -215,7 +215,7 @@ export const ExcelViewerTool: React.FC = () => {
                   }}
                   className={`px-3.5 min-h-[38px] text-xs font-medium rounded-lg whitespace-nowrap shrink-0 transition-colors ${
                     activeSheet === name
-                      ? 'bg-white dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 shadow-xs'
+                      ? 'bg-[#FCFCFD] dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 shadow-xs'
                       : 'text-zinc-600 dark:text-zinc-400'
                   }`}
                 >
@@ -231,13 +231,13 @@ export const ExcelViewerTool: React.FC = () => {
                 value={filter}
                 onChange={(e) => setFilter(e.target.value)}
                 placeholder={tx('Фильтр по таблице...')}
-                className="w-full min-h-[40px] pl-9 pr-3 text-xs bg-white dark:bg-[#13131A] border border-zinc-200 dark:border-zinc-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+                className="w-full min-h-[40px] pl-9 pr-3 text-xs bg-[#FCFCFD] dark:bg-[#16181E] border border-zinc-200 dark:border-zinc-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
               />
             </div>
           </div>
 
           {/* Interactive grid */}
-          <div className="bg-white dark:bg-[#13131A] border border-zinc-200 dark:border-zinc-800 rounded-2xl overflow-hidden">
+          <div className="bg-[#FCFCFD] dark:bg-[#16181E] border border-zinc-200 dark:border-zinc-800 rounded-[10px] overflow-hidden">
             <div className="overflow-auto max-h-[500px]">
               <table className="w-full text-xs border-collapse">
                 <tbody>
@@ -279,7 +279,7 @@ export const ExcelViewerTool: React.FC = () => {
                                     setEditing(null);
                                   }
                                 }}
-                                className="w-full px-1.5 py-0.5 bg-white dark:bg-zinc-950 border border-[#2563EB] rounded text-xs focus:outline-none"
+                                className="w-full px-1.5 py-0.5 bg-[#FCFCFD] dark:bg-zinc-950 border border-[#2563EB] rounded text-xs focus:outline-none"
                               />
                             ) : (
                               <span className="block truncate tabular-nums">

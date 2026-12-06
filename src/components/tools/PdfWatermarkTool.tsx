@@ -97,7 +97,7 @@ export const PdfWatermarkTool: React.FC = () => {
       )}
 
       {file && (
-        <div className="bg-white dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 space-y-5">
+        <div className="bg-[#FCFCFD] dark:bg-[#16181E] border border-zinc-200 dark:border-zinc-800 rounded-[10px] p-5 space-y-5">
           <div className="flex items-center gap-3 pb-4 border-b border-zinc-200 dark:border-zinc-800">
             <FileText className="w-5 h-5 text-[#2563EB] shrink-0" />
             <div className="min-w-0">

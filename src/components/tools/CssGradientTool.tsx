@@ -70,7 +70,7 @@ export const CssGradientTool: React.FC = () => {
             onClick={() => setMode(m)}
             className={`px-4 min-h-[40px] text-xs font-medium rounded-lg transition-colors ${
               mode === m
-                ? 'bg-white dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 shadow-xs'
+                ? 'bg-[#FCFCFD] dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 shadow-xs'
                 : 'text-zinc-600 dark:text-zinc-400'
             }`}
           >
@@ -80,7 +80,7 @@ export const CssGradientTool: React.FC = () => {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-        <div className="lg:col-span-5 bg-white dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 space-y-5">
+        <div className="lg:col-span-5 bg-[#FCFCFD] dark:bg-[#16181E] border border-zinc-200 dark:border-zinc-800 rounded-[10px] p-5 space-y-5">
           {mode === 'gradient' ? (
             <>
               <div className="flex flex-wrap gap-1.5">
@@ -112,7 +112,7 @@ export const CssGradientTool: React.FC = () => {
                     onClick={() => setGradType(t)}
                     className={`flex-1 min-h-[36px] text-xs font-medium rounded-md transition-colors ${
                       gradType === t
-                        ? 'bg-white dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 shadow-xs'
+                        ? 'bg-[#FCFCFD] dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 shadow-xs'
                         : 'text-zinc-500'
                     }`}
                   >
@@ -254,15 +254,15 @@ export const CssGradientTool: React.FC = () => {
           </div>
         </div>
 
-        <div className="lg:col-span-7 bg-zinc-100 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 sm:p-10 flex items-center justify-center min-h-[320px]">
+        <div className="lg:col-span-7 bg-zinc-100 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-800 rounded-[10px] p-6 sm:p-10 flex items-center justify-center min-h-[320px]">
           {mode === 'gradient' ? (
             <div
-              className="w-full h-72 rounded-2xl shadow-lg border border-black/10 dark:border-white/10"
+              className="w-full h-72 rounded-[10px] shadow-lg border border-black/10 dark:border-white/10"
               style={{ background: gradValue }}
             />
           ) : (
             <div
-              className="w-64 h-44 bg-white dark:bg-zinc-800 border border-zinc-200/70 dark:border-zinc-700/70 flex items-center justify-center p-6 text-center"
+              className="w-64 h-44 bg-[#FCFCFD] dark:bg-zinc-800 border border-zinc-200/70 dark:border-zinc-700/70 flex items-center justify-center p-6 text-center"
               style={{ borderRadius: `${radius}px`, boxShadow: shadowValue }}
             >
               <span className="text-sm font-medium text-zinc-700 dark:text-zinc-200">

@@ -45,7 +45,7 @@ export const HashCheckerTool: React.FC = () => {
       />
 
       {fileInfo && (
-        <div className="bg-white dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 space-y-4">
+        <div className="bg-[#FCFCFD] dark:bg-[#16181E] border border-zinc-200 dark:border-zinc-800 rounded-[10px] p-6 space-y-4">
           <div className="flex items-center justify-between border-b border-zinc-200 dark:border-zinc-800 pb-4">
             <div>
               <h3 className="text-sm font-semibold text-zinc-950 dark:text-zinc-50">{fileInfo.name}</h3>
@@ -60,7 +60,7 @@ export const HashCheckerTool: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => handleCopy('sha256', fileInfo.sha256)}
-                  className="hover:text-[#EA580C] inline-flex items-center gap-1"
+                  className="hover:text-[#1D4ED8] dark:hover:text-[#60A5FA] inline-flex items-center gap-1"
                 >
                   {copiedKey === 'sha256' ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
                   <span>{copiedKey === 'sha256' ? tx('Скопировано') : tx('Копировать')}</span>
@@ -79,7 +79,7 @@ export const HashCheckerTool: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => handleCopy('md5', fileInfo.md5)}
-                  className="hover:text-[#EA580C] inline-flex items-center gap-1"
+                  className="hover:text-[#1D4ED8] dark:hover:text-[#60A5FA] inline-flex items-center gap-1"
                 >
                   {copiedKey === 'md5' ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
                   <span>{copiedKey === 'md5' ? tx('Скопировано') : tx('Копировать')}</span>

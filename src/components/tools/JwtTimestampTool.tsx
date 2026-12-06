@@ -69,7 +69,7 @@ export const JwtTimestampTool: React.FC = () => {
           onClick={() => setTab('jwt')}
           className={`px-4 min-h-[38px] text-xs font-medium rounded-lg transition-colors ${
             tab === 'jwt'
-              ? 'bg-white dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 shadow-xs'
+              ? 'bg-[#FCFCFD] dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 shadow-xs'
               : 'text-zinc-600 dark:text-zinc-400'
           }`}
         >
@@ -80,7 +80,7 @@ export const JwtTimestampTool: React.FC = () => {
           onClick={() => setTab('time')}
           className={`px-4 min-h-[38px] text-xs font-medium rounded-lg transition-colors ${
             tab === 'time'
-              ? 'bg-white dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 shadow-xs'
+              ? 'bg-[#FCFCFD] dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 shadow-xs'
               : 'text-zinc-600 dark:text-zinc-400'
           }`}
         >
@@ -90,7 +90,7 @@ export const JwtTimestampTool: React.FC = () => {
 
       {tab === 'jwt' ? (
         <div className="space-y-4">
-          <div className="bg-white dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4">
+          <div className="bg-[#FCFCFD] dark:bg-[#16181E] border border-zinc-200 dark:border-zinc-800 rounded-[10px] p-4">
             <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-2">
               {tx('Вставьте JWT-токен (декодируется локально)')}
             </label>
@@ -108,7 +108,7 @@ export const JwtTimestampTool: React.FC = () => {
             </div>
           ) : (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-              <div className="bg-white dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 rounded-2xl overflow-hidden">
+              <div className="bg-[#FCFCFD] dark:bg-[#16181E] border border-zinc-200 dark:border-zinc-800 rounded-[10px] overflow-hidden">
                 <div className="px-4 py-2.5 border-b border-zinc-200 dark:border-zinc-800 text-xs font-medium">
                   {tx('Header (Алгоритм и тип)')}
                 </div>
@@ -116,7 +116,7 @@ export const JwtTimestampTool: React.FC = () => {
                   {JSON.stringify(decoded.header, null, 2)}
                 </pre>
               </div>
-              <div className="bg-white dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 rounded-2xl overflow-hidden">
+              <div className="bg-[#FCFCFD] dark:bg-[#16181E] border border-zinc-200 dark:border-zinc-800 rounded-[10px] overflow-hidden">
                 <div className="px-4 py-2.5 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between text-xs">
                   <span className="font-medium">{tx('Payload (Данные)')}</span>
                   {decoded.expired !== null && (
@@ -137,7 +137,7 @@ export const JwtTimestampTool: React.FC = () => {
           )}
         </div>
       ) : (
-        <div className="bg-white dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 space-y-5">
+        <div className="bg-[#FCFCFD] dark:bg-[#16181E] border border-zinc-200 dark:border-zinc-800 rounded-[10px] p-5 space-y-5">
           <div className="flex flex-wrap items-end gap-3">
             <div className="flex-1 min-w-[200px]">
               <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">

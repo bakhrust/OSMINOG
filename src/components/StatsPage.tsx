@@ -35,19 +35,29 @@ interface StatsPageProps {
 type SeriesPeriod = 'day' | 'month' | 'year';
 
 const CATEGORY_TEXT_CLASS: Record<ToolCategory, string> = {
-  images: 'text-[#D9481F] dark:text-[#FB7147]',
-  pdf: 'text-[#C81E3A] dark:text-[#F43F5E]',
-  office: 'text-[#0F766E] dark:text-[#2DD4BF]',
+  images: 'text-[#575E6B] dark:text-[#98A0AF]',
+  video: 'text-[#1D4ED8] dark:text-[#60A5FA]',
+  audio: 'text-[#575E6B] dark:text-[#98A0AF]',
+  pdf: 'text-[#575E6B] dark:text-[#98A0AF]',
+  office: 'text-[#575E6B] dark:text-[#98A0AF]',
+  business: 'text-[#575E6B] dark:text-[#98A0AF]',
+  text: 'text-[#575E6B] dark:text-[#98A0AF]',
+  security: 'text-[#1D4ED8] dark:text-[#60A5FA]',
   dev: 'text-[#1D4ED8] dark:text-[#60A5FA]',
-  design: 'text-[#B45309] dark:text-[#FBBF24]',
+  design: 'text-[#575E6B] dark:text-[#98A0AF]',
 };
 
 const CATEGORY_DOT_CLASS: Record<ToolCategory, string> = {
-  images: 'bg-[#D9481F] dark:bg-[#FB7147]',
-  pdf: 'bg-[#C81E3A] dark:bg-[#F43F5E]',
-  office: 'bg-[#0F766E] dark:bg-[#2DD4BF]',
-  dev: 'bg-[#1D4ED8] dark:bg-[#60A5FA]',
-  design: 'bg-[#B45309] dark:bg-[#FBBF24]',
+  images: 'bg-[#1D4ED8] dark:bg-[#3B82F6]',
+  video: 'bg-[#1D4ED8] dark:bg-[#3B82F6]',
+  audio: 'bg-[#1D4ED8] dark:bg-[#3B82F6]',
+  pdf: 'bg-[#1D4ED8] dark:bg-[#3B82F6]',
+  office: 'bg-[#1D4ED8] dark:bg-[#3B82F6]',
+  business: 'bg-[#1D4ED8] dark:bg-[#3B82F6]',
+  text: 'bg-[#1D4ED8] dark:bg-[#3B82F6]',
+  security: 'bg-[#1D4ED8] dark:bg-[#3B82F6]',
+  dev: 'bg-[#1D4ED8] dark:bg-[#3B82F6]',
+  design: 'bg-[#1D4ED8] dark:bg-[#3B82F6]',
 };
 
 export const StatsPage: React.FC<StatsPageProps> = ({
@@ -249,28 +259,28 @@ export const StatsPage: React.FC<StatsPageProps> = ({
 
   if (!token) {
     return (
-      <div className="max-w-md mx-auto py-8 sm:py-12 space-y-4">
+      <div className="max-w-md mx-auto py-8 sm:py-12 space-y-4 animate-panel-in">
         <button
           type="button"
           onClick={onBackHome}
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-[#5E5B55] dark:text-[#8E95A4] hover:text-[#111215] dark:hover:text-[#EDEDEF] transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-[#575E6B] dark:text-[#98A0AF] hover:text-[#14161B] dark:hover:text-[#ECEEF2] transition-colors duration-150"
         >
           <ArrowLeft className="w-3.5 h-3.5 rtl:rotate-180" />
           <span>{tx('Вернуться на сайт')}</span>
         </button>
 
-        <div className="border border-[#E1DDD4] dark:border-[#242731] rounded-md bg-white dark:bg-[#14161D] overflow-hidden">
-          <div className="px-5 py-4 border-b border-[#E1DDD4] dark:border-[#242731] bg-[#FAF8F4] dark:bg-[#0D0E12] flex items-center gap-2.5">
-            <span className="w-8 h-8 rounded-md bg-[#EEF3FE] dark:bg-[#131F36] text-[#1D4ED8] dark:text-[#60A5FA] flex items-center justify-center shrink-0">
+        <div className="border border-[#E3E6EC] dark:border-[#262934] rounded-[10px] bg-[#FCFCFD] dark:bg-[#16181E] overflow-hidden">
+          <div className="px-5 py-4 border-b border-[#E3E6EC] dark:border-[#262934] bg-[#F6F7F9] dark:bg-[#101114] flex items-center gap-2.5">
+            <span className="w-8 h-8 rounded-lg bg-[#EEF3FE] dark:bg-[#17223B] text-[#1D4ED8] dark:text-[#60A5FA] flex items-center justify-center shrink-0">
               <Lock className="w-4 h-4" />
             </span>
             <div>
-              <h1 className="font-display text-sm font-bold text-[#111215] dark:text-[#EDEDEF]">
+              <h1 className="font-display text-sm font-bold text-[#14161B] dark:text-[#ECEEF2]">
                 {authMode === 'setup-required'
                   ? tx('Установка пароля статистики')
                   : tx('Закрытая статистика сайта')}
               </h1>
-              <p className="text-[11px] text-[#5E5B55] dark:text-[#8E95A4]">
+              <p className="text-[11px] text-[#575E6B] dark:text-[#98A0AF]">
                 {authMode === 'setup-required'
                   ? tx('Задайте пароль для открытия статистики')
                   : tx('Введите пароль для просмотра аналитики')}
@@ -282,7 +292,7 @@ export const StatsPage: React.FC<StatsPageProps> = ({
             <div className="space-y-1.5">
               <label
                 htmlFor="stats-passcode-input"
-                className="block text-xs font-medium text-[#111215] dark:text-[#EDEDEF]"
+                className="block text-xs font-medium text-[#14161B] dark:text-[#ECEEF2]"
               >
                 {tx('Пароль доступа')}
               </label>
@@ -295,13 +305,13 @@ export const StatsPage: React.FC<StatsPageProps> = ({
                   value={passcode}
                   onChange={(e) => setPasscode(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full h-10 ps-3 pe-10 text-sm bg-[#FAF8F4] dark:bg-[#0D0E12] border border-[#E1DDD4] dark:border-[#242731] rounded-md focus:outline-none focus:border-[#1D4ED8] dark:focus:border-[#60A5FA] text-[#111215] dark:text-[#EDEDEF]"
+                  className="w-full h-10 ps-3 pe-10 text-sm bg-[#F6F7F9] dark:bg-[#101114] border border-[#E3E6EC] dark:border-[#262934] rounded-lg focus:outline-none focus:border-[#1D4ED8] dark:focus:border-[#3B82F6] text-[#14161B] dark:text-[#ECEEF2]"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPasscode((v) => !v)}
                   aria-label={showPasscode ? tx('Скрыть пароль') : tx('Показать пароль')}
-                  className="absolute end-1.5 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center text-[#5E5B55] dark:text-[#8E95A4] hover:text-[#111215] dark:hover:text-[#EDEDEF]"
+                  className="absolute end-1.5 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center text-[#575E6B] dark:text-[#98A0AF] hover:text-[#14161B] dark:hover:text-[#ECEEF2]"
                 >
                   {showPasscode ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
@@ -312,7 +322,7 @@ export const StatsPage: React.FC<StatsPageProps> = ({
               <div className="space-y-1.5">
                 <label
                   htmlFor="stats-passcode-confirm"
-                  className="block text-xs font-medium text-[#111215] dark:text-[#EDEDEF]"
+                  className="block text-xs font-medium text-[#14161B] dark:text-[#ECEEF2]"
                 >
                   {tx('Повторите пароль')}
                 </label>
@@ -323,13 +333,13 @@ export const StatsPage: React.FC<StatsPageProps> = ({
                   value={confirmPasscode}
                   onChange={(e) => setConfirmPasscode(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full h-10 px-3 text-sm bg-[#FAF8F4] dark:bg-[#0D0E12] border border-[#E1DDD4] dark:border-[#242731] rounded-md focus:outline-none focus:border-[#1D4ED8] dark:focus:border-[#60A5FA] text-[#111215] dark:text-[#EDEDEF]"
+                  className="w-full h-10 px-3 text-sm bg-[#F6F7F9] dark:bg-[#101114] border border-[#E3E6EC] dark:border-[#262934] rounded-lg focus:outline-none focus:border-[#1D4ED8] dark:focus:border-[#3B82F6] text-[#14161B] dark:text-[#ECEEF2]"
                 />
               </div>
             )}
 
             {authError && (
-              <p className="text-xs text-[#C81E3A] dark:text-[#F43F5E] bg-[#FDF0F2] dark:bg-[#2B1218] border border-[#C81E3A]/20 rounded px-3 py-2">
+              <p className="text-xs text-[#C81E3A] dark:text-[#F43F5E] bg-[#FDF0F2] dark:bg-[#2B1218] border border-[#C81E3A]/20 rounded-lg px-3 py-2">
                 {authError}
               </p>
             )}
@@ -337,7 +347,7 @@ export const StatsPage: React.FC<StatsPageProps> = ({
             <button
               type="submit"
               disabled={submitting || authMode === null}
-              className="w-full h-10 text-xs font-semibold text-white bg-[#111215] hover:bg-[#272A30] dark:bg-[#EDEDEF] dark:text-[#111215] dark:hover:bg-white rounded-md transition-colors disabled:opacity-50"
+              className="w-full h-10 text-xs font-semibold text-[#FCFCFD] bg-[#1D4ED8] hover:bg-[#1E40AF] dark:bg-[#3B82F6] dark:hover:bg-[#2563EB] rounded-lg transition-colors duration-150 disabled:opacity-50"
             >
               {submitting
                 ? tx('Проверка...')
@@ -352,24 +362,24 @@ export const StatsPage: React.FC<StatsPageProps> = ({
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-5 animate-panel-in">
       {/* Top Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
           <button
             type="button"
             onClick={onBackHome}
-            className="inline-flex items-center gap-1.5 px-2.5 h-8 text-xs font-medium rounded-md border border-[#E1DDD4] dark:border-[#242731] bg-white dark:bg-[#14161D] text-[#5E5B55] dark:text-[#8E95A4] hover:text-[#111215] dark:hover:text-[#EDEDEF] transition-colors"
+            className="inline-flex items-center gap-1.5 px-2.5 h-8 text-xs font-medium rounded-lg border border-[#E3E6EC] dark:border-[#262934] bg-[#FCFCFD] dark:bg-[#16181E] text-[#575E6B] dark:text-[#98A0AF] hover:text-[#14161B] dark:hover:text-[#ECEEF2] transition-colors duration-150"
           >
             <ArrowLeft className="w-3.5 h-3.5 rtl:rotate-180" />
             <span>{tx('Вернуться на сайт')}</span>
           </button>
 
           <div className="min-w-0">
-            <h1 className="font-display text-base sm:text-lg font-bold text-[#111215] dark:text-[#EDEDEF] truncate">
+            <h1 className="font-display text-base sm:text-lg font-bold text-[#14161B] dark:text-[#ECEEF2] truncate">
               {tx('Статистика посещаемости')}
             </h1>
-            <p className="text-[11px] text-[#5E5B55] dark:text-[#8E95A4] truncate">
+            <p className="text-[11px] text-[#575E6B] dark:text-[#98A0AF] truncate">
               {tx('Аналитика посещаемости, устройств и популярных инструментов')}
             </p>
           </div>
@@ -380,7 +390,7 @@ export const StatsPage: React.FC<StatsPageProps> = ({
             type="button"
             onClick={() => void loadProtectedStats(token)}
             disabled={loadingStats}
-            className="inline-flex items-center gap-1.5 px-3 h-8 text-xs font-medium rounded-md border border-[#E1DDD4] dark:border-[#242731] bg-white dark:bg-[#14161D] text-[#111215] dark:text-[#EDEDEF] hover:bg-[#FAF8F4] dark:hover:bg-[#191C24] transition-colors disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 px-3 h-8 text-xs font-medium rounded-lg border border-[#E3E6EC] dark:border-[#262934] bg-[#FCFCFD] dark:bg-[#16181E] text-[#14161B] dark:text-[#ECEEF2] hover:bg-[#F2F4F7] dark:hover:bg-[#1C1F27] transition-colors duration-150 disabled:opacity-50"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loadingStats ? 'animate-spin' : ''}`} />
             <span>{tx('Обновить')}</span>
@@ -392,7 +402,7 @@ export const StatsPage: React.FC<StatsPageProps> = ({
               setToken('');
               setStats(null);
             }}
-            className="inline-flex items-center gap-1.5 px-3 h-8 text-xs font-medium rounded-md border border-[#E1DDD4] dark:border-[#242731] bg-white dark:bg-[#14161D] text-[#5E5B55] dark:text-[#8E95A4] hover:text-[#C81E3A] dark:hover:text-[#F43F5E] transition-colors"
+            className="inline-flex items-center gap-1.5 px-3 h-8 text-xs font-medium rounded-lg border border-[#E3E6EC] dark:border-[#262934] bg-[#FCFCFD] dark:bg-[#16181E] text-[#575E6B] dark:text-[#98A0AF] hover:text-[#C81E3A] dark:hover:text-[#F43F5E] transition-colors duration-150"
           >
             <Lock className="w-3.5 h-3.5" />
             <span>{tx('Заблокировать')}</span>
@@ -401,7 +411,7 @@ export const StatsPage: React.FC<StatsPageProps> = ({
       </div>
 
       {stats?.storageMode === 'ephemeral-tmp' && (
-        <p className="text-xs text-[#B45309] dark:text-[#FBBF24] bg-[#FEF6E8] dark:bg-[#291E0B] border border-[#FDE68A] dark:border-[#453214] rounded-md px-3.5 py-2.5">
+        <p className="text-xs text-[#92400E] dark:text-[#FBBF24] bg-[#FEF9EC] dark:bg-[#231C0D] border border-[#F5E0A8] dark:border-[#423415] rounded-[10px] px-3.5 py-2.5">
           {tx(
             'На Vercel без базы данных статистика сбрасывается при перезапуске функций. Добавьте Upstash Redis / Vercel KV (переменные KV_REST_API_URL и KV_REST_API_TOKEN) в настройках проекта Vercel.'
           )}
@@ -409,63 +419,63 @@ export const StatsPage: React.FC<StatsPageProps> = ({
       )}
 
       {/* 5 Summary KPI Cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 border border-[#E1DDD4] dark:border-[#242731] rounded-md bg-white dark:bg-[#14161D] divide-y sm:divide-y-0 sm:divide-x divide-[#E1DDD4] dark:divide-[#242731] overflow-hidden">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 border border-[#E3E6EC] dark:border-[#262934] rounded-[10px] bg-[#FCFCFD] dark:bg-[#16181E] divide-y sm:divide-y-0 sm:divide-x divide-[#E3E6EC] dark:divide-[#262934] overflow-hidden">
         <div className="p-4 space-y-1 col-span-2 sm:col-span-1">
-          <div className="flex items-center justify-between text-[11px] text-[#5E5B55] dark:text-[#8E95A4]">
+          <div className="flex items-center justify-between text-[11px] text-[#575E6B] dark:text-[#98A0AF]">
             <span>{tx('Сейчас на сайте')}</span>
-            <Activity className="w-3.5 h-3.5 text-[#0F766E] dark:text-[#2DD4BF]" />
+            <Activity className="w-3.5 h-3.5 text-[#15803D] dark:text-[#4ADE80]" />
           </div>
-          <p className="font-mono text-2xl font-bold text-[#0F766E] dark:text-[#2DD4BF] tabular-nums">
+          <p className="font-mono text-2xl font-bold text-[#15803D] dark:text-[#4ADE80] tabular-nums">
             {stats ? fmt(stats.onlineNow) : '—'}
           </p>
         </div>
 
         <div className="p-4 space-y-1">
-          <span className="block text-[11px] text-[#5E5B55] dark:text-[#8E95A4]">
+          <span className="block text-[11px] text-[#575E6B] dark:text-[#98A0AF]">
             {tx('Посетители сегодня')}
           </span>
-          <p className="font-mono text-2xl font-bold text-[#111215] dark:text-[#EDEDEF] tabular-nums">
+          <p className="font-mono text-2xl font-bold text-[#14161B] dark:text-[#ECEEF2] tabular-nums">
             {stats ? fmt(stats.summary.todayVisitors) : '—'}
           </p>
-          <p className="font-mono text-[10px] text-[#8C887F] tabular-nums">
+          <p className="font-mono text-[10px] text-[#767E8C] tabular-nums">
             {stats ? `${fmt(stats.summary.todayViews)} ${tx('просмотров')}` : ''}
           </p>
         </div>
 
         <div className="p-4 space-y-1">
-          <span className="block text-[11px] text-[#5E5B55] dark:text-[#8E95A4]">
+          <span className="block text-[11px] text-[#575E6B] dark:text-[#98A0AF]">
             {tx('За этот месяц')}
           </span>
-          <p className="font-mono text-2xl font-bold text-[#111215] dark:text-[#EDEDEF] tabular-nums">
+          <p className="font-mono text-2xl font-bold text-[#14161B] dark:text-[#ECEEF2] tabular-nums">
             {stats ? fmt(stats.summary.monthVisitors) : '—'}
           </p>
-          <p className="font-mono text-[10px] text-[#8C887F] tabular-nums">
+          <p className="font-mono text-[10px] text-[#767E8C] tabular-nums">
             {stats ? `${fmt(stats.summary.monthViews)} ${tx('просмотров')}` : ''}
           </p>
         </div>
 
         <div className="p-4 space-y-1">
-          <div className="flex items-center justify-between text-[11px] text-[#5E5B55] dark:text-[#8E95A4]">
+          <div className="flex items-center justify-between text-[11px] text-[#575E6B] dark:text-[#98A0AF]">
             <span>{tx('Всего людей')}</span>
-            <Users className="w-3.5 h-3.5 text-[#8C887F]" />
+            <Users className="w-3.5 h-3.5 text-[#767E8C]" />
           </div>
-          <p className="font-mono text-2xl font-bold text-[#111215] dark:text-[#EDEDEF] tabular-nums">
+          <p className="font-mono text-2xl font-bold text-[#14161B] dark:text-[#ECEEF2] tabular-nums">
             {stats ? fmt(stats.summary.totalVisitors) : '—'}
           </p>
-          <p className="font-mono text-[10px] text-[#8C887F] tabular-nums">
+          <p className="font-mono text-[10px] text-[#767E8C] tabular-nums">
             {stats ? `${fmt(stats.summary.yearVisitors)} / ${tx('Год').toLowerCase()}` : ''}
           </p>
         </div>
 
         <div className="p-4 space-y-1">
-          <div className="flex items-center justify-between text-[11px] text-[#5E5B55] dark:text-[#8E95A4]">
+          <div className="flex items-center justify-between text-[11px] text-[#575E6B] dark:text-[#98A0AF]">
             <span>{tx('Запусков')}</span>
-            <TrendingUp className="w-3.5 h-3.5 text-[#D9481F] dark:text-[#FB7147]" />
+            <TrendingUp className="w-3.5 h-3.5 text-[#1D4ED8] dark:text-[#60A5FA]" />
           </div>
-          <p className="font-mono text-2xl font-bold text-[#111215] dark:text-[#EDEDEF] tabular-nums">
+          <p className="font-mono text-2xl font-bold text-[#14161B] dark:text-[#ECEEF2] tabular-nums">
             {stats ? fmt(stats.summary.totalToolUses) : '—'}
           </p>
-          <p className="font-mono text-[10px] text-[#8C887F] truncate">
+          <p className="font-mono text-[10px] text-[#767E8C] truncate">
             {tx('запусков инструментов')}
           </p>
         </div>
@@ -475,18 +485,18 @@ export const StatsPage: React.FC<StatsPageProps> = ({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
           {/* Chart & Languages (7 cols) */}
           <div className="lg:col-span-7 space-y-5">
-            <div className="border border-[#E1DDD4] dark:border-[#242731] rounded-md bg-white dark:bg-[#14161D] p-4 space-y-3">
+            <div className="border border-[#E3E6EC] dark:border-[#262934] rounded-[10px] bg-[#FCFCFD] dark:bg-[#16181E] p-4 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h2 className="text-xs font-semibold text-[#111215] dark:text-[#EDEDEF]">
+                  <h2 className="text-xs font-semibold text-[#14161B] dark:text-[#ECEEF2]">
                     {tx('Динамика посещаемости')}
                   </h2>
-                  <p className="text-[11px] text-[#5E5B55] dark:text-[#8E95A4]">
+                  <p className="text-[11px] text-[#575E6B] dark:text-[#98A0AF]">
                     {tx('Уникальные посетители и просмотры по выбранному периоду')}
                   </p>
                 </div>
 
-                <div className="inline-flex p-0.5 bg-[#EAE6DD] dark:bg-[#191C24] border border-[#E1DDD4] dark:border-[#242731] rounded">
+                <div className="inline-flex p-0.5 bg-[#EFF1F5] dark:bg-[#1D2028] border border-[#E3E6EC] dark:border-[#262934] rounded-lg">
                   {(
                     [
                       { id: 'day', label: tx('День') },
@@ -498,10 +508,10 @@ export const StatsPage: React.FC<StatsPageProps> = ({
                       key={tab.id}
                       type="button"
                       onClick={() => setPeriod(tab.id)}
-                      className={`px-2.5 py-1 text-[11px] font-medium rounded-sm transition-colors ${
+                      className={`px-2.5 py-1 text-[11px] font-medium rounded-md transition-colors duration-150 ${
                         period === tab.id
-                          ? 'bg-white dark:bg-[#14161D] text-[#111215] dark:text-[#EDEDEF]'
-                          : 'text-[#5E5B55] dark:text-[#8E95A4] hover:text-[#111215] dark:hover:text-[#EDEDEF]'
+                          ? 'bg-[#FCFCFD] dark:bg-[#16181E] text-[#14161B] dark:text-[#ECEEF2]'
+                          : 'text-[#575E6B] dark:text-[#98A0AF] hover:text-[#14161B] dark:hover:text-[#ECEEF2]'
                       }`}
                     >
                       {tab.label}
@@ -510,7 +520,7 @@ export const StatsPage: React.FC<StatsPageProps> = ({
                 </div>
               </div>
 
-              <div className="border border-[#E1DDD4] dark:border-[#242731] rounded-md bg-[#FAF8F4] dark:bg-[#0D0E12] p-3">
+              <div className="border border-[#E3E6EC] dark:border-[#262934] rounded-lg bg-[#F6F7F9] dark:bg-[#101114] p-3">
                 <div className="h-44 flex items-end gap-1.5 sm:gap-2">
                   {seriesItems.map((item) => {
                     const heightPct =
@@ -523,20 +533,20 @@ export const StatsPage: React.FC<StatsPageProps> = ({
                         className="flex-1 min-w-0 h-full flex flex-col justify-end items-center gap-1 group"
                         title={`${item.key}: ${fmt(item.visitors)} / ${fmt(item.views)} ${tx('просмотров')}`}
                       >
-                        <span className="font-mono text-[9px] text-[#5E5B55] dark:text-[#8E95A4] tabular-nums opacity-0 group-hover:opacity-100 transition-opacity">
+                        <span className="font-mono text-[9px] text-[#575E6B] dark:text-[#98A0AF] tabular-nums opacity-0 group-hover:opacity-100 transition-opacity duration-150">
                           {item.visitors}
                         </span>
                         <div className="w-full flex-1 flex items-end">
                           <div
                             style={{ height: `${heightPct}%` }}
-                            className={`w-full rounded-t-sm transition-all ${
+                            className={`w-full rounded-t-sm transition-colors duration-150 ${
                               item.visitors > 0
-                                ? 'bg-[#1D4ED8] dark:bg-[#3B82F6] group-hover:bg-[#D9481F] dark:group-hover:bg-[#FB7147]'
-                                : 'bg-[#E1DDD4] dark:bg-[#242731]'
+                                ? 'bg-[#1D4ED8] dark:bg-[#3B82F6] group-hover:bg-[#1E40AF] dark:group-hover:bg-[#60A5FA]'
+                                : 'bg-[#E3E6EC] dark:bg-[#262934]'
                             }`}
                           />
                         </div>
-                        <span className="font-mono text-[9px] text-[#8C887F] dark:text-[#787E8C] truncate max-w-full">
+                        <span className="font-mono text-[9px] text-[#767E8C] dark:text-[#6C7484] truncate max-w-full">
                           {item.label}
                         </span>
                       </div>
@@ -548,23 +558,23 @@ export const StatsPage: React.FC<StatsPageProps> = ({
 
             {/* Devices + Languages */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="border border-[#E1DDD4] dark:border-[#242731] rounded-md bg-white dark:bg-[#14161D] p-4 space-y-3">
-                <h2 className="text-xs font-semibold text-[#111215] dark:text-[#EDEDEF]">
+              <div className="border border-[#E3E6EC] dark:border-[#262934] rounded-[10px] bg-[#FCFCFD] dark:bg-[#16181E] p-4 space-y-3">
+                <h2 className="text-xs font-semibold text-[#14161B] dark:text-[#ECEEF2]">
                   {tx('Устройства посетителей')}
                 </h2>
 
-                <div className="h-2 w-full rounded-full overflow-hidden flex bg-[#EAE6DD] dark:bg-[#242731]">
+                <div className="h-2 w-full rounded-full overflow-hidden flex bg-[#EFF1F5] dark:bg-[#262934]">
                   <div
                     style={{ width: `${stats.devices.desktop.percent}%` }}
-                    className="bg-[#1D4ED8] dark:bg-[#60A5FA]"
+                    className="bg-[#1D4ED8] dark:bg-[#3B82F6]"
                   />
                   <div
                     style={{ width: `${stats.devices.mobile.percent}%` }}
-                    className="bg-[#0F766E] dark:bg-[#2DD4BF]"
+                    className="bg-[#64748B] dark:bg-[#94A3B8]"
                   />
                   <div
                     style={{ width: `${stats.devices.tablet.percent}%` }}
-                    className="bg-[#B45309] dark:bg-[#FBBF24]"
+                    className="bg-[#CBD5E1] dark:bg-[#475569]"
                   />
                 </div>
 
@@ -575,21 +585,21 @@ export const StatsPage: React.FC<StatsPageProps> = ({
                         key: 'desktop',
                         label: tx('ПК / Ноутбук'),
                         icon: Laptop,
-                        dot: 'bg-[#1D4ED8] dark:bg-[#60A5FA]',
+                        dot: 'bg-[#1D4ED8] dark:bg-[#3B82F6]',
                         data: stats.devices.desktop,
                       },
                       {
                         key: 'mobile',
                         label: tx('Смартфон'),
                         icon: Smartphone,
-                        dot: 'bg-[#0F766E] dark:bg-[#2DD4BF]',
+                        dot: 'bg-[#64748B] dark:bg-[#94A3B8]',
                         data: stats.devices.mobile,
                       },
                       {
                         key: 'tablet',
                         label: tx('Планшет'),
                         icon: Tablet,
-                        dot: 'bg-[#B45309] dark:bg-[#FBBF24]',
+                        dot: 'bg-[#CBD5E1] dark:bg-[#475569]',
                         data: stats.devices.tablet,
                       },
                     ] as const
@@ -597,12 +607,12 @@ export const StatsPage: React.FC<StatsPageProps> = ({
                     const DIcon = d.icon;
                     return (
                       <div key={d.key} className="flex items-center justify-between gap-2 text-xs">
-                        <span className="inline-flex items-center gap-2 min-w-0 text-[#5E5B55] dark:text-[#8E95A4]">
+                        <span className="inline-flex items-center gap-2 min-w-0 text-[#575E6B] dark:text-[#98A0AF]">
                           <span className={`w-2 h-2 rounded-full shrink-0 ${d.dot}`} />
                           <DIcon className="w-3.5 h-3.5 shrink-0" />
                           <span className="truncate">{d.label}</span>
                         </span>
-                        <span className="font-mono font-semibold text-[#111215] dark:text-[#EDEDEF] tabular-nums shrink-0">
+                        <span className="font-mono font-semibold text-[#14161B] dark:text-[#ECEEF2] tabular-nums shrink-0">
                           {d.data.percent}% ({fmt(d.data.visitors)})
                         </span>
                       </div>
@@ -611,24 +621,24 @@ export const StatsPage: React.FC<StatsPageProps> = ({
                 </div>
               </div>
 
-              <div className="border border-[#E1DDD4] dark:border-[#242731] rounded-md bg-white dark:bg-[#14161D] p-4 space-y-3">
+              <div className="border border-[#E3E6EC] dark:border-[#262934] rounded-[10px] bg-[#FCFCFD] dark:bg-[#16181E] p-4 space-y-3">
                 <div className="flex items-center justify-between gap-2">
-                  <h2 className="text-xs font-semibold text-[#111215] dark:text-[#EDEDEF]">
+                  <h2 className="text-xs font-semibold text-[#14161B] dark:text-[#ECEEF2]">
                     {tx('Языки аудитории')}
                   </h2>
-                  <Globe className="w-3.5 h-3.5 text-[#8C887F]" />
+                  <Globe className="w-3.5 h-3.5 text-[#767E8C]" />
                 </div>
 
                 {langEntries.length === 0 ? (
-                  <p className="text-xs text-[#5E5B55] dark:text-[#8E95A4]">—</p>
+                  <p className="text-xs text-[#575E6B] dark:text-[#98A0AF]">—</p>
                 ) : (
                   <div className="space-y-2">
                     {langEntries.map((item) => (
                       <div key={item.code} className="flex items-center justify-between gap-2 text-xs">
-                        <span className="font-mono font-semibold text-[#111215] dark:text-[#EDEDEF]">
+                        <span className="font-mono font-semibold text-[#14161B] dark:text-[#ECEEF2]">
                           {item.code}
                         </span>
-                        <span className="font-mono text-[#5E5B55] dark:text-[#8E95A4] tabular-nums">
+                        <span className="font-mono text-[#575E6B] dark:text-[#98A0AF] tabular-nums">
                           {item.percent}% ({fmt(item.count)})
                         </span>
                       </div>
@@ -640,31 +650,31 @@ export const StatsPage: React.FC<StatsPageProps> = ({
           </div>
 
           {/* Popular Tools (5 cols) */}
-          <div className="lg:col-span-5 border border-[#E1DDD4] dark:border-[#242731] rounded-md bg-white dark:bg-[#14161D] p-4 space-y-3">
+          <div className="lg:col-span-5 border border-[#E3E6EC] dark:border-[#262934] rounded-[10px] bg-[#FCFCFD] dark:bg-[#16181E] p-4 space-y-3">
             <div className="space-y-2">
-              <h2 className="text-xs font-semibold text-[#111215] dark:text-[#EDEDEF]">
+              <h2 className="text-xs font-semibold text-[#14161B] dark:text-[#ECEEF2]">
                 {tx('Самые популярные инструменты')}
               </h2>
               <div className="relative">
-                <Search className="w-3.5 h-3.5 text-[#8C887F] absolute start-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Search className="w-3.5 h-3.5 text-[#767E8C] absolute start-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="text"
                   value={toolFilter}
                   onChange={(e) => setToolFilter(e.target.value)}
                   placeholder={tx('Поиск по инструментам...')}
-                  className="w-full h-8 ps-8 pe-3 text-xs bg-[#FAF8F4] dark:bg-[#0D0E12] border border-[#E1DDD4] dark:border-[#242731] rounded-md focus:outline-none focus:border-[#1D4ED8] dark:focus:border-[#60A5FA]"
+                  className="w-full h-8 ps-8 pe-3 text-xs bg-[#F6F7F9] dark:bg-[#101114] border border-[#E3E6EC] dark:border-[#262934] rounded-lg focus:outline-none focus:border-[#1D4ED8] dark:focus:border-[#3B82F6]"
                 />
               </div>
             </div>
 
             {rankedTools.length === 0 ? (
-              <p className="text-xs text-[#5E5B55] dark:text-[#8E95A4] py-4">
+              <p className="text-xs text-[#575E6B] dark:text-[#98A0AF] py-4">
                 {tx(
                   'Пока нет данных об открытиях инструментов. Откройте любой сервис на сайте — он сразу появится в рейтинге.'
                 )}
               </p>
             ) : (
-              <div className="divide-y divide-[#E1DDD4] dark:divide-[#242731] border border-[#E1DDD4] dark:border-[#242731] rounded-md overflow-hidden">
+              <div className="divide-y divide-[#E3E6EC] dark:divide-[#262934] border border-[#E3E6EC] dark:border-[#262934] rounded-lg overflow-hidden">
                 {rankedTools.map((entry, idx) => {
                   const ToolIcon = toolIcons[entry.def.id];
                   const barWidth = Math.max(8, Math.round((entry.total / maxToolTotal) * 100));
@@ -673,20 +683,20 @@ export const StatsPage: React.FC<StatsPageProps> = ({
                       key={entry.def.id}
                       type="button"
                       onClick={() => onOpenTool(entry.def.id)}
-                      className="group w-full px-3 py-2.5 bg-white dark:bg-[#14161D] hover:bg-[#FAF8F4] dark:hover:bg-[#191C24] flex items-center justify-between gap-2 text-start transition-colors"
+                      className="group w-full px-3 py-2.5 bg-[#FCFCFD] dark:bg-[#16181E] hover:bg-[#F2F4F7] dark:hover:bg-[#1C1F27] flex items-center justify-between gap-2 text-start transition-colors duration-150"
                     >
                       <div className="flex items-center gap-2 min-w-0 flex-1">
-                        <span className="font-mono text-[10px] text-[#8C887F] w-5 shrink-0 tabular-nums">
+                        <span className="font-mono text-[10px] text-[#767E8C] w-5 shrink-0 tabular-nums">
                           {String(idx + 1).padStart(2, '0')}
                         </span>
                         <ToolIcon
                           className={`w-3.5 h-3.5 shrink-0 ${CATEGORY_TEXT_CLASS[entry.def.category]}`}
                         />
                         <div className="min-w-0 flex-1">
-                          <span className="block text-xs font-medium text-[#111215] dark:text-[#EDEDEF] truncate">
+                          <span className="block text-xs font-medium text-[#14161B] dark:text-[#ECEEF2] truncate">
                             {entry.loc.shortTitle}
                           </span>
-                          <div className="mt-1 h-1 w-full bg-[#EAE6DD] dark:bg-[#242731] rounded-full overflow-hidden">
+                          <div className="mt-1 h-1 w-full bg-[#EFF1F5] dark:bg-[#262934] rounded-full overflow-hidden">
                             <div
                               style={{ width: `${barWidth}%` }}
                               className={`h-full ${CATEGORY_DOT_CLASS[entry.def.category]}`}
@@ -697,14 +707,14 @@ export const StatsPage: React.FC<StatsPageProps> = ({
 
                       <div className="flex items-center gap-2 shrink-0 text-end">
                         <div>
-                          <span className="block font-mono text-xs font-semibold text-[#111215] dark:text-[#EDEDEF] tabular-nums">
+                          <span className="block font-mono text-xs font-semibold text-[#14161B] dark:text-[#ECEEF2] tabular-nums">
                             {fmt(entry.total)}
                           </span>
-                          <span className="block font-mono text-[9px] text-[#8C887F] tabular-nums">
+                          <span className="block font-mono text-[9px] text-[#767E8C] tabular-nums">
                             +{fmt(entry.today)} {tx('сегодня')}
                           </span>
                         </div>
-                        <ArrowUpRight className="w-3.5 h-3.5 text-[#8C887F] group-hover:text-[#111215] dark:group-hover:text-[#EDEDEF] transition-colors" />
+                        <ArrowUpRight className="w-3.5 h-3.5 text-[#767E8C] group-hover:text-[#14161B] dark:group-hover:text-[#ECEEF2] transition-colors duration-150" />
                       </div>
                     </button>
                   );

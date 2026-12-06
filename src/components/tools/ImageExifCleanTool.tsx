@@ -71,7 +71,7 @@ export const ImageExifCleanTool: React.FC = () => {
       />
 
       {results.length > 0 && (
-        <div className="bg-white dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 rounded-2xl overflow-hidden divide-y divide-zinc-100 dark:divide-zinc-800">
+        <div className="bg-[#FCFCFD] dark:bg-[#16181E] border border-zinc-200 dark:border-zinc-800 rounded-[10px] overflow-hidden divide-y divide-zinc-100 dark:divide-zinc-800">
           {results.map((item, idx) => (
             <div key={`${item.name}-${idx}`} className="p-4 flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-center gap-3.5 min-w-0">

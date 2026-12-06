@@ -99,7 +99,7 @@ export const PdfDiffTool: React.FC = () => {
       )}
 
       {(fileA || fileB) && (
-        <div className="flex items-center justify-between gap-3 p-4 bg-white dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 rounded-2xl">
+        <div className="flex items-center justify-between gap-3 p-4 bg-[#FCFCFD] dark:bg-[#16181E] border border-zinc-200 dark:border-zinc-800 rounded-[10px]">
           <span className="text-xs text-zinc-500">
             {loading ? tx('Извлечение текста...') : tx('Сравнение текстов двух PDF завершено')}
           </span>
@@ -120,7 +120,7 @@ export const PdfDiffTool: React.FC = () => {
 
       {textA && textB && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="bg-white dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 rounded-2xl overflow-hidden">
+          <div className="bg-[#FCFCFD] dark:bg-[#16181E] border border-zinc-200 dark:border-zinc-800 rounded-[10px] overflow-hidden">
             <div className="px-4 py-2.5 border-b border-zinc-200 dark:border-zinc-800 text-xs font-medium text-zinc-600">
               {fileA?.name}
             </div>
@@ -129,7 +129,7 @@ export const PdfDiffTool: React.FC = () => {
             </pre>
           </div>
 
-          <div className="bg-white dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 rounded-2xl overflow-hidden">
+          <div className="bg-[#FCFCFD] dark:bg-[#16181E] border border-zinc-200 dark:border-zinc-800 rounded-[10px] overflow-hidden">
             <div className="px-4 py-2.5 border-b border-zinc-200 dark:border-zinc-800 text-xs font-medium text-zinc-600">
               {fileB?.name}
             </div>

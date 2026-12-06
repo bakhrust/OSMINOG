@@ -139,10 +139,10 @@ export const QrScannerTool: React.FC = () => {
         <button
           type="button"
           onClick={camActive ? stopCamera : startCamera}
-          className={`md:col-span-3 min-h-[56px] px-4 rounded-2xl border flex items-center justify-center gap-2 text-xs font-medium transition-colors ${
+          className={`md:col-span-3 min-h-[56px] px-4 rounded-[10px] border flex items-center justify-center gap-2 text-xs font-medium transition-colors ${
             camActive
               ? 'bg-red-50 dark:bg-red-950/30 border-red-300 dark:border-red-900 text-red-700 dark:text-red-300'
-              : 'bg-white dark:bg-[#18181B] border-zinc-200 dark:border-zinc-800 hover:border-zinc-950 dark:hover:border-zinc-300 text-zinc-900 dark:text-zinc-100'
+              : 'bg-[#FCFCFD] dark:bg-[#16181E] border-zinc-200 dark:border-zinc-800 hover:border-zinc-950 dark:hover:border-zinc-300 text-zinc-900 dark:text-zinc-100'
           }`}
         >
           {camActive ? <StopCircle className="w-4 h-4" /> : <Camera className="w-4 h-4" />}
@@ -168,7 +168,7 @@ export const QrScannerTool: React.FC = () => {
       )}
 
       {result && (
-        <div className="p-4 sm:p-5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181B] space-y-3">
+        <div className="p-4 sm:p-5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-[#FCFCFD] dark:bg-[#16181E] space-y-3">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-medium text-emerald-700 dark:text-emerald-400">
               {tx('QR-код успешно распознан')}

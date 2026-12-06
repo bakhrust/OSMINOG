@@ -65,14 +65,14 @@ export const QrTool: React.FC = () => {
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-      <div className="lg:col-span-7 bg-white dark:bg-[#121214] border border-stone-200 dark:border-zinc-800 rounded-xl p-5 space-y-5">
+      <div className="lg:col-span-7 bg-[#FCFCFD] dark:bg-[#121214] border border-stone-200 dark:border-zinc-800 rounded-xl p-5 space-y-5">
         <div className="inline-flex p-1 bg-stone-100 dark:bg-zinc-900 rounded-lg">
           <button
             type="button"
             onClick={() => setMode('text')}
             className={`px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors ${
               mode === 'text'
-                ? 'bg-white dark:bg-zinc-800 text-stone-900 dark:text-zinc-100 shadow-sm'
+                ? 'bg-[#FCFCFD] dark:bg-zinc-800 text-stone-900 dark:text-zinc-100 shadow-sm'
                 : 'text-stone-600 dark:text-zinc-400'
             }`}
           >
@@ -83,7 +83,7 @@ export const QrTool: React.FC = () => {
             onClick={() => setMode('wifi')}
             className={`px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors ${
               mode === 'wifi'
-                ? 'bg-white dark:bg-zinc-800 text-stone-900 dark:text-zinc-100 shadow-sm'
+                ? 'bg-[#FCFCFD] dark:bg-zinc-800 text-stone-900 dark:text-zinc-100 shadow-sm'
                 : 'text-stone-600 dark:text-zinc-400'
             }`}
           >
@@ -198,7 +198,7 @@ export const QrTool: React.FC = () => {
         </div>
       </div>
 
-      <div className="lg:col-span-5 bg-white dark:bg-[#121214] border border-stone-200 dark:border-zinc-800 rounded-xl p-5 flex flex-col items-center">
+      <div className="lg:col-span-5 bg-[#FCFCFD] dark:bg-[#121214] border border-stone-200 dark:border-zinc-800 rounded-xl p-5 flex flex-col items-center">
         <div
           className="w-60 h-60 rounded-lg border border-stone-200 dark:border-zinc-800 overflow-hidden flex items-center justify-center p-3"
           style={{ backgroundColor: bgColor }}

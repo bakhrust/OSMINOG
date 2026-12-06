@@ -89,7 +89,7 @@ export const UrlUtmTool: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="bg-white dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 space-y-4">
+      <div className="bg-[#FCFCFD] dark:bg-[#16181E] border border-zinc-200 dark:border-zinc-800 rounded-[10px] p-5 space-y-4">
         <div className="flex items-center justify-between gap-3">
           <label className="text-xs font-medium text-zinc-700 dark:text-zinc-300">
             {tx('Полный URL (редактируется в обе стороны)')}
@@ -121,7 +121,7 @@ export const UrlUtmTool: React.FC = () => {
 
       {parsed && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <div className="lg:col-span-5 bg-white dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 space-y-3">
+          <div className="lg:col-span-5 bg-[#FCFCFD] dark:bg-[#16181E] border border-zinc-200 dark:border-zinc-800 rounded-[10px] p-5 space-y-3">
             <h3 className="text-xs font-medium text-zinc-500 dark:text-zinc-400">{tx('Компоненты адреса')}</h3>
             <div className="space-y-2.5">
               {[
@@ -143,7 +143,7 @@ export const UrlUtmTool: React.FC = () => {
             </div>
           </div>
 
-          <div className="lg:col-span-7 bg-white dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 space-y-4">
+          <div className="lg:col-span-7 bg-[#FCFCFD] dark:bg-[#16181E] border border-zinc-200 dark:border-zinc-800 rounded-[10px] p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-xs font-medium text-zinc-700 dark:text-zinc-300">
                 {tx('Query-параметры и UTM')} ({parsed.params.length})

@@ -111,7 +111,7 @@ export const PdfToImagesTool: React.FC = () => {
 
       {file && (
         <>
-          <div className="p-4 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181B] flex flex-wrap items-center justify-between gap-3">
+          <div className="p-4 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-[#FCFCFD] dark:bg-[#16181E] flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
               <FileText className="w-5 h-5 text-zinc-500 shrink-0" />
               <div className="min-w-0">
@@ -188,7 +188,7 @@ export const PdfToImagesTool: React.FC = () => {
               {pages.map((p) => (
                 <div
                   key={p.pageNum}
-                  className="p-3 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181B] space-y-2.5"
+                  className="p-3 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-[#FCFCFD] dark:bg-[#16181E] space-y-2.5"
                 >
                   <div className="aspect-[3/4] bg-zinc-100 dark:bg-zinc-900 rounded overflow-hidden flex items-center justify-center border border-zinc-200 dark:border-zinc-800">
                     <img

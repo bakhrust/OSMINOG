@@ -133,7 +133,7 @@ export const ScreenRecorderTool: React.FC = () => {
 
   return (
     <div className="space-y-5">
-      <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#13151A] p-5 space-y-5">
+      <div className="rounded-[10px] border border-zinc-200 dark:border-zinc-800 bg-[#FCFCFD] dark:bg-[#16181E] p-5 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex flex-wrap items-center gap-4 text-xs">
             <label className="inline-flex items-center gap-2 cursor-pointer text-zinc-700 dark:text-zinc-300">
@@ -142,7 +142,7 @@ export const ScreenRecorderTool: React.FC = () => {
                 checked={includeSystemAudio}
                 disabled={recording}
                 onChange={(e) => setIncludeSystemAudio(e.target.checked)}
-                className="accent-[#EA580C] w-4 h-4"
+                className="accent-[#1D4ED8] dark:accent-[#3B82F6] w-4 h-4"
               />
               <Volume2 className="w-3.5 h-3.5 text-zinc-500" />
               <span>{tx('Звук вкладки / системы')}</span>
@@ -154,7 +154,7 @@ export const ScreenRecorderTool: React.FC = () => {
                 checked={includeMic}
                 disabled={recording}
                 onChange={(e) => setIncludeMic(e.target.checked)}
-                className="accent-[#EA580C] w-4 h-4"
+                className="accent-[#1D4ED8] dark:accent-[#3B82F6] w-4 h-4"
               />
               <Mic className="w-3.5 h-3.5 text-zinc-500" />
               <span>{tx('Записывать микрофон')}</span>
@@ -173,7 +173,7 @@ export const ScreenRecorderTool: React.FC = () => {
               <button
                 type="button"
                 onClick={startRecording}
-                className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold text-white bg-[#EA580C] hover:bg-[#DC4C06] rounded-xl transition-colors"
+                className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold text-white bg-[#1D4ED8] hover:bg-[#1E40AF] dark:bg-[#3B82F6] dark:hover:bg-[#2563EB] rounded-xl transition-colors"
               >
                 <Monitor className="w-4 h-4" />
                 <span>{tx('Начать запись экрана')}</span>

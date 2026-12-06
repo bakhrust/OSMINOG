@@ -104,7 +104,7 @@ export const ColorWcagTool: React.FC = () => {
     <div className="space-y-6">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
         {/* Color converter & inputs */}
-        <div className="lg:col-span-5 bg-white dark:bg-[#121214] border border-stone-200 dark:border-zinc-800 rounded-xl p-5 space-y-5">
+        <div className="lg:col-span-5 bg-[#FCFCFD] dark:bg-[#121214] border border-stone-200 dark:border-zinc-800 rounded-xl p-5 space-y-5">
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-medium text-stone-700 dark:text-zinc-300 mb-2">
@@ -172,7 +172,7 @@ export const ColorWcagTool: React.FC = () => {
         </div>
 
         {/* Contrast preview & WCAG grades */}
-        <div className="lg:col-span-7 bg-white dark:bg-[#121214] border border-stone-200 dark:border-zinc-800 rounded-xl p-5 flex flex-col justify-between gap-5">
+        <div className="lg:col-span-7 bg-[#FCFCFD] dark:bg-[#121214] border border-stone-200 dark:border-zinc-800 rounded-xl p-5 flex flex-col justify-between gap-5">
           <div
             className="rounded-lg border border-stone-200 dark:border-zinc-800 p-6 space-y-2"
             style={{ backgroundColor: bg, color: fg }}
@@ -211,7 +211,7 @@ export const ColorWcagTool: React.FC = () => {
       </div>
 
       {/* Shades strip */}
-      <div className="bg-white dark:bg-[#121214] border border-stone-200 dark:border-zinc-800 rounded-xl p-5">
+      <div className="bg-[#FCFCFD] dark:bg-[#121214] border border-stone-200 dark:border-zinc-800 rounded-xl p-5">
         <div className="flex items-center justify-between mb-3">
           <span className="text-xs font-medium text-stone-700 dark:text-zinc-300">
             {tx('Шкала оттенков выбранного цвета')}

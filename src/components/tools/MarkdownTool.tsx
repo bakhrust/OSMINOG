@@ -265,7 +265,7 @@ export const MarkdownTool: React.FC = () => {
               setTimeout(() => setCopied(false), 1400);
             }
           }}
-          className="inline-flex items-center gap-1.5 px-3 min-h-[38px] text-xs font-medium bg-white dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 rounded-xl hover:bg-zinc-50 dark:hover:bg-zinc-900"
+          className="inline-flex items-center gap-1.5 px-3 min-h-[38px] text-xs font-medium bg-[#FCFCFD] dark:bg-[#16181E] border border-zinc-200 dark:border-zinc-800 rounded-xl hover:bg-zinc-50 dark:hover:bg-zinc-900"
         >
           {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
           {copied ? tx('Скопировано') : tx('Копировать MD')}
@@ -273,7 +273,7 @@ export const MarkdownTool: React.FC = () => {
         <button
           type="button"
           onClick={() => downloadText(md, 'document.md', 'text/markdown;charset=utf-8')}
-          className="inline-flex items-center gap-1.5 px-3 min-h-[38px] text-xs font-medium bg-white dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 rounded-xl hover:bg-zinc-50 dark:hover:bg-zinc-900"
+          className="inline-flex items-center gap-1.5 px-3 min-h-[38px] text-xs font-medium bg-[#FCFCFD] dark:bg-[#16181E] border border-zinc-200 dark:border-zinc-800 rounded-xl hover:bg-zinc-50 dark:hover:bg-zinc-900"
         >
           <Download className="w-3.5 h-3.5" />
           .MD
@@ -289,7 +289,7 @@ export const MarkdownTool: React.FC = () => {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className="bg-white dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 rounded-2xl overflow-hidden">
+        <div className="bg-[#FCFCFD] dark:bg-[#16181E] border border-zinc-200 dark:border-zinc-800 rounded-[10px] overflow-hidden">
           <div className="px-4 py-2.5 border-b border-zinc-200 dark:border-zinc-800 text-xs font-medium text-zinc-600 dark:text-zinc-400">
             {tx('Markdown исходник')}
           </div>
@@ -303,7 +303,7 @@ export const MarkdownTool: React.FC = () => {
           />
         </div>
 
-        <div className="bg-white dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 rounded-2xl overflow-hidden">
+        <div className="bg-[#FCFCFD] dark:bg-[#16181E] border border-zinc-200 dark:border-zinc-800 rounded-[10px] overflow-hidden">
           <div className="px-4 py-2.5 border-b border-zinc-200 dark:border-zinc-800 text-xs font-medium text-zinc-600 dark:text-zinc-400">
             {tx('Предпросмотр')}
           </div>

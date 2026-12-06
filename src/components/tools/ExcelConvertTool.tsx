@@ -207,7 +207,7 @@ export const ExcelConvertTool: React.FC = () => {
             }}
             className={`px-4 min-h-[40px] text-xs font-medium rounded-lg transition-colors ${
               mode === m
-                ? 'bg-white dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 shadow-xs'
+                ? 'bg-[#FCFCFD] dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 shadow-xs'
                 : 'text-zinc-600 dark:text-zinc-400'
             }`}
           >
@@ -233,7 +233,7 @@ export const ExcelConvertTool: React.FC = () => {
           />
 
           {wbRef && (
-            <div className="bg-white dark:bg-[#13131A] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 space-y-4">
+            <div className="bg-[#FCFCFD] dark:bg-[#16181E] border border-zinc-200 dark:border-zinc-800 rounded-[10px] p-5 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-2">
                   <select
@@ -256,7 +256,7 @@ export const ExcelConvertTool: React.FC = () => {
                         onClick={() => setOutFmt(fmt)}
                         className={`px-3 min-h-[34px] text-xs font-mono uppercase rounded-lg transition-colors ${
                           outFmt === fmt
-                            ? 'bg-white dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 shadow-xs'
+                            ? 'bg-[#FCFCFD] dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 shadow-xs'
                             : 'text-zinc-500'
                         }`}
                       >
@@ -296,7 +296,7 @@ export const ExcelConvertTool: React.FC = () => {
           )}
         </div>
       ) : (
-        <div className="bg-white dark:bg-[#13131A] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 space-y-4">
+        <div className="bg-[#FCFCFD] dark:bg-[#16181E] border border-zinc-200 dark:border-zinc-800 rounded-[10px] p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <span className="text-xs font-medium text-zinc-700 dark:text-zinc-300">
               {tx('Вставьте массив JSON или таблицу CSV')}

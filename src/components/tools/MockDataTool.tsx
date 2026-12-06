@@ -159,7 +159,7 @@ export const MockDataTool: React.FC = () => {
 
   return (
     <div className="space-y-4">
-      <div className="p-4 sm:p-5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181B] space-y-4">
+      <div className="p-4 sm:p-5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-[#FCFCFD] dark:bg-[#16181E] space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-3 text-xs">
             <label className="inline-flex items-center gap-2">
@@ -271,7 +271,7 @@ export const MockDataTool: React.FC = () => {
                       prev.map((c) => (c.id === col.id ? { ...c, name: e.target.value } : c))
                     )
                   }
-                  className="w-24 min-h-[30px] px-2 font-mono text-[11px] bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-700 rounded"
+                  className="w-24 min-h-[30px] px-2 font-mono text-[11px] bg-[#FCFCFD] dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-700 rounded"
                 />
                 <select
                   value={col.kind}
@@ -280,7 +280,7 @@ export const MockDataTool: React.FC = () => {
                       prev.map((c) => (c.id === col.id ? { ...c, kind: e.target.value as FieldKind } : c))
                     )
                   }
-                  className="flex-1 min-w-0 min-h-[30px] px-1.5 text-[11px] bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-700 rounded"
+                  className="flex-1 min-w-0 min-h-[30px] px-1.5 text-[11px] bg-[#FCFCFD] dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-700 rounded"
                 >
                   <option value="id">ID (1..N)</option>
                   <option value="fullName">{tx('ФИО (RU)')}</option>
@@ -308,7 +308,7 @@ export const MockDataTool: React.FC = () => {
       </div>
 
       {/* Preview Table */}
-      <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181B] overflow-x-auto">
+      <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-[#FCFCFD] dark:bg-[#16181E] overflow-x-auto">
         <table className="w-full text-left border-collapse text-xs">
           <thead>
             <tr className="border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900">

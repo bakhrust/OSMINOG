@@ -290,7 +290,7 @@ export const WordTemplateTool: React.FC = () => {
 
       {file && (
         <>
-          <div className="p-4 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181B] flex flex-wrap items-center justify-between gap-3">
+          <div className="p-4 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-[#FCFCFD] dark:bg-[#16181E] flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
               <FileText className="w-5 h-5 text-zinc-500 shrink-0" />
               <div className="min-w-0">
@@ -333,7 +333,7 @@ export const WordTemplateTool: React.FC = () => {
           </div>
 
           {fields.length === 0 ? (
-            <div className="p-8 text-center border border-zinc-200 dark:border-zinc-800 rounded-lg bg-white dark:bg-[#18181B] space-y-2">
+            <div className="p-8 text-center border border-zinc-200 dark:border-zinc-800 rounded-lg bg-[#FCFCFD] dark:bg-[#16181E] space-y-2">
               <p className="text-sm text-zinc-700 dark:text-zinc-300">
                 {tx('В файле не найдено меток формата')} <span className="font-mono">{'{{...}}'}</span>.
               </p>
@@ -342,7 +342,7 @@ export const WordTemplateTool: React.FC = () => {
               </p>
             </div>
           ) : (
-            <div className="p-4 sm:p-5 border border-zinc-200 dark:border-zinc-800 rounded-lg bg-white dark:bg-[#18181B] grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="p-4 sm:p-5 border border-zinc-200 dark:border-zinc-800 rounded-lg bg-[#FCFCFD] dark:bg-[#16181E] grid grid-cols-1 sm:grid-cols-2 gap-4">
               {fields.map((field) => (
                 <label key={field.key} className="space-y-1.5 block">
                   <span className="flex items-center justify-between text-xs font-medium text-zinc-700 dark:text-zinc-300">

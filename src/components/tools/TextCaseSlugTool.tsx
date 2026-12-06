@@ -135,7 +135,7 @@ export const TextCaseSlugTool: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="bg-white dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 space-y-4">
+      <div className="bg-[#FCFCFD] dark:bg-[#16181E] border border-zinc-200 dark:border-zinc-800 rounded-[10px] p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <label className="text-xs font-medium text-zinc-700 dark:text-zinc-300">
             {tx('Исходный текст или список строк')}
@@ -181,7 +181,7 @@ export const TextCaseSlugTool: React.FC = () => {
             key={item.key}
             type="button"
             onClick={() => handleCopy(item.key, item.val)}
-            className="text-left p-4 bg-white dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700 rounded-2xl flex items-center justify-between gap-3 transition-colors"
+            className="text-left p-4 bg-[#FCFCFD] dark:bg-[#16181E] border border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700 rounded-[10px] flex items-center justify-between gap-3 transition-colors"
           >
             <div className="min-w-0 space-y-1">
               <span className="block text-xs text-zinc-500">{item.label}</span>

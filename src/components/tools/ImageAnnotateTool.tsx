@@ -268,7 +268,7 @@ export const ImageAnnotateTool: React.FC = () => {
 
       {file && imgEl && (
         <>
-          <div className="p-3.5 sm:p-4 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181B] space-y-3">
+          <div className="p-3.5 sm:p-4 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-[#FCFCFD] dark:bg-[#16181E] space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
               {/* Tools */}
               <div className="flex flex-wrap items-center gap-1 p-1 bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-md">
@@ -288,7 +288,7 @@ export const ImageAnnotateTool: React.FC = () => {
                     onClick={() => setTool(id)}
                     className={`inline-flex items-center gap-1.5 px-2.5 min-h-[34px] text-xs font-medium rounded transition-colors ${
                       tool === id
-                        ? 'bg-white dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 border border-zinc-200 dark:border-zinc-700'
+                        ? 'bg-[#FCFCFD] dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 border border-zinc-200 dark:border-zinc-700'
                         : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-200'
                     }`}
                   >
@@ -351,7 +351,7 @@ export const ImageAnnotateTool: React.FC = () => {
                     aria-label={`${tx('Цвет')} ${c}`}
                     className={`w-6 h-6 rounded-full border transition-transform ${
                       color === c
-                        ? 'ring-2 ring-offset-2 ring-[#EA580C] dark:ring-offset-zinc-900 scale-110'
+                        ? 'ring-2 ring-offset-2 ring-[#1D4ED8] dark:ring-[#3B82F6] dark:ring-offset-zinc-900 scale-110'
                         : 'border-zinc-300 dark:border-zinc-700'
                     }`}
                     style={{ backgroundColor: c }}
@@ -368,7 +368,7 @@ export const ImageAnnotateTool: React.FC = () => {
                     max={12}
                     value={strokeWidth}
                     onChange={(e) => setStrokeWidth(Number(e.target.value))}
-                    className="w-24 accent-[#EA580C]"
+                    className="w-24 accent-[#1D4ED8] dark:accent-[#3B82F6]"
                   />
                 </label>
               )}

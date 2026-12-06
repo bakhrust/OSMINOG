@@ -119,7 +119,7 @@ export const TextTypografTool: React.FC = () => {
 
   return (
     <div className="space-y-4">
-      <div className="p-4 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181B] flex flex-wrap items-center justify-between gap-3">
+      <div className="p-4 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-[#FCFCFD] dark:bg-[#16181E] flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-4 text-xs text-zinc-700 dark:text-zinc-300">
           {[
             { label: tx('Кавычки «ёлочки»'), val: useGuillemets, set: setUseGuillemets },
@@ -133,7 +133,7 @@ export const TextTypografTool: React.FC = () => {
                 type="checkbox"
                 checked={opt.val}
                 onChange={(e) => opt.set(e.target.checked)}
-                className="accent-[#EA580C]"
+                className="accent-[#1D4ED8] dark:accent-[#3B82F6]"
               />
               <span>{opt.label}</span>
             </label>
@@ -161,7 +161,7 @@ export const TextTypografTool: React.FC = () => {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className="p-4 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181B] space-y-2">
+        <div className="p-4 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-[#FCFCFD] dark:bg-[#16181E] space-y-2">
           <div className="flex items-center justify-between text-xs text-zinc-500">
             <span>{tx('Исходный текст')}</span>
             <button
@@ -187,7 +187,7 @@ export const TextTypografTool: React.FC = () => {
           />
         </div>
 
-        <div className="p-4 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181B] space-y-2">
+        <div className="p-4 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-[#FCFCFD] dark:bg-[#16181E] space-y-2">
           <div className="flex items-center justify-between text-xs text-zinc-500">
             <span className="inline-flex items-center gap-1.5">
               <Sparkles className="w-3.5 h-3.5 text-violet-500" />

@@ -76,7 +76,7 @@ export const RegexTool: React.FC = () => {
 
   return (
     <div className="space-y-4">
-      <div className="bg-white dark:bg-[#121214] border border-stone-200 dark:border-zinc-800 rounded-xl p-4 space-y-3">
+      <div className="bg-[#FCFCFD] dark:bg-[#121214] border border-stone-200 dark:border-zinc-800 rounded-xl p-4 space-y-3">
         <div className="flex flex-wrap items-center gap-2">
           <div className="flex-1 min-w-[220px] flex items-center px-3 py-2 bg-stone-50 dark:bg-zinc-900 border border-stone-200 dark:border-zinc-700 rounded-lg focus-within:ring-2 focus-within:ring-[#1D4ED8]">
             <span className="font-mono text-sm text-stone-400 mr-1">/</span>
@@ -99,7 +99,7 @@ export const RegexTool: React.FC = () => {
                 onClick={() => setFlags((prev) => ({ ...prev, [f]: !prev[f] }))}
                 className={`w-8 py-1.5 text-xs font-mono font-medium rounded-md transition-colors ${
                   flags[f]
-                    ? 'bg-white dark:bg-zinc-800 text-[#1D4ED8] shadow-sm'
+                    ? 'bg-[#FCFCFD] dark:bg-zinc-800 text-[#1D4ED8] shadow-sm'
                     : 'text-stone-500 dark:text-zinc-400'
                 }`}
                 title={f === 'g' ? tx('Глобальный поиск') : f === 'i' ? tx('Без учёта регистра') : tx('Многострочный режим')}
@@ -137,7 +137,7 @@ export const RegexTool: React.FC = () => {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className="bg-white dark:bg-[#121214] border border-stone-200 dark:border-zinc-800 rounded-xl overflow-hidden">
+        <div className="bg-[#FCFCFD] dark:bg-[#121214] border border-stone-200 dark:border-zinc-800 rounded-xl overflow-hidden">
           <div className="px-4 py-2.5 border-b border-stone-200 dark:border-zinc-800 text-xs font-medium text-stone-700 dark:text-zinc-300">
             {tx('Тестовый текст')}
           </div>
@@ -151,7 +151,7 @@ export const RegexTool: React.FC = () => {
           />
         </div>
 
-        <div className="bg-white dark:bg-[#121214] border border-stone-200 dark:border-zinc-800 rounded-xl overflow-hidden">
+        <div className="bg-[#FCFCFD] dark:bg-[#121214] border border-stone-200 dark:border-zinc-800 rounded-xl overflow-hidden">
           <div className="px-4 py-2.5 border-b border-stone-200 dark:border-zinc-800 flex items-center justify-between text-xs">
             <span className="font-medium text-stone-700 dark:text-zinc-300">{tx('Подсветка совпадений')}</span>
             <span className="font-mono tabular-nums text-[#1D4ED8]">
@@ -178,7 +178,7 @@ export const RegexTool: React.FC = () => {
       </div>
 
       {result.valid && result.matches.length > 0 && (
-        <div className="bg-white dark:bg-[#121214] border border-stone-200 dark:border-zinc-800 rounded-xl overflow-hidden">
+        <div className="bg-[#FCFCFD] dark:bg-[#121214] border border-stone-200 dark:border-zinc-800 rounded-xl overflow-hidden">
           <div className="px-4 py-2.5 border-b border-stone-200 dark:border-zinc-800 text-xs font-medium text-stone-700 dark:text-zinc-300">
             {tx('Найденные значения')}
           </div>

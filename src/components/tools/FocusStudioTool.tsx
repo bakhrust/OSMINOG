@@ -136,8 +136,8 @@ export const FocusStudioTool: React.FC = () => {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
       {/* Pomodoro Timer */}
-      <div className="lg:col-span-7 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#13151A] p-6 flex flex-col items-center justify-center gap-6">
-        <div className="inline-flex p-1 rounded-xl bg-zinc-100 dark:bg-[#0B0C0F] gap-1">
+      <div className="lg:col-span-7 rounded-[10px] border border-zinc-200 dark:border-zinc-800 bg-[#FCFCFD] dark:bg-[#16181E] p-6 flex flex-col items-center justify-center gap-6">
+        <div className="inline-flex p-1 rounded-xl bg-zinc-100 dark:bg-[#101114] gap-1">
           {(
             [
               ['focus', 'Фокус · 25 мин'],
@@ -151,7 +151,7 @@ export const FocusStudioTool: React.FC = () => {
               onClick={() => switchPhase(id)}
               className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors ${
                 phase === id
-                  ? 'bg-white dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 shadow-xs'
+                  ? 'bg-[#FCFCFD] dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 shadow-xs'
                   : 'text-zinc-500 dark:text-zinc-400'
               }`}
             >
@@ -168,7 +168,7 @@ export const FocusStudioTool: React.FC = () => {
           <button
             type="button"
             onClick={() => setRunning((r) => !r)}
-            className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-[#EA580C] hover:bg-[#DC4C06] rounded-xl transition-colors"
+            className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-[#1D4ED8] hover:bg-[#1E40AF] dark:bg-[#3B82F6] dark:hover:bg-[#2563EB] rounded-xl transition-colors"
           >
             {running ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
             <span>{running ? tx('Пауза') : tx('Старт')}</span>
@@ -189,7 +189,7 @@ export const FocusStudioTool: React.FC = () => {
       </div>
 
       {/* Procedural Ambient Sound Generator */}
-      <div className="lg:col-span-5 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#13151A] p-5 space-y-5">
+      <div className="lg:col-span-5 rounded-[10px] border border-zinc-200 dark:border-zinc-800 bg-[#FCFCFD] dark:bg-[#16181E] p-5 space-y-5">
         <div className="flex items-center justify-between">
           <div>
             <h3 className="text-sm font-semibold text-zinc-950 dark:text-zinc-50">
@@ -204,7 +204,7 @@ export const FocusStudioTool: React.FC = () => {
             onClick={() => (soundPlaying ? stopNoise() : startNoise(noiseType))}
             className={`w-10 h-10 rounded-xl flex items-center justify-center transition-colors ${
               soundPlaying
-                ? 'bg-[#EA580C] text-white'
+                ? 'bg-[#1D4ED8] dark:bg-[#3B82F6] text-[#FCFCFD]'
                 : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200'
             }`}
           >
@@ -229,8 +229,8 @@ export const FocusStudioTool: React.FC = () => {
               }}
               className={`w-full px-3.5 py-2.5 text-xs font-medium rounded-xl border text-start transition-colors ${
                 noiseType === type
-                  ? 'bg-orange-50 border-[#EA580C] text-[#EA580C] dark:bg-orange-950/30 dark:text-orange-400'
-                  : 'bg-zinc-50 dark:bg-[#0B0C0F] border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300'
+                  ? 'bg-[#EEF3FE] border-[#1D4ED8] text-[#1D4ED8] dark:bg-[#17223B] dark:border-[#3B82F6] dark:text-[#60A5FA]'
+                  : 'bg-zinc-50 dark:bg-[#101114] border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300'
               }`}
             >
               {tx(label)}
@@ -250,7 +250,7 @@ export const FocusStudioTool: React.FC = () => {
             step={0.02}
             value={volume}
             onChange={(e) => setVolume(Number(e.target.value))}
-            className="w-full accent-[#EA580C]"
+            className="w-full accent-[#1D4ED8] dark:accent-[#3B82F6]"
           />
         </label>
       </div>

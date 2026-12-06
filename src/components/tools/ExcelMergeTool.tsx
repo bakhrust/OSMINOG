@@ -138,7 +138,7 @@ export const ExcelMergeTool: React.FC = () => {
       )}
 
       {books.length > 0 && (
-        <div className="bg-white dark:bg-[#13131A] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 space-y-5">
+        <div className="bg-[#FCFCFD] dark:bg-[#16181E] border border-zinc-200 dark:border-zinc-800 rounded-[10px] p-5 space-y-5">
           <div className="divide-y divide-zinc-100 dark:divide-zinc-800">
             {books.map((b) => (
               <div key={b.id} className="py-3 flex items-center justify-between gap-3">
@@ -178,7 +178,7 @@ export const ExcelMergeTool: React.FC = () => {
                     onClick={() => setMergeMode(m)}
                     className={`px-3 min-h-[36px] text-xs font-medium rounded-lg transition-colors ${
                       mergeMode === m
-                        ? 'bg-white dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 shadow-xs'
+                        ? 'bg-[#FCFCFD] dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 shadow-xs'
                         : 'text-zinc-500'
                     }`}
                   >

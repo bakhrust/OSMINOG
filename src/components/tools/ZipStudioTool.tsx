@@ -65,7 +65,7 @@ export const ZipStudioTool: React.FC = () => {
           onClick={() => setMode('create')}
           className={`px-4 min-h-[38px] text-xs font-medium rounded-lg transition-colors ${
             mode === 'create'
-              ? 'bg-white dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 shadow-xs'
+              ? 'bg-[#FCFCFD] dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 shadow-xs'
               : 'text-zinc-600 dark:text-zinc-400'
           }`}
         >
@@ -76,7 +76,7 @@ export const ZipStudioTool: React.FC = () => {
           onClick={() => setMode('extract')}
           className={`px-4 min-h-[38px] text-xs font-medium rounded-lg transition-colors ${
             mode === 'extract'
-              ? 'bg-white dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 shadow-xs'
+              ? 'bg-[#FCFCFD] dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 shadow-xs'
               : 'text-zinc-600 dark:text-zinc-400'
           }`}
         >
@@ -95,7 +95,7 @@ export const ZipStudioTool: React.FC = () => {
           />
 
           {packFiles.length > 0 && (
-            <div className="bg-white dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 rounded-2xl overflow-hidden">
+            <div className="bg-[#FCFCFD] dark:bg-[#16181E] border border-zinc-200 dark:border-zinc-800 rounded-[10px] overflow-hidden">
               <div className="p-4 border-b border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-3">
                 <input
                   type="text"
@@ -153,7 +153,7 @@ export const ZipStudioTool: React.FC = () => {
           )}
 
           {entries.length > 0 && (
-            <div className="bg-white dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 rounded-2xl overflow-hidden">
+            <div className="bg-[#FCFCFD] dark:bg-[#16181E] border border-zinc-200 dark:border-zinc-800 rounded-[10px] overflow-hidden">
               <div className="px-4 py-3 border-b border-zinc-200 dark:border-zinc-800 text-xs text-zinc-600 dark:text-zinc-400">
                 {zipFileName} · {tx('Файлов внутри:')} <strong className="text-zinc-900 dark:text-zinc-100">{entries.length}</strong>
               </div>

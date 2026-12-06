@@ -76,7 +76,7 @@ export const WordTablesToExcelTool: React.FC = () => {
       )}
 
       {busy && (
-        <div className="p-4 text-sm text-zinc-500 border border-zinc-200 dark:border-zinc-800 rounded-lg bg-white dark:bg-[#18181B]">
+        <div className="p-4 text-sm text-zinc-500 border border-zinc-200 dark:border-zinc-800 rounded-lg bg-[#FCFCFD] dark:bg-[#16181E]">
           {tx('Читаем таблицы из документа...')}
         </div>
       )}
@@ -89,7 +89,7 @@ export const WordTablesToExcelTool: React.FC = () => {
 
       {file && parsed && (
         <>
-          <div className="p-4 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181B] flex flex-wrap items-center justify-between gap-3">
+          <div className="p-4 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-[#FCFCFD] dark:bg-[#16181E] flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
               <FileSpreadsheet className="w-5 h-5 text-zinc-500 shrink-0" />
               <div className="min-w-0">
@@ -140,7 +140,7 @@ export const WordTablesToExcelTool: React.FC = () => {
           </div>
 
           {tables.length === 0 ? (
-            <div className="p-8 text-center border border-zinc-200 dark:border-zinc-800 rounded-lg bg-white dark:bg-[#18181B]">
+            <div className="p-8 text-center border border-zinc-200 dark:border-zinc-800 rounded-lg bg-[#FCFCFD] dark:bg-[#16181E]">
               <p className="text-sm text-zinc-600 dark:text-zinc-400">
                 {tx('В этом документе Word не обнаружено таблиц.')}
               </p>
@@ -157,7 +157,7 @@ export const WordTablesToExcelTool: React.FC = () => {
                       className={`px-3 min-h-[36px] text-xs font-medium rounded-md whitespace-nowrap shrink-0 ${
                         idx === selectedIdx
                           ? 'bg-zinc-950 text-white dark:bg-zinc-100 dark:text-zinc-950'
-                          : 'bg-zinc-100 dark:bg-[#18181B] text-zinc-600 dark:text-zinc-400 border border-zinc-200 dark:border-zinc-800'
+                          : 'bg-zinc-100 dark:bg-[#16181E] text-zinc-600 dark:text-zinc-400 border border-zinc-200 dark:border-zinc-800'
                       }`}
                     >
                       {tx('Таблица')} {idx + 1}{' '}
@@ -167,7 +167,7 @@ export const WordTablesToExcelTool: React.FC = () => {
                 </div>
               )}
 
-              <div className="border border-zinc-200 dark:border-zinc-800 rounded-lg bg-white dark:bg-[#18181B] overflow-x-auto">
+              <div className="border border-zinc-200 dark:border-zinc-800 rounded-lg bg-[#FCFCFD] dark:bg-[#16181E] overflow-x-auto">
                 <table className="w-full text-xs text-left border-collapse">
                   <tbody>
                     {activeTable.slice(0, 100).map((row, rIdx) => (

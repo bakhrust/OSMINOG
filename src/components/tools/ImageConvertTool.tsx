@@ -148,7 +148,7 @@ export const ImageConvertTool: React.FC<ImageConvertToolProps> = ({ initialFiles
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 bg-white dark:bg-[#121214] border border-stone-200 dark:border-zinc-800 rounded-xl">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 bg-[#FCFCFD] dark:bg-[#121214] border border-stone-200 dark:border-zinc-800 rounded-xl">
         <div>
           <label className="block text-xs font-medium text-stone-700 dark:text-zinc-300 mb-2">
             {tx('Конвертировать в формат')}
@@ -165,7 +165,7 @@ export const ImageConvertTool: React.FC<ImageConvertToolProps> = ({ initialFiles
                 onClick={() => setTargetFormat(val)}
                 className={`py-2 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
                   targetFormat === val
-                    ? 'bg-white dark:bg-zinc-800 text-stone-900 dark:text-zinc-100 shadow-sm'
+                    ? 'bg-[#FCFCFD] dark:bg-zinc-800 text-stone-900 dark:text-zinc-100 shadow-sm'
                     : 'text-stone-600 dark:text-zinc-400 hover:text-stone-900 dark:hover:text-zinc-200'
                 }`}
               >
@@ -202,7 +202,7 @@ export const ImageConvertTool: React.FC<ImageConvertToolProps> = ({ initialFiles
       />
 
       {items.length > 0 && (
-        <div className="bg-white dark:bg-[#121214] border border-stone-200 dark:border-zinc-800 rounded-xl overflow-hidden">
+        <div className="bg-[#FCFCFD] dark:bg-[#121214] border border-stone-200 dark:border-zinc-800 rounded-xl overflow-hidden">
           <div className="px-4 py-3 border-b border-stone-200 dark:border-zinc-800 flex items-center justify-between gap-4">
             <span className="text-xs font-medium text-stone-700 dark:text-zinc-300 tabular-nums">
               {tx('Готово к выгрузке:')} {items.filter((i) => i.outBlob).length} {tx('из')} {items.length}

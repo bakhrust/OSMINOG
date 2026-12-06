@@ -145,7 +145,7 @@ export const TextDiffTool: React.FC = () => {
           onClick={() => setTab('diff')}
           className={`px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors ${
             tab === 'diff'
-              ? 'bg-white dark:bg-zinc-800 text-stone-900 dark:text-zinc-100 shadow-sm'
+              ? 'bg-[#FCFCFD] dark:bg-zinc-800 text-stone-900 dark:text-zinc-100 shadow-sm'
               : 'text-stone-600 dark:text-zinc-400'
           }`}
         >
@@ -156,7 +156,7 @@ export const TextDiffTool: React.FC = () => {
           onClick={() => setTab('stats')}
           className={`px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors ${
             tab === 'stats'
-              ? 'bg-white dark:bg-zinc-800 text-stone-900 dark:text-zinc-100 shadow-sm'
+              ? 'bg-[#FCFCFD] dark:bg-zinc-800 text-stone-900 dark:text-zinc-100 shadow-sm'
               : 'text-stone-600 dark:text-zinc-400'
           }`}
         >
@@ -167,7 +167,7 @@ export const TextDiffTool: React.FC = () => {
       {tab === 'diff' ? (
         <div className="space-y-4">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <div className="bg-white dark:bg-[#121214] border border-stone-200 dark:border-zinc-800 rounded-xl overflow-hidden">
+            <div className="bg-[#FCFCFD] dark:bg-[#121214] border border-stone-200 dark:border-zinc-800 rounded-xl overflow-hidden">
               <div className="px-4 py-2.5 border-b border-stone-200 dark:border-zinc-800 text-xs font-medium text-stone-700 dark:text-zinc-300">
                 {tx('Исходный вариант')}
               </div>
@@ -181,7 +181,7 @@ export const TextDiffTool: React.FC = () => {
               />
             </div>
 
-            <div className="bg-white dark:bg-[#121214] border border-stone-200 dark:border-zinc-800 rounded-xl overflow-hidden">
+            <div className="bg-[#FCFCFD] dark:bg-[#121214] border border-stone-200 dark:border-zinc-800 rounded-xl overflow-hidden">
               <div className="px-4 py-2.5 border-b border-stone-200 dark:border-zinc-800 text-xs font-medium text-stone-700 dark:text-zinc-300">
                 {tx('Изменённый вариант')}
               </div>
@@ -196,7 +196,7 @@ export const TextDiffTool: React.FC = () => {
             </div>
           </div>
 
-          <div className="bg-white dark:bg-[#121214] border border-stone-200 dark:border-zinc-800 rounded-xl overflow-hidden">
+          <div className="bg-[#FCFCFD] dark:bg-[#121214] border border-stone-200 dark:border-zinc-800 rounded-xl overflow-hidden">
             <div className="px-4 py-2.5 border-b border-stone-200 dark:border-zinc-800 flex items-center justify-between text-xs">
               <span className="font-medium text-stone-700 dark:text-zinc-300">{tx('Результат сравнения')}</span>
               <div className="flex items-center gap-3 font-mono tabular-nums">
@@ -237,7 +237,7 @@ export const TextDiffTool: React.FC = () => {
             ] as const).map(([label, val]) => (
               <div
                 key={label}
-                className="p-3.5 bg-white dark:bg-[#121214] border border-stone-200 dark:border-zinc-800 rounded-xl"
+                className="p-3.5 bg-[#FCFCFD] dark:bg-[#121214] border border-stone-200 dark:border-zinc-800 rounded-xl"
               >
                 <p className="text-xs text-stone-500 dark:text-zinc-400">{label}</p>
                 <p className="text-lg font-mono font-semibold tabular-nums mt-0.5 text-stone-900 dark:text-zinc-100">
@@ -247,7 +247,7 @@ export const TextDiffTool: React.FC = () => {
             ))}
           </div>
 
-          <div className="bg-white dark:bg-[#121214] border border-stone-200 dark:border-zinc-800 rounded-xl overflow-hidden">
+          <div className="bg-[#FCFCFD] dark:bg-[#121214] border border-stone-200 dark:border-zinc-800 rounded-xl overflow-hidden">
             <div className="px-4 py-2.5 border-b border-stone-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-1.5">
                 {([

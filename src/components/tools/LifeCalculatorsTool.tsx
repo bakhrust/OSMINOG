@@ -93,7 +93,7 @@ export const LifeCalculatorsTool: React.FC = () => {
 
   return (
     <div className="space-y-5">
-      <div className="inline-flex flex-wrap p-1 rounded-xl bg-zinc-100 dark:bg-[#13151A] border border-zinc-200 dark:border-zinc-800 gap-1">
+      <div className="inline-flex flex-wrap p-1 rounded-xl bg-zinc-100 dark:bg-[#16181E] border border-zinc-200 dark:border-zinc-800 gap-1">
         {(
           [
             ['loan', 'Кредит и ипотека', Calculator],
@@ -107,7 +107,7 @@ export const LifeCalculatorsTool: React.FC = () => {
             onClick={() => setTab(id)}
             className={`inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium rounded-lg transition-colors ${
               tab === id
-                ? 'bg-white dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 shadow-xs'
+                ? 'bg-[#FCFCFD] dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 shadow-xs'
                 : 'text-zinc-600 dark:text-zinc-400'
             }`}
           >
@@ -118,7 +118,7 @@ export const LifeCalculatorsTool: React.FC = () => {
       </div>
 
       {tab === 'loan' && (
-        <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#13151A] p-5 space-y-5">
+        <div className="rounded-[10px] border border-zinc-200 dark:border-zinc-800 bg-[#FCFCFD] dark:bg-[#16181E] p-5 space-y-5">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
             <label className="space-y-1.5">
               <span className="text-zinc-500 block">{tx('Сумма кредита')}</span>
@@ -128,7 +128,7 @@ export const LifeCalculatorsTool: React.FC = () => {
                 step={50000}
                 value={loanAmount}
                 onChange={(e) => setLoanAmount(Number(e.target.value) || 0)}
-                className="w-full px-3 py-2.5 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-[#0B0C0F] font-mono text-sm"
+                className="w-full px-3 py-2.5 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-[#101114] font-mono text-sm"
               />
             </label>
             <label className="space-y-1.5">
@@ -140,7 +140,7 @@ export const LifeCalculatorsTool: React.FC = () => {
                 step={0.5}
                 value={loanRate}
                 onChange={(e) => setLoanRate(Number(e.target.value) || 0)}
-                className="w-full px-3 py-2.5 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-[#0B0C0F] font-mono text-sm"
+                className="w-full px-3 py-2.5 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-[#101114] font-mono text-sm"
               />
             </label>
             <label className="space-y-1.5">
@@ -151,25 +151,25 @@ export const LifeCalculatorsTool: React.FC = () => {
                 max={40}
                 value={loanYears}
                 onChange={(e) => setLoanYears(Number(e.target.value) || 1)}
-                className="w-full px-3 py-2.5 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-[#0B0C0F] font-mono text-sm"
+                className="w-full px-3 py-2.5 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-[#101114] font-mono text-sm"
               />
             </label>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-zinc-200 dark:border-zinc-800">
-            <div className="p-4 rounded-xl bg-orange-50/70 dark:bg-orange-950/25 border border-orange-200/70 dark:border-orange-900/50">
+            <div className="p-4 rounded-xl bg-[#EEF3FE] dark:bg-[#17223B] border border-[#1D4ED8]/25 dark:border-[#3B82F6]/30">
               <p className="text-xs text-zinc-500 dark:text-zinc-400">{tx('Ежемесячный платёж')}</p>
-              <p className="text-xl font-mono font-bold text-[#EA580C] dark:text-orange-400 mt-1 tabular-nums">
+              <p className="text-xl font-mono font-bold text-[#1D4ED8] dark:text-[#60A5FA] mt-1 tabular-nums">
                 {loanStats.monthly.toLocaleString()}
               </p>
             </div>
-            <div className="p-4 rounded-xl bg-zinc-50 dark:bg-[#0B0C0F] border border-zinc-200 dark:border-zinc-800">
+            <div className="p-4 rounded-xl bg-zinc-50 dark:bg-[#101114] border border-zinc-200 dark:border-zinc-800">
               <p className="text-xs text-zinc-500 dark:text-zinc-400">{tx('Переплата по процентам')}</p>
               <p className="text-xl font-mono font-bold text-zinc-900 dark:text-zinc-100 mt-1 tabular-nums">
                 {loanStats.overpayment.toLocaleString()}
               </p>
             </div>
-            <div className="p-4 rounded-xl bg-zinc-50 dark:bg-[#0B0C0F] border border-zinc-200 dark:border-zinc-800">
+            <div className="p-4 rounded-xl bg-zinc-50 dark:bg-[#101114] border border-zinc-200 dark:border-zinc-800">
               <p className="text-xs text-zinc-500 dark:text-zinc-400">{tx('Общая сумма выплат')}</p>
               <p className="text-xl font-mono font-bold text-zinc-900 dark:text-zinc-100 mt-1 tabular-nums">
                 {loanStats.total.toLocaleString()}
@@ -180,7 +180,7 @@ export const LifeCalculatorsTool: React.FC = () => {
       )}
 
       {tab === 'compound' && (
-        <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#13151A] p-5 space-y-5">
+        <div className="rounded-[10px] border border-zinc-200 dark:border-zinc-800 bg-[#FCFCFD] dark:bg-[#16181E] p-5 space-y-5">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
             <label className="space-y-1.5">
               <span className="text-zinc-500 block">{tx('Начальный капитал')}</span>
@@ -190,7 +190,7 @@ export const LifeCalculatorsTool: React.FC = () => {
                 step={10000}
                 value={principal}
                 onChange={(e) => setPrincipal(Number(e.target.value) || 0)}
-                className="w-full px-3 py-2.5 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-[#0B0C0F] font-mono text-sm"
+                className="w-full px-3 py-2.5 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-[#101114] font-mono text-sm"
               />
             </label>
             <label className="space-y-1.5">
@@ -201,7 +201,7 @@ export const LifeCalculatorsTool: React.FC = () => {
                 step={1000}
                 value={monthlyAdd}
                 onChange={(e) => setMonthlyAdd(Number(e.target.value) || 0)}
-                className="w-full px-3 py-2.5 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-[#0B0C0F] font-mono text-sm"
+                className="w-full px-3 py-2.5 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-[#101114] font-mono text-sm"
               />
             </label>
             <label className="space-y-1.5">
@@ -213,7 +213,7 @@ export const LifeCalculatorsTool: React.FC = () => {
                 step={0.5}
                 value={annualYield}
                 onChange={(e) => setAnnualYield(Number(e.target.value) || 0)}
-                className="w-full px-3 py-2.5 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-[#0B0C0F] font-mono text-sm"
+                className="w-full px-3 py-2.5 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-[#101114] font-mono text-sm"
               />
             </label>
             <label className="space-y-1.5">
@@ -224,7 +224,7 @@ export const LifeCalculatorsTool: React.FC = () => {
                 max={50}
                 value={investYears}
                 onChange={(e) => setInvestYears(Number(e.target.value) || 1)}
-                className="w-full px-3 py-2.5 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-[#0B0C0F] font-mono text-sm"
+                className="w-full px-3 py-2.5 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-[#101114] font-mono text-sm"
               />
             </label>
           </div>
@@ -236,15 +236,15 @@ export const LifeCalculatorsTool: React.FC = () => {
                 {compoundStats.finalBalance.toLocaleString()}
               </p>
             </div>
-            <div className="p-4 rounded-xl bg-zinc-50 dark:bg-[#0B0C0F] border border-zinc-200 dark:border-zinc-800">
+            <div className="p-4 rounded-xl bg-zinc-50 dark:bg-[#101114] border border-zinc-200 dark:border-zinc-800">
               <p className="text-xs text-zinc-500 dark:text-zinc-400">{tx('Вложено собственных средств')}</p>
               <p className="text-xl font-mono font-bold text-zinc-900 dark:text-zinc-100 mt-1 tabular-nums">
                 {compoundStats.contributed.toLocaleString()}
               </p>
             </div>
-            <div className="p-4 rounded-xl bg-zinc-50 dark:bg-[#0B0C0F] border border-zinc-200 dark:border-zinc-800">
+            <div className="p-4 rounded-xl bg-zinc-50 dark:bg-[#101114] border border-zinc-200 dark:border-zinc-800">
               <p className="text-xs text-zinc-500 dark:text-zinc-400">{tx('Начисленные проценты')}</p>
-              <p className="text-xl font-mono font-bold text-[#EA580C] dark:text-orange-400 mt-1 tabular-nums">
+              <p className="text-xl font-mono font-bold text-[#1D4ED8] dark:text-[#60A5FA] mt-1 tabular-nums">
                 +{compoundStats.profit.toLocaleString()}
               </p>
             </div>
@@ -253,7 +253,7 @@ export const LifeCalculatorsTool: React.FC = () => {
       )}
 
       {tab === 'timezone' && (
-        <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#13151A] p-5 space-y-5">
+        <div className="rounded-[10px] border border-zinc-200 dark:border-zinc-800 bg-[#FCFCFD] dark:bg-[#16181E] p-5 space-y-5">
           <div className="flex flex-wrap items-end gap-4 text-xs">
             <label className="space-y-1.5">
               <span className="text-zinc-500 block">{tx('Время')}</span>
@@ -261,7 +261,7 @@ export const LifeCalculatorsTool: React.FC = () => {
                 type="time"
                 value={baseTime}
                 onChange={(e) => setBaseTime(e.target.value)}
-                className="px-3 py-2 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-[#0B0C0F] font-mono text-sm"
+                className="px-3 py-2 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-[#101114] font-mono text-sm"
               />
             </label>
             <label className="space-y-1.5 flex-1 min-w-[200px] max-w-xs">
@@ -269,7 +269,7 @@ export const LifeCalculatorsTool: React.FC = () => {
               <select
                 value={baseZone}
                 onChange={(e) => setBaseZone(e.target.value)}
-                className="w-full px-3 py-2.5 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-[#0B0C0F] text-xs"
+                className="w-full px-3 py-2.5 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-[#101114] text-xs"
               >
                 {WORLD_ZONES.map((z) => (
                   <option key={z.id} value={z.id}>
@@ -286,8 +286,8 @@ export const LifeCalculatorsTool: React.FC = () => {
                 key={z.id}
                 className={`p-3 rounded-xl border ${
                   z.id === baseZone
-                    ? 'bg-orange-50/70 border-[#EA580C] dark:bg-orange-950/25 dark:border-orange-500'
-                    : 'bg-zinc-50 dark:bg-[#0B0C0F] border-zinc-200 dark:border-zinc-800'
+                    ? 'bg-[#EEF3FE] border-[#1D4ED8] dark:bg-[#17223B] dark:border-[#3B82F6]'
+                    : 'bg-zinc-50 dark:bg-[#101114] border-zinc-200 dark:border-zinc-800'
                 }`}
               >
                 <p className="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">{z.label}</p>

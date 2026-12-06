@@ -56,7 +56,7 @@ export const TokenCounterTool: React.FC = () => {
         ].map(([label, val]) => (
           <div
             key={String(label)}
-            className="p-4 bg-white dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 rounded-2xl"
+            className="p-4 bg-[#FCFCFD] dark:bg-[#16181E] border border-zinc-200 dark:border-zinc-800 rounded-[10px]"
           >
             <p className="text-xs text-zinc-500 dark:text-zinc-400">{tx(String(label))}</p>
             <p className="text-2xl font-mono font-bold tabular-nums text-zinc-950 dark:text-zinc-50 mt-1">
@@ -66,7 +66,7 @@ export const TokenCounterTool: React.FC = () => {
         ))}
       </div>
 
-      <div className="bg-white dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 rounded-2xl overflow-hidden">
+      <div className="bg-[#FCFCFD] dark:bg-[#16181E] border border-zinc-200 dark:border-zinc-800 rounded-[10px] overflow-hidden">
         <div className="px-4 py-2.5 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-3">
           <span className="text-xs font-medium text-zinc-700 dark:text-zinc-300">
             {tx('Текст промпта или документа')}

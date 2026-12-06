@@ -93,7 +93,7 @@ export const SecurityGenTool: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Password Generator */}
-      <div className="bg-white dark:bg-[#121214] border border-stone-200 dark:border-zinc-800 rounded-xl p-5 space-y-4">
+      <div className="bg-[#FCFCFD] dark:bg-[#121214] border border-stone-200 dark:border-zinc-800 rounded-xl p-5 space-y-4">
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-semibold text-stone-900 dark:text-zinc-100">{tx('Генератор паролей')}</h3>
           <span className="text-xs font-mono tabular-nums text-stone-500 dark:text-zinc-400">
@@ -161,7 +161,7 @@ export const SecurityGenTool: React.FC = () => {
 
       {/* UUID + Hashing grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-white dark:bg-[#121214] border border-stone-200 dark:border-zinc-800 rounded-xl p-5 space-y-4">
+        <div className="bg-[#FCFCFD] dark:bg-[#121214] border border-stone-200 dark:border-zinc-800 rounded-xl p-5 space-y-4">
           <div className="flex items-center justify-between gap-3">
             <h3 className="text-sm font-semibold text-stone-900 dark:text-zinc-100">UUID v4</h3>
             <div className="flex items-center gap-2">
@@ -212,7 +212,7 @@ export const SecurityGenTool: React.FC = () => {
           </div>
         </div>
 
-        <div className="bg-white dark:bg-[#121214] border border-stone-200 dark:border-zinc-800 rounded-xl p-5 space-y-4">
+        <div className="bg-[#FCFCFD] dark:bg-[#121214] border border-stone-200 dark:border-zinc-800 rounded-xl p-5 space-y-4">
           <h3 className="text-sm font-semibold text-stone-900 dark:text-zinc-100">{tx('SHA-256 / SHA-512 Хеш')}</h3>
           <textarea
             value={hashInput}

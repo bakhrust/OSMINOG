@@ -98,7 +98,7 @@ export const FaviconGenTool: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 bg-white dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 rounded-2xl">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 bg-[#FCFCFD] dark:bg-[#16181E] border border-zinc-200 dark:border-zinc-800 rounded-[10px]">
         <div>
           <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
             {tx('Название для site.webmanifest')}
@@ -135,7 +135,7 @@ export const FaviconGenTool: React.FC = () => {
       />
 
       {icons.length > 0 && (
-        <div className="bg-white dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 rounded-2xl overflow-hidden">
+        <div className="bg-[#FCFCFD] dark:bg-[#16181E] border border-zinc-200 dark:border-zinc-800 rounded-[10px] overflow-hidden">
           <div className="px-4 py-3 border-b border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-3">
             <span className="text-xs text-zinc-600 dark:text-zinc-400">
               {tx('Сгенерировано размеров:')} <strong className="text-zinc-900 dark:text-zinc-100">{icons.length}</strong>

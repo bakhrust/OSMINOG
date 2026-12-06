@@ -129,7 +129,7 @@ export const ImageEditTool: React.FC<ImageEditToolProps> = ({ initialFiles }) =>
 
       {imgEl && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <div className="lg:col-span-8 bg-white dark:bg-[#121214] border border-stone-200 dark:border-zinc-800 rounded-xl p-4">
+          <div className="lg:col-span-8 bg-[#FCFCFD] dark:bg-[#121214] border border-stone-200 dark:border-zinc-800 rounded-xl p-4">
             <div className="flex items-center justify-between mb-3">
               <span className="text-xs font-medium text-stone-700 dark:text-zinc-300 truncate max-w-[260px]">
                 {file?.name}
@@ -143,7 +143,7 @@ export const ImageEditTool: React.FC<ImageEditToolProps> = ({ initialFiles }) =>
             </div>
           </div>
 
-          <div className="lg:col-span-4 bg-white dark:bg-[#121214] border border-stone-200 dark:border-zinc-800 rounded-xl p-4 space-y-5">
+          <div className="lg:col-span-4 bg-[#FCFCFD] dark:bg-[#121214] border border-stone-200 dark:border-zinc-800 rounded-xl p-4 space-y-5">
             <div>
               <p className="text-xs font-medium text-stone-700 dark:text-zinc-300 mb-2">{tx('Геометрия')}</p>
               <div className="grid grid-cols-4 gap-1.5">
@@ -206,7 +206,7 @@ export const ImageEditTool: React.FC<ImageEditToolProps> = ({ initialFiles }) =>
                     onClick={() => setAspect(val)}
                     className={`py-1.5 text-[11px] font-medium rounded transition-colors ${
                       aspect === val
-                        ? 'bg-white dark:bg-zinc-800 text-stone-900 dark:text-zinc-100 shadow-sm'
+                        ? 'bg-[#FCFCFD] dark:bg-zinc-800 text-stone-900 dark:text-zinc-100 shadow-sm'
                         : 'text-stone-600 dark:text-zinc-400'
                     }`}
                   >

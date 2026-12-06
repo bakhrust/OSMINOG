@@ -122,7 +122,7 @@ export const PdfToTextTool: React.FC = () => {
       )}
 
       {busy && (
-        <div className="p-6 text-center text-xs text-zinc-500 border border-zinc-200 dark:border-zinc-800 rounded-lg bg-white dark:bg-[#18181B]">
+        <div className="p-6 text-center text-xs text-zinc-500 border border-zinc-200 dark:border-zinc-800 rounded-lg bg-[#FCFCFD] dark:bg-[#16181E]">
           {tx('Извлечение текста из PDF...')}
         </div>
       )}
@@ -135,7 +135,7 @@ export const PdfToTextTool: React.FC = () => {
 
       {file && !busy && (
         <>
-          <div className="p-4 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181B] flex flex-wrap items-center justify-between gap-3">
+          <div className="p-4 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-[#FCFCFD] dark:bg-[#16181E] flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
               <FileText className="w-5 h-5 text-rose-500 shrink-0" />
               <div className="min-w-0">
@@ -191,14 +191,14 @@ export const PdfToTextTool: React.FC = () => {
             </div>
           </div>
 
-          <div className="p-4 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181B] space-y-3">
+          <div className="p-4 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-[#FCFCFD] dark:bg-[#16181E] space-y-3">
             <div className="flex flex-wrap items-center gap-4 text-xs text-zinc-600 dark:text-zinc-300">
               <label className="inline-flex items-center gap-2 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={joinBrokenLines}
                   onChange={(e) => setJoinBrokenLines(e.target.checked)}
-                  className="accent-[#EA580C]"
+                  className="accent-[#1D4ED8] dark:accent-[#3B82F6]"
                 />
                 <span>{tx('Склеивать разорванные строки')}</span>
               </label>
@@ -207,7 +207,7 @@ export const PdfToTextTool: React.FC = () => {
                   type="checkbox"
                   checked={includeHeaders}
                   onChange={(e) => setIncludeHeaders(e.target.checked)}
-                  className="accent-[#EA580C]"
+                  className="accent-[#1D4ED8] dark:accent-[#3B82F6]"
                 />
                 <span>{tx('Показывать номера страниц')}</span>
               </label>

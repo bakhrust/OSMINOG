@@ -109,7 +109,7 @@ export const PdfProtectTool: React.FC = () => {
 
   return (
     <div className="space-y-5">
-      <div className="inline-flex p-1 rounded-xl bg-zinc-100 dark:bg-[#13151A] border border-zinc-200 dark:border-zinc-800 gap-1">
+      <div className="inline-flex p-1 rounded-xl bg-zinc-100 dark:bg-[#16181E] border border-zinc-200 dark:border-zinc-800 gap-1">
         <button
           type="button"
           onClick={() => {
@@ -119,7 +119,7 @@ export const PdfProtectTool: React.FC = () => {
           }}
           className={`inline-flex items-center gap-2 px-4 py-2 text-xs font-medium rounded-lg transition-colors ${
             mode === 'lock'
-              ? 'bg-white dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 shadow-xs'
+              ? 'bg-[#FCFCFD] dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 shadow-xs'
               : 'text-zinc-600 dark:text-zinc-400'
           }`}
         >
@@ -135,7 +135,7 @@ export const PdfProtectTool: React.FC = () => {
           }}
           className={`inline-flex items-center gap-2 px-4 py-2 text-xs font-medium rounded-lg transition-colors ${
             mode === 'unlock'
-              ? 'bg-white dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 shadow-xs'
+              ? 'bg-[#FCFCFD] dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 shadow-xs'
               : 'text-zinc-600 dark:text-zinc-400'
           }`}
         >
@@ -153,7 +153,7 @@ export const PdfProtectTool: React.FC = () => {
       />
 
       {file && (
-        <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#13151A] p-5 space-y-4">
+        <div className="rounded-[10px] border border-zinc-200 dark:border-zinc-800 bg-[#FCFCFD] dark:bg-[#16181E] p-5 space-y-4">
           <div className="flex items-center justify-between gap-3 text-xs border-b border-zinc-200 dark:border-zinc-800 pb-3">
             <span className="font-semibold text-zinc-900 dark:text-zinc-100 truncate">{file.name}</span>
             <span className="font-mono text-zinc-500 shrink-0 tabular-nums">{formatBytes(file.size)}</span>
@@ -170,7 +170,7 @@ export const PdfProtectTool: React.FC = () => {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full ps-3 pe-10 py-2.5 text-sm bg-zinc-50 dark:bg-[#0B0C0F] border border-zinc-200 dark:border-zinc-700 rounded-xl focus:outline-none focus:border-[#EA580C]"
+                  className="w-full ps-3 pe-10 py-2.5 text-sm bg-zinc-50 dark:bg-[#101114] border border-zinc-200 dark:border-zinc-700 rounded-xl focus:outline-none focus:border-[#1D4ED8] dark:focus:border-[#3B82F6]"
                 />
                 <button
                   type="button"
@@ -193,7 +193,7 @@ export const PdfProtectTool: React.FC = () => {
                   value={ownerPassword}
                   onChange={(e) => setOwnerPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full px-3 py-2.5 text-sm bg-zinc-50 dark:bg-[#0B0C0F] border border-zinc-200 dark:border-zinc-700 rounded-xl focus:outline-none focus:border-[#EA580C]"
+                  className="w-full px-3 py-2.5 text-sm bg-zinc-50 dark:bg-[#101114] border border-zinc-200 dark:border-zinc-700 rounded-xl focus:outline-none focus:border-[#1D4ED8] dark:focus:border-[#3B82F6]"
                 />
               </label>
             )}
@@ -215,7 +215,7 @@ export const PdfProtectTool: React.FC = () => {
             type="button"
             disabled={busy || !password.trim()}
             onClick={handleProcess}
-            className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold text-white bg-[#EA580C] hover:bg-[#DC4C06] disabled:opacity-45 rounded-xl transition-colors"
+            className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold text-white bg-[#1D4ED8] hover:bg-[#1E40AF] dark:bg-[#3B82F6] dark:hover:bg-[#2563EB] disabled:opacity-45 rounded-xl transition-colors"
           >
             <Download className="w-4 h-4" />
             <span>

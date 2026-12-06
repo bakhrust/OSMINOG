@@ -2,7 +2,18 @@ import { CATEGORY_LABELS, getToolText, ToolCategory, ToolDefinition, ToolId, TOO
 import { SEO_TOOL_ALIASES } from './seoRoutes';
 import { Lang, T } from './i18n';
 
-const CATEGORY_SET = new Set<string>(['images', 'pdf', 'office', 'dev', 'design']);
+const CATEGORY_SET = new Set<string>([
+  'images',
+  'video',
+  'audio',
+  'pdf',
+  'office',
+  'business',
+  'text',
+  'security',
+  'dev',
+  'design',
+]);
 const TOOL_SET = new Set<string>(TOOLS.map((t) => t.id));
 
 export function resolveRouteFromLocation(

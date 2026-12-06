@@ -134,14 +134,14 @@ export const CsvJsonTool: React.FC = () => {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 p-3 bg-white dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 rounded-2xl">
+      <div className="flex flex-wrap items-center justify-between gap-3 p-3 bg-[#FCFCFD] dark:bg-[#16181E] border border-zinc-200 dark:border-zinc-800 rounded-[10px]">
         <div className="inline-flex p-1 bg-zinc-100 dark:bg-zinc-900 rounded-xl">
           <button
             type="button"
             onClick={() => switchDirection('csv2json')}
             className={`px-3.5 py-1.5 text-xs font-medium rounded-lg transition-colors ${
               direction === 'csv2json'
-                ? 'bg-white dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 shadow-xs'
+                ? 'bg-[#FCFCFD] dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 shadow-xs'
                 : 'text-zinc-600 dark:text-zinc-400'
             }`}
           >
@@ -152,7 +152,7 @@ export const CsvJsonTool: React.FC = () => {
             onClick={() => switchDirection('json2csv')}
             className={`px-3.5 py-1.5 text-xs font-medium rounded-lg transition-colors ${
               direction === 'json2csv'
-                ? 'bg-white dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 shadow-xs'
+                ? 'bg-[#FCFCFD] dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 shadow-xs'
                 : 'text-zinc-600 dark:text-zinc-400'
             }`}
           >
@@ -175,7 +175,7 @@ export const CsvJsonTool: React.FC = () => {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className="bg-white dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 rounded-2xl overflow-hidden">
+        <div className="bg-[#FCFCFD] dark:bg-[#16181E] border border-zinc-200 dark:border-zinc-800 rounded-[10px] overflow-hidden">
           <div className="px-4 py-2.5 border-b border-zinc-200 dark:border-zinc-800 text-xs font-medium text-zinc-700 dark:text-zinc-300">
             {direction === 'csv2json' ? tx('Входной CSV') : tx('Входной JSON массив')}
           </div>
@@ -189,7 +189,7 @@ export const CsvJsonTool: React.FC = () => {
           />
         </div>
 
-        <div className="bg-white dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 rounded-2xl overflow-hidden">
+        <div className="bg-[#FCFCFD] dark:bg-[#16181E] border border-zinc-200 dark:border-zinc-800 rounded-[10px] overflow-hidden">
           <div className="px-4 py-2 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between">
             <span className="text-xs font-medium text-zinc-700 dark:text-zinc-300">
               {direction === 'csv2json' ? tx('Результат JSON') : tx('Результат CSV')}
@@ -234,7 +234,7 @@ export const CsvJsonTool: React.FC = () => {
       </div>
 
       {result.ok && result.rows.length > 0 && (
-        <div className="bg-white dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 rounded-2xl overflow-x-auto">
+        <div className="bg-[#FCFCFD] dark:bg-[#16181E] border border-zinc-200 dark:border-zinc-800 rounded-[10px] overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
             <thead>
               <tr className="border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/60">

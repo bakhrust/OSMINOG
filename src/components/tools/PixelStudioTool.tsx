@@ -240,7 +240,7 @@ export const PixelStudioTool: React.FC<PixelStudioToolProps> = ({ initialFiles }
           onClick={() => setTab('pixelate')}
           className={`px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors ${
             tab === 'pixelate'
-              ? 'bg-white dark:bg-zinc-800 text-stone-900 dark:text-zinc-100 shadow-sm'
+              ? 'bg-[#FCFCFD] dark:bg-zinc-800 text-stone-900 dark:text-zinc-100 shadow-sm'
               : 'text-stone-600 dark:text-zinc-400'
           }`}
         >
@@ -251,7 +251,7 @@ export const PixelStudioTool: React.FC<PixelStudioToolProps> = ({ initialFiles }
           onClick={() => setTab('draw')}
           className={`px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors ${
             tab === 'draw'
-              ? 'bg-white dark:bg-zinc-800 text-stone-900 dark:text-zinc-100 shadow-sm'
+              ? 'bg-[#FCFCFD] dark:bg-zinc-800 text-stone-900 dark:text-zinc-100 shadow-sm'
               : 'text-stone-600 dark:text-zinc-400'
           }`}
         >
@@ -271,7 +271,7 @@ export const PixelStudioTool: React.FC<PixelStudioToolProps> = ({ initialFiles }
 
           {imgEl && (
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-              <div className="lg:col-span-8 bg-white dark:bg-[#16181D] border border-stone-200 dark:border-zinc-800 rounded-xl p-4">
+              <div className="lg:col-span-8 bg-[#FCFCFD] dark:bg-[#16181D] border border-stone-200 dark:border-zinc-800 rounded-xl p-4">
                 <div className="flex items-center justify-between mb-3">
                   <span className="text-xs font-medium truncate max-w-[260px]">{file?.name}</span>
                   <span className="text-xs font-mono text-stone-500 dark:text-zinc-400 tabular-nums">
@@ -283,7 +283,7 @@ export const PixelStudioTool: React.FC<PixelStudioToolProps> = ({ initialFiles }
                 </div>
               </div>
 
-              <div className="lg:col-span-4 bg-white dark:bg-[#16181D] border border-stone-200 dark:border-zinc-800 rounded-xl p-4 space-y-5">
+              <div className="lg:col-span-4 bg-[#FCFCFD] dark:bg-[#16181D] border border-stone-200 dark:border-zinc-800 rounded-xl p-4 space-y-5">
                 <div>
                   <div className="flex justify-between text-xs font-medium mb-2">
                     <span>{tx('Размер пикселя')}</span>
@@ -357,7 +357,7 @@ export const PixelStudioTool: React.FC<PixelStudioToolProps> = ({ initialFiles }
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <div className="lg:col-span-7 bg-white dark:bg-[#16181D] border border-stone-200 dark:border-zinc-800 rounded-xl p-5 flex justify-center">
+          <div className="lg:col-span-7 bg-[#FCFCFD] dark:bg-[#16181D] border border-stone-200 dark:border-zinc-800 rounded-xl p-5 flex justify-center">
             <div
               className="grid grid-cols-16 border border-stone-300 dark:border-zinc-700 rounded-lg overflow-hidden checker-bg select-none touch-none"
               style={{ width: 'min(100%, 400px)', aspectRatio: '1 / 1' }}
@@ -380,7 +380,7 @@ export const PixelStudioTool: React.FC<PixelStudioToolProps> = ({ initialFiles }
             </div>
           </div>
 
-          <div className="lg:col-span-5 bg-white dark:bg-[#16181D] border border-stone-200 dark:border-zinc-800 rounded-xl p-5 space-y-5">
+          <div className="lg:col-span-5 bg-[#FCFCFD] dark:bg-[#16181D] border border-stone-200 dark:border-zinc-800 rounded-xl p-5 space-y-5">
             <div>
               <p className="text-xs font-medium mb-2.5">{tx('Палитра кисти')}</p>
               <div className="grid grid-cols-8 gap-2">
@@ -461,7 +461,7 @@ export const PixelStudioTool: React.FC<PixelStudioToolProps> = ({ initialFiles }
               <button
                 type="button"
                 onClick={downloadSpriteSvg}
-                className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 text-xs font-medium bg-white dark:bg-zinc-900 border border-stone-200 dark:border-zinc-700 hover:bg-stone-50 dark:hover:bg-zinc-800 rounded-lg transition-colors"
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 text-xs font-medium bg-[#FCFCFD] dark:bg-zinc-900 border border-stone-200 dark:border-zinc-700 hover:bg-stone-50 dark:hover:bg-zinc-800 rounded-lg transition-colors"
               >
                 <Download className="w-3.5 h-3.5" />
                 {tx('SVG Вектор')}

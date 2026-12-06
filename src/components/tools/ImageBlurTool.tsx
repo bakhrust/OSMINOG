@@ -145,7 +145,7 @@ export const ImageBlurTool: React.FC = () => {
 
       {file && imgEl && (
         <>
-          <div className="p-4 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181B] flex flex-wrap items-center justify-between gap-3">
+          <div className="p-4 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-[#FCFCFD] dark:bg-[#16181E] flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-3">
               <div className="inline-flex p-1 bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-md">
                 {(
@@ -161,7 +161,7 @@ export const ImageBlurTool: React.FC = () => {
                     onClick={() => setActiveMode(m)}
                     className={`px-3 min-h-[34px] text-xs font-medium rounded ${
                       activeMode === m
-                        ? 'bg-white dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 border border-zinc-200 dark:border-zinc-700'
+                        ? 'bg-[#FCFCFD] dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 border border-zinc-200 dark:border-zinc-700'
                         : 'text-zinc-600 dark:text-zinc-400'
                     }`}
                   >
@@ -179,7 +179,7 @@ export const ImageBlurTool: React.FC = () => {
                     max={40}
                     value={strength}
                     onChange={(e) => setStrength(Number(e.target.value))}
-                    className="w-28 accent-[#EA580C]"
+                    className="w-28 accent-[#1D4ED8] dark:accent-[#3B82F6]"
                   />
                 </label>
               )}

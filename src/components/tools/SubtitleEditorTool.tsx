@@ -100,7 +100,7 @@ export const SubtitleEditorTool: React.FC = () => {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#13151A]">
+      <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-[10px] border border-zinc-200 dark:border-zinc-800 bg-[#FCFCFD] dark:bg-[#16181E]">
         <div className="flex flex-wrap items-center gap-3 text-xs">
           <label className="inline-flex items-center gap-1.5 px-3 py-1.5 font-medium border border-zinc-200 dark:border-zinc-700 rounded-xl cursor-pointer hover:bg-zinc-50 dark:hover:bg-zinc-800">
             <Upload className="w-3.5 h-3.5" />
@@ -116,12 +116,12 @@ export const SubtitleEditorTool: React.FC = () => {
               step={100}
               value={shiftMs}
               onChange={(e) => setShiftMs(Number(e.target.value) || 0)}
-              className="w-24 px-2.5 py-1 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-[#0B0C0F] font-mono"
+              className="w-24 px-2.5 py-1 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-[#101114] font-mono"
             />
           </label>
         </div>
 
-        <div className="flex items-center gap-1 p-1 rounded-xl bg-zinc-100 dark:bg-[#0B0C0F]">
+        <div className="flex items-center gap-1 p-1 rounded-xl bg-zinc-100 dark:bg-[#101114]">
           {(['srt', 'vtt', 'txt'] as const).map((fmt) => (
             <button
               key={fmt}
@@ -129,7 +129,7 @@ export const SubtitleEditorTool: React.FC = () => {
               onClick={() => setOutFormat(fmt)}
               className={`px-3 py-1 text-xs font-medium uppercase rounded-lg transition-colors ${
                 outFormat === fmt
-                  ? 'bg-white dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 shadow-xs'
+                  ? 'bg-[#FCFCFD] dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 shadow-xs'
                   : 'text-zinc-500 dark:text-zinc-400'
               }`}
             >
@@ -140,7 +140,7 @@ export const SubtitleEditorTool: React.FC = () => {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#13151A] overflow-hidden flex flex-col">
+        <div className="rounded-[10px] border border-zinc-200 dark:border-zinc-800 bg-[#FCFCFD] dark:bg-[#16181E] overflow-hidden flex flex-col">
           <div className="px-4 py-2.5 border-b border-zinc-200 dark:border-zinc-800 text-xs font-medium text-zinc-700 dark:text-zinc-300">
             {tx('Исходные субтитры (SRT / VTT)')}
           </div>
@@ -152,7 +152,7 @@ export const SubtitleEditorTool: React.FC = () => {
           />
         </div>
 
-        <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#13151A] overflow-hidden flex flex-col">
+        <div className="rounded-[10px] border border-zinc-200 dark:border-zinc-800 bg-[#FCFCFD] dark:bg-[#16181E] overflow-hidden flex flex-col">
           <div className="px-4 py-2 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between">
             <span className="text-xs font-medium text-zinc-700 dark:text-zinc-300 uppercase">
               {tx('Результат')} ({outFormat})
@@ -169,7 +169,7 @@ export const SubtitleEditorTool: React.FC = () => {
               <button
                 type="button"
                 onClick={() => downloadText(output, `subtitles.${outFormat}`)}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-white bg-[#EA580C] hover:bg-[#DC4C06] rounded-lg"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-white bg-[#1D4ED8] hover:bg-[#1E40AF] dark:bg-[#3B82F6] dark:hover:bg-[#2563EB] rounded-lg"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>{tx('Скачать')}</span>

@@ -236,7 +236,7 @@ export const ImageCompressTool: React.FC<ImageCompressToolProps> = ({ initialFil
   return (
     <div className="space-y-6">
       {/* Controls bar */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 p-4 bg-white dark:bg-[#121214] border border-stone-200 dark:border-zinc-800 rounded-xl">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 p-4 bg-[#FCFCFD] dark:bg-[#121214] border border-stone-200 dark:border-zinc-800 rounded-xl">
         <div>
           <div className="flex items-center justify-between text-xs font-medium text-stone-700 dark:text-zinc-300 mb-2">
             <span>{tx('Качество сжатия')}</span>
@@ -289,7 +289,7 @@ export const ImageCompressTool: React.FC<ImageCompressToolProps> = ({ initialFil
                 onClick={() => setFormat(val)}
                 className={`py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
                   format === val
-                    ? 'bg-white dark:bg-zinc-800 text-stone-900 dark:text-zinc-100 shadow-sm'
+                    ? 'bg-[#FCFCFD] dark:bg-zinc-800 text-stone-900 dark:text-zinc-100 shadow-sm'
                     : 'text-stone-600 dark:text-zinc-400 hover:text-stone-900 dark:hover:text-zinc-200'
                 }`}
               >
@@ -312,7 +312,7 @@ export const ImageCompressTool: React.FC<ImageCompressToolProps> = ({ initialFil
       {items.length > 0 && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* File list */}
-          <div className="lg:col-span-7 bg-white dark:bg-[#121214] border border-stone-200 dark:border-zinc-800 rounded-xl overflow-hidden">
+          <div className="lg:col-span-7 bg-[#FCFCFD] dark:bg-[#121214] border border-stone-200 dark:border-zinc-800 rounded-xl overflow-hidden">
             <div className="px-4 py-3 border-b border-stone-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-3">
               <div className="text-xs text-stone-600 dark:text-zinc-400 tabular-nums">
                 {tx('Файлов:')} <span className="font-medium text-stone-900 dark:text-zinc-100">{items.length}</span>
@@ -406,7 +406,7 @@ export const ImageCompressTool: React.FC<ImageCompressToolProps> = ({ initialFil
           </div>
 
           {/* Interactive Before / After comparison */}
-          <div className="lg:col-span-5 bg-white dark:bg-[#121214] border border-stone-200 dark:border-zinc-800 rounded-xl p-4">
+          <div className="lg:col-span-5 bg-[#FCFCFD] dark:bg-[#121214] border border-stone-200 dark:border-zinc-800 rounded-xl p-4">
             <div className="flex items-center justify-between mb-3">
               <span className="text-xs font-medium text-stone-900 dark:text-zinc-100">{tx('Сравнение До / После')}</span>
               {activePreview && (

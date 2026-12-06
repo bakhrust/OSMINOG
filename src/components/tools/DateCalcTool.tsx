@@ -162,7 +162,7 @@ export const DateCalcTool: React.FC = () => {
             onClick={() => setTab(item.id)}
             className={`px-3.5 min-h-[38px] text-xs font-medium rounded-md transition-colors ${
               tab === item.id
-                ? 'bg-white dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 border border-zinc-200 dark:border-zinc-700'
+                ? 'bg-[#FCFCFD] dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 border border-zinc-200 dark:border-zinc-700'
                 : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-200'
             }`}
           >
@@ -172,7 +172,7 @@ export const DateCalcTool: React.FC = () => {
       </div>
 
       {tab === 'diff' && (
-        <div className="p-4 sm:p-5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181B] space-y-5">
+        <div className="p-4 sm:p-5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-[#FCFCFD] dark:bg-[#16181E] space-y-5">
           <div className="flex flex-wrap items-end gap-4">
             <label className="space-y-1.5">
               <span className="text-xs font-medium text-zinc-600 dark:text-zinc-300 block">{tx('Начальная дата')}</span>
@@ -197,7 +197,7 @@ export const DateCalcTool: React.FC = () => {
                 type="checkbox"
                 checked={inclusive}
                 onChange={(e) => setInclusive(e.target.checked)}
-                className="accent-[#EA580C]"
+                className="accent-[#1D4ED8] dark:accent-[#3B82F6]"
               />
               <span>{tx('Включая конечный день')}</span>
             </label>
@@ -225,7 +225,7 @@ export const DateCalcTool: React.FC = () => {
       )}
 
       {tab === 'shift' && (
-        <div className="p-4 sm:p-5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181B] space-y-5">
+        <div className="p-4 sm:p-5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-[#FCFCFD] dark:bg-[#16181E] space-y-5">
           <div className="flex flex-wrap items-end gap-3">
             <label className="space-y-1.5">
               <span className="text-xs font-medium text-zinc-600 dark:text-zinc-300 block">{tx('От даты')}</span>
@@ -255,7 +255,7 @@ export const DateCalcTool: React.FC = () => {
                 onClick={() => setDeltaMode('work')}
                 className={`px-3 text-xs font-medium rounded ${
                   deltaMode === 'work'
-                    ? 'bg-white dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 border border-zinc-200 dark:border-zinc-700'
+                    ? 'bg-[#FCFCFD] dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 border border-zinc-200 dark:border-zinc-700'
                     : 'text-zinc-600 dark:text-zinc-400'
                 }`}
               >
@@ -266,7 +266,7 @@ export const DateCalcTool: React.FC = () => {
                 onClick={() => setDeltaMode('calendar')}
                 className={`px-3 text-xs font-medium rounded ${
                   deltaMode === 'calendar'
-                    ? 'bg-white dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 border border-zinc-200 dark:border-zinc-700'
+                    ? 'bg-[#FCFCFD] dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 border border-zinc-200 dark:border-zinc-700'
                     : 'text-zinc-600 dark:text-zinc-400'
                 }`}
               >
@@ -291,7 +291,7 @@ export const DateCalcTool: React.FC = () => {
       )}
 
       {tab === 'zones' && (
-        <div className="p-4 sm:p-5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181B] space-y-4">
+        <div className="p-4 sm:p-5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-[#FCFCFD] dark:bg-[#16181E] space-y-4">
           <div className="flex flex-wrap items-end gap-3">
             <label className="space-y-1.5">
               <span className="text-xs font-medium text-zinc-600 dark:text-zinc-300 block">{tx('Время')}</span>

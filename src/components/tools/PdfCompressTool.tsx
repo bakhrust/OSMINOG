@@ -124,7 +124,7 @@ export const PdfCompressTool: React.FC = () => {
 
       {file && (
         <>
-          <div className="p-4 sm:p-5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181B] space-y-4">
+          <div className="p-4 sm:p-5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-[#FCFCFD] dark:bg-[#16181E] space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
                 <FileText className="w-5 h-5 text-rose-500 shrink-0" />
@@ -217,7 +217,7 @@ export const PdfCompressTool: React.FC = () => {
                     setJpegQuality(Number(e.target.value));
                     setResultBlob(null);
                   }}
-                  className="w-full accent-[#EA580C]"
+                  className="w-full accent-[#1D4ED8] dark:accent-[#3B82F6]"
                 />
               </label>
 
@@ -236,14 +236,14 @@ export const PdfCompressTool: React.FC = () => {
                     setRenderScale(Number(e.target.value));
                     setResultBlob(null);
                   }}
-                  className="w-full accent-[#EA580C]"
+                  className="w-full accent-[#1D4ED8] dark:accent-[#3B82F6]"
                 />
               </label>
             </div>
           </div>
 
           {resultBlob && (
-            <div className="p-4 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181B] flex flex-wrap items-center justify-between gap-4">
+            <div className="p-4 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-[#FCFCFD] dark:bg-[#16181E] flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-center gap-6 text-xs tabular-nums">
                 <div>
                   <span className="text-zinc-500 block">{tx('Было')}</span>

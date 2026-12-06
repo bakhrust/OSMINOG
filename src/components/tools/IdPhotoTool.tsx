@@ -253,7 +253,7 @@ export const IdPhotoTool: React.FC = () => {
 
       {img && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          <div className="lg:col-span-5 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#13151A] p-5 flex flex-col items-center justify-center gap-4">
+          <div className="lg:col-span-5 rounded-[10px] border border-zinc-200 dark:border-zinc-800 bg-[#FCFCFD] dark:bg-[#16181E] p-5 flex flex-col items-center justify-center gap-4">
             <div className="checker-bg p-3 rounded-xl border border-zinc-200 dark:border-zinc-800">
               <canvas
                 ref={previewCanvasRef}
@@ -265,16 +265,16 @@ export const IdPhotoTool: React.FC = () => {
                 type="checkbox"
                 checked={showGuide}
                 onChange={(e) => setShowGuide(e.target.checked)}
-                className="accent-[#EA580C]"
+                className="accent-[#1D4ED8] dark:accent-[#3B82F6]"
               />
               <span>{tx('Показывать разметку для лица')}</span>
             </label>
           </div>
 
-          <div className="lg:col-span-7 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#13151A] p-5 space-y-5">
+          <div className="lg:col-span-7 rounded-[10px] border border-zinc-200 dark:border-zinc-800 bg-[#FCFCFD] dark:bg-[#16181E] p-5 space-y-5">
             <div className="space-y-2">
               <label className="text-xs font-semibold text-zinc-900 dark:text-zinc-100 flex items-center gap-1.5">
-                <UserCheck className="w-3.5 h-3.5 text-[#EA580C]" />
+                <UserCheck className="w-3.5 h-3.5 text-[#1D4ED8] dark:text-[#60A5FA]" />
                 {tx('Формат документа')}
               </label>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -285,8 +285,8 @@ export const IdPhotoTool: React.FC = () => {
                     onClick={() => setPresetId(p.id)}
                     className={`px-3 py-2 text-xs font-medium rounded-xl border text-start transition-colors ${
                       presetId === p.id
-                        ? 'bg-orange-50 border-[#EA580C] text-[#EA580C] dark:bg-orange-950/30 dark:text-orange-400'
-                        : 'bg-zinc-50 dark:bg-[#0B0C0F] border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300'
+                        ? 'bg-[#EEF3FE] border-[#1D4ED8] text-[#1D4ED8] dark:bg-[#17223B] dark:border-[#3B82F6] dark:text-[#60A5FA]'
+                        : 'bg-zinc-50 dark:bg-[#101114] border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300'
                     }`}
                   >
                     {tx(p.label)}
@@ -315,7 +315,7 @@ export const IdPhotoTool: React.FC = () => {
                     className={`px-3 py-2 text-xs font-medium rounded-xl border transition-colors ${
                       bgMode === val
                         ? 'bg-zinc-950 text-white dark:bg-zinc-100 dark:text-zinc-950 border-transparent'
-                        : 'bg-zinc-50 dark:bg-[#0B0C0F] border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300'
+                        : 'bg-zinc-50 dark:bg-[#101114] border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300'
                     }`}
                   >
                     {tx(label)}
@@ -337,7 +337,7 @@ export const IdPhotoTool: React.FC = () => {
                   step={0.02}
                   value={zoom}
                   onChange={(e) => setZoom(Number(e.target.value))}
-                  className="w-full accent-[#EA580C]"
+                  className="w-full accent-[#1D4ED8] dark:accent-[#3B82F6]"
                 />
               </label>
 
@@ -353,7 +353,7 @@ export const IdPhotoTool: React.FC = () => {
                   step={1}
                   value={brightness}
                   onChange={(e) => setBrightness(Number(e.target.value))}
-                  className="w-full accent-[#EA580C]"
+                  className="w-full accent-[#1D4ED8] dark:accent-[#3B82F6]"
                 />
               </label>
 
@@ -369,7 +369,7 @@ export const IdPhotoTool: React.FC = () => {
                   step={1}
                   value={offsetX}
                   onChange={(e) => setOffsetX(Number(e.target.value))}
-                  className="w-full accent-[#EA580C]"
+                  className="w-full accent-[#1D4ED8] dark:accent-[#3B82F6]"
                 />
               </label>
 
@@ -385,7 +385,7 @@ export const IdPhotoTool: React.FC = () => {
                   step={1}
                   value={offsetY}
                   onChange={(e) => setOffsetY(Number(e.target.value))}
-                  className="w-full accent-[#EA580C]"
+                  className="w-full accent-[#1D4ED8] dark:accent-[#3B82F6]"
                 />
               </label>
             </div>
@@ -394,7 +394,7 @@ export const IdPhotoTool: React.FC = () => {
               <button
                 type="button"
                 onClick={downloadSingle}
-                className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-white bg-[#EA580C] hover:bg-[#DC4C06] rounded-xl transition-colors"
+                className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-white bg-[#1D4ED8] hover:bg-[#1E40AF] dark:bg-[#3B82F6] dark:hover:bg-[#2563EB] rounded-xl transition-colors"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>{tx('Скачать фото')}</span>

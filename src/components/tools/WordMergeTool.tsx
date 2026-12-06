@@ -160,7 +160,7 @@ export const WordMergeTool: React.FC = () => {
 
       {docs.length > 0 && (
         <>
-          <div className="p-4 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181B] flex flex-wrap items-center justify-between gap-3">
+          <div className="p-4 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-[#FCFCFD] dark:bg-[#16181E] flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2.5">
               <input
                 type="text"
@@ -191,7 +191,7 @@ export const WordMergeTool: React.FC = () => {
             </button>
           </div>
 
-          <div className="border border-zinc-200 dark:border-zinc-800 rounded-lg bg-white dark:bg-[#18181B] divide-y divide-zinc-200 dark:divide-zinc-800">
+          <div className="border border-zinc-200 dark:border-zinc-800 rounded-lg bg-[#FCFCFD] dark:bg-[#16181E] divide-y divide-zinc-200 dark:divide-zinc-800">
             {docs.map((item, idx) => (
               <div key={item.id} className="p-3.5 flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">

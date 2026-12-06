@@ -73,7 +73,7 @@ export const WordReaderTool: React.FC = () => {
       {parsed && file && (
         <div className="space-y-4">
           {/* Stats & actions bar */}
-          <div className="bg-white dark:bg-[#13131A] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
+          <div className="bg-[#FCFCFD] dark:bg-[#16181E] border border-zinc-200 dark:border-zinc-800 rounded-[10px] p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-3 min-w-0">
               <FileText className="w-5 h-5 text-[#2563EB] shrink-0" />
               <div className="min-w-0">
@@ -131,7 +131,7 @@ export const WordReaderTool: React.FC = () => {
                 onClick={() => setTab(t)}
                 className={`px-3.5 min-h-[38px] text-xs font-medium rounded-lg transition-colors ${
                   tab === t
-                    ? 'bg-white dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 shadow-xs'
+                    ? 'bg-[#FCFCFD] dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 shadow-xs'
                     : 'text-zinc-600 dark:text-zinc-400'
                 }`}
               >
@@ -141,7 +141,7 @@ export const WordReaderTool: React.FC = () => {
           </div>
 
           {tab === 'preview' && (
-            <div className="bg-white dark:bg-[#13131A] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 sm:p-8 space-y-4">
+            <div className="bg-[#FCFCFD] dark:bg-[#16181E] border border-zinc-200 dark:border-zinc-800 rounded-[10px] p-6 sm:p-8 space-y-4">
               {parsed.blocks.length === 0 ? (
                 <p className="text-sm text-zinc-500">{tx('Текстовые блоки не обнаружены.')}</p>
               ) : (
@@ -210,7 +210,7 @@ export const WordReaderTool: React.FC = () => {
           )}
 
           {tab === 'text' && (
-            <div className="bg-white dark:bg-[#13131A] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4">
+            <div className="bg-[#FCFCFD] dark:bg-[#16181E] border border-zinc-200 dark:border-zinc-800 rounded-[10px] p-4">
               <textarea
                 readOnly
                 value={parsed.plainText}
@@ -221,7 +221,7 @@ export const WordReaderTool: React.FC = () => {
           )}
 
           {tab === 'media' && (
-            <div className="bg-white dark:bg-[#13131A] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 space-y-4">
+            <div className="bg-[#FCFCFD] dark:bg-[#16181E] border border-zinc-200 dark:border-zinc-800 rounded-[10px] p-5 space-y-4">
               {parsed.media.length === 0 ? (
                 <p className="text-sm text-zinc-500 text-center py-8">
                   {tx('В этом документе нет встроенных изображений.')}

@@ -183,7 +183,7 @@ export const TextToPdfTool: React.FC = () => {
 
   return (
     <div className="space-y-4">
-      <div className="bg-white dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+      <div className="bg-[#FCFCFD] dark:bg-[#16181E] border border-zinc-200 dark:border-zinc-800 rounded-[10px] p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-3">
           <input
             type="text"
@@ -201,7 +201,7 @@ export const TextToPdfTool: React.FC = () => {
                 onClick={() => setPageSize(fmt)}
                 className={`px-3 min-h-[34px] text-xs font-medium uppercase rounded-lg transition-colors ${
                   pageSize === fmt
-                    ? 'bg-white dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 shadow-xs'
+                    ? 'bg-[#FCFCFD] dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 shadow-xs'
                     : 'text-zinc-500'
                 }`}
               >
@@ -223,7 +223,7 @@ export const TextToPdfTool: React.FC = () => {
                 onClick={() => setFontStyle(st)}
                 className={`px-3 min-h-[34px] text-xs font-medium rounded-lg transition-colors ${
                   fontStyle === st
-                    ? 'bg-white dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 shadow-xs'
+                    ? 'bg-[#FCFCFD] dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 shadow-xs'
                     : 'text-zinc-500'
                 }`}
               >
@@ -259,7 +259,7 @@ export const TextToPdfTool: React.FC = () => {
         </button>
       </div>
 
-      <div className="bg-white dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 sm:p-5">
+      <div className="bg-[#FCFCFD] dark:bg-[#16181E] border border-zinc-200 dark:border-zinc-800 rounded-[10px] p-4 sm:p-5">
         <textarea
           value={content}
           onChange={(e) => {

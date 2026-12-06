@@ -44,7 +44,7 @@ export const SvgMinifierTool: React.FC = () => {
 
   return (
     <div className="space-y-5">
-      <div className="bg-white dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 space-y-4">
+      <div className="bg-[#FCFCFD] dark:bg-[#16181E] border border-zinc-200 dark:border-zinc-800 rounded-[10px] p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <label className="text-xs font-medium text-zinc-700 dark:text-zinc-300">
             {tx('SVG исходник')}
@@ -64,7 +64,7 @@ export const SvgMinifierTool: React.FC = () => {
             <button
               type="button"
               onClick={() => downloadText(minified, 'icon-min.svg', 'image/svg+xml;charset=utf-8')}
-              className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-white bg-[#EA580C] hover:bg-[#DC4C06] rounded-lg transition-colors"
+              className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-white bg-[#1D4ED8] hover:bg-[#1E40AF] dark:bg-[#3B82F6] dark:hover:bg-[#2563EB] rounded-lg transition-colors"
             >
               <Download className="w-3.5 h-3.5" />
               {tx('Скачать .svg')}
@@ -78,7 +78,7 @@ export const SvgMinifierTool: React.FC = () => {
             onChange={(e) => setInput(e.target.value)}
             rows={12}
             placeholder={tx('Вставьте SVG-код здесь...')}
-            className="w-full p-3 font-mono text-xs bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-xl resize-none focus:outline-none focus:ring-2 focus:ring-[#EA580C]"
+            className="w-full p-3 font-mono text-xs bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-xl resize-none focus:outline-none focus:ring-2 focus:ring-[#1D4ED8] dark:ring-[#3B82F6]"
           />
           <textarea
             readOnly
@@ -90,10 +90,10 @@ export const SvgMinifierTool: React.FC = () => {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="bg-white dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 space-y-2">
+        <div className="bg-[#FCFCFD] dark:bg-[#16181E] border border-zinc-200 dark:border-zinc-800 rounded-[10px] p-4 space-y-2">
           <div className="flex items-center justify-between text-xs font-medium text-zinc-600 dark:text-zinc-400">
             <span>CSS Background Snippet</span>
-            <button type="button" onClick={() => handleCopy(cssSnippet)} className="hover:text-[#EA580C]">
+            <button type="button" onClick={() => handleCopy(cssSnippet)} className="hover:text-[#1D4ED8] dark:hover:text-[#60A5FA]">
               {tx('Копировать')}
             </button>
           </div>
@@ -104,10 +104,10 @@ export const SvgMinifierTool: React.FC = () => {
           />
         </div>
 
-        <div className="bg-white dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 space-y-2">
+        <div className="bg-[#FCFCFD] dark:bg-[#16181E] border border-zinc-200 dark:border-zinc-800 rounded-[10px] p-4 space-y-2">
           <div className="flex items-center justify-between text-xs font-medium text-zinc-600 dark:text-zinc-400">
             <span>Data URI (Base64)</span>
-            <button type="button" onClick={() => handleCopy(dataUri)} className="hover:text-[#EA580C]">
+            <button type="button" onClick={() => handleCopy(dataUri)} className="hover:text-[#1D4ED8] dark:hover:text-[#60A5FA]">
               {tx('Копировать')}
             </button>
           </div>

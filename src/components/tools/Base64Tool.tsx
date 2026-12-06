@@ -128,7 +128,7 @@ export const Base64Tool: React.FC = () => {
             }}
             className={`px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors ${
               tab === val
-                ? 'bg-white dark:bg-zinc-800 text-stone-900 dark:text-zinc-100 shadow-sm'
+                ? 'bg-[#FCFCFD] dark:bg-zinc-800 text-stone-900 dark:text-zinc-100 shadow-sm'
                 : 'text-stone-600 dark:text-zinc-400'
             }`}
           >
@@ -151,7 +151,7 @@ export const Base64Tool: React.FC = () => {
             onFiles={handleFile}
           />
           {fileResult && (
-            <div className="bg-white dark:bg-[#121214] border border-stone-200 dark:border-zinc-800 rounded-xl p-4 space-y-3">
+            <div className="bg-[#FCFCFD] dark:bg-[#121214] border border-stone-200 dark:border-zinc-800 rounded-xl p-4 space-y-3">
               <div className="flex items-center justify-between gap-4">
                 <span className="text-xs font-medium text-stone-900 dark:text-zinc-100 truncate">
                   {fileResult.name}
@@ -175,7 +175,7 @@ export const Base64Tool: React.FC = () => {
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <div className="bg-white dark:bg-[#121214] border border-stone-200 dark:border-zinc-800 rounded-xl overflow-hidden">
+          <div className="bg-[#FCFCFD] dark:bg-[#121214] border border-stone-200 dark:border-zinc-800 rounded-xl overflow-hidden">
             <div className="px-4 py-2.5 border-b border-stone-200 dark:border-zinc-800 flex items-center justify-between">
               <span className="text-xs font-medium text-stone-700 dark:text-zinc-300">{tx('Обычный текст (UTF-8)')}</span>
               <button
@@ -194,7 +194,7 @@ export const Base64Tool: React.FC = () => {
             />
           </div>
 
-          <div className="bg-white dark:bg-[#121214] border border-stone-200 dark:border-zinc-800 rounded-xl overflow-hidden">
+          <div className="bg-[#FCFCFD] dark:bg-[#121214] border border-stone-200 dark:border-zinc-800 rounded-xl overflow-hidden">
             <div className="px-4 py-2.5 border-b border-stone-200 dark:border-zinc-800 flex items-center justify-between">
               <span className="text-xs font-medium text-stone-700 dark:text-zinc-300">
                 {tab === 'base64' ? tx('Base64 результат') : tx('URL-encoded результат')}

@@ -61,10 +61,10 @@ export const AudioStudioTool: React.FC = () => {
       />
 
       {file && audioUrl && (
-        <div className="bg-white dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 space-y-6">
+        <div className="bg-[#FCFCFD] dark:bg-[#16181E] border border-zinc-200 dark:border-zinc-800 rounded-[10px] p-6 space-y-6">
           <div className="flex items-center justify-between gap-3 border-b border-zinc-200 dark:border-zinc-800 pb-4">
             <div className="flex items-center gap-3">
-              <span className="w-10 h-10 rounded-xl bg-orange-50 text-[#EA580C] dark:bg-orange-950/60 flex items-center justify-center">
+              <span className="w-10 h-10 rounded-xl bg-[#EEF3FE] text-[#1D4ED8] dark:bg-[#17223B] dark:text-[#60A5FA] flex items-center justify-center">
                 <Music className="w-5 h-5" />
               </span>
               <div>
@@ -78,7 +78,7 @@ export const AudioStudioTool: React.FC = () => {
             <button
               type="button"
               onClick={togglePlay}
-              className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold text-white bg-[#EA580C] hover:bg-[#DC4C06] rounded-xl transition-colors shadow-sm"
+              className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold text-white bg-[#1D4ED8] hover:bg-[#1E40AF] dark:bg-[#3B82F6] dark:hover:bg-[#2563EB] rounded-xl transition-colors shadow-sm"
             >
               {isPlaying ? <Square className="w-4 h-4 fill-current" /> : <Play className="w-4 h-4 fill-current" />}
               <span>{isPlaying ? tx('Пауза') : tx('Воспроизвести')}</span>
@@ -98,7 +98,7 @@ export const AudioStudioTool: React.FC = () => {
                 step={0.05}
                 value={volume}
                 onChange={(e) => handleVolumeChange(Number(e.target.value))}
-                className="w-full accent-[#EA580C]"
+                className="w-full accent-[#1D4ED8] dark:accent-[#3B82F6]"
               />
             </div>
 
@@ -115,7 +115,7 @@ export const AudioStudioTool: React.FC = () => {
                     onClick={() => handleSpeedChange(s)}
                     className={`py-1.5 text-xs font-mono rounded-lg border transition-colors ${
                       speed === s
-                        ? 'bg-[#EA580C] text-white border-[#EA580C]'
+                        ? 'bg-[#1D4ED8] dark:bg-[#3B82F6] text-[#FCFCFD] border-[#1D4ED8] dark:border-[#3B82F6]'
                         : 'bg-zinc-50 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300'
                     }`}
                   >
@@ -131,7 +131,7 @@ export const AudioStudioTool: React.FC = () => {
             <button
               type="button"
               onClick={() => downloadBlob(file, file.name)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 font-medium bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 hover:border-zinc-400 rounded-lg text-zinc-900 dark:text-zinc-100 transition-colors"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 font-medium bg-[#FCFCFD] dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 hover:border-zinc-400 rounded-lg text-zinc-900 dark:text-zinc-100 transition-colors"
             >
               <Download className="w-3.5 h-3.5" />
               {tx('Скачать оригинал')}

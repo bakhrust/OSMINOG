@@ -137,7 +137,7 @@ export const ImageCollageTool: React.FC = () => {
       {items.length > 0 && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
           <div className="lg:col-span-5 space-y-3">
-            <div className="p-4 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181B] space-y-3">
+            <div className="p-4 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-[#FCFCFD] dark:bg-[#16181E] space-y-3">
               <div className="grid grid-cols-2 gap-1.5">
                 {(
                   [
@@ -174,7 +174,7 @@ export const ImageCollageTool: React.FC = () => {
                     max={48}
                     value={gap}
                     onChange={(e) => setGap(Number(e.target.value))}
-                    className="w-full accent-[#EA580C]"
+                    className="w-full accent-[#1D4ED8] dark:accent-[#3B82F6]"
                   />
                 </label>
 
@@ -199,7 +199,7 @@ export const ImageCollageTool: React.FC = () => {
               </button>
             </div>
 
-            <div className="border border-zinc-200 dark:border-zinc-800 rounded-lg bg-white dark:bg-[#18181B] divide-y divide-zinc-200 dark:divide-zinc-800">
+            <div className="border border-zinc-200 dark:border-zinc-800 rounded-lg bg-[#FCFCFD] dark:bg-[#16181E] divide-y divide-zinc-200 dark:divide-zinc-800">
               {items.map((item, idx) => (
                 <div key={item.id} className="p-2.5 flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2.5 min-w-0">

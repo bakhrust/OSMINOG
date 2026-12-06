@@ -125,7 +125,7 @@ export const PdfSplitTool: React.FC<PdfSplitToolProps> = ({ initialFiles }) => {
       )}
 
       {file && (
-        <div className="bg-white dark:bg-[#121214] border border-stone-200 dark:border-zinc-800 rounded-xl p-5 space-y-5">
+        <div className="bg-[#FCFCFD] dark:bg-[#121214] border border-stone-200 dark:border-zinc-800 rounded-xl p-5 space-y-5">
           <div className="flex items-center justify-between gap-4 pb-4 border-b border-stone-200 dark:border-zinc-800">
             <div className="flex items-center gap-3 min-w-0">
               <FileText className="w-5 h-5 text-[#1D4ED8] shrink-0" />

@@ -267,7 +267,7 @@ export const TextToWordTool: React.FC = () => {
 
   return (
     <div className="space-y-4">
-      <div className="bg-white dark:bg-[#13131A] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+      <div className="bg-[#FCFCFD] dark:bg-[#16181E] border border-zinc-200 dark:border-zinc-800 rounded-[10px] p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-3">
           <input
             type="text"
@@ -312,7 +312,7 @@ export const TextToWordTool: React.FC = () => {
         </button>
       </div>
 
-      <div className="bg-white dark:bg-[#13131A] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 sm:p-5 space-y-2">
+      <div className="bg-[#FCFCFD] dark:bg-[#16181E] border border-zinc-200 dark:border-zinc-800 rounded-[10px] p-4 sm:p-5 space-y-2">
         <p className="text-xs text-zinc-500">
           {tx('Поддерживаются заголовки (#, ##), списки (- ), выделение (**жирный**, *курсив*) и таблицы (| столбец |).')}
         </p>

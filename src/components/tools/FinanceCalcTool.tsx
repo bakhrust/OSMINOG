@@ -82,7 +82,7 @@ export const FinanceCalcTool: React.FC = () => {
             onClick={() => setTab(item.id)}
             className={`px-3.5 min-h-[38px] text-xs font-medium rounded-md transition-colors ${
               tab === item.id
-                ? 'bg-white dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 border border-zinc-200 dark:border-zinc-700'
+                ? 'bg-[#FCFCFD] dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 border border-zinc-200 dark:border-zinc-700'
                 : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-200'
             }`}
           >
@@ -93,7 +93,7 @@ export const FinanceCalcTool: React.FC = () => {
 
       {tab === 'vat' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-          <div className="lg:col-span-5 p-4 sm:p-5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181B] space-y-4">
+          <div className="lg:col-span-5 p-4 sm:p-5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-[#FCFCFD] dark:bg-[#16181E] space-y-4">
             <label className="block space-y-1.5">
               <span className="text-xs font-medium text-zinc-600 dark:text-zinc-300">{tx('Сумма, ₽')}</span>
               <input
@@ -141,7 +141,7 @@ export const FinanceCalcTool: React.FC = () => {
                 onClick={() => setVatMode('extract')}
                 className={`min-h-[36px] px-2 text-xs font-medium rounded ${
                   vatMode === 'extract'
-                    ? 'bg-white dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 border border-zinc-200 dark:border-zinc-700'
+                    ? 'bg-[#FCFCFD] dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 border border-zinc-200 dark:border-zinc-700'
                     : 'text-zinc-600 dark:text-zinc-400'
                 }`}
               >
@@ -152,7 +152,7 @@ export const FinanceCalcTool: React.FC = () => {
                 onClick={() => setVatMode('add')}
                 className={`min-h-[36px] px-2 text-xs font-medium rounded ${
                   vatMode === 'add'
-                    ? 'bg-white dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 border border-zinc-200 dark:border-zinc-700'
+                    ? 'bg-[#FCFCFD] dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 border border-zinc-200 dark:border-zinc-700'
                     : 'text-zinc-600 dark:text-zinc-400'
                 }`}
               >
@@ -161,7 +161,7 @@ export const FinanceCalcTool: React.FC = () => {
             </div>
           </div>
 
-          <div className="lg:col-span-7 p-4 sm:p-5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181B] space-y-3">
+          <div className="lg:col-span-7 p-4 sm:p-5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-[#FCFCFD] dark:bg-[#16181E] space-y-3">
             {[
               { id: 'total', label: tx('Сумма с НДС'), val: vatCalc.total, accent: true },
               { id: 'vat', label: `${tx('Сумма НДС')} (${vatRate}%)`, val: vatCalc.vat, accent: false },
@@ -216,7 +216,7 @@ export const FinanceCalcTool: React.FC = () => {
       )}
 
       {tab === 'percent' && (
-        <div className="p-4 sm:p-5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181B] space-y-5">
+        <div className="p-4 sm:p-5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-[#FCFCFD] dark:bg-[#16181E] space-y-5">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <label className="block space-y-1.5">
               <span className="text-xs font-medium text-zinc-600 dark:text-zinc-300">{tx('Процент (%)')}</span>
@@ -269,7 +269,7 @@ export const FinanceCalcTool: React.FC = () => {
       )}
 
       {tab === 'margin' && (
-        <div className="p-4 sm:p-5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181B] space-y-5">
+        <div className="p-4 sm:p-5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-[#FCFCFD] dark:bg-[#16181E] space-y-5">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <label className="block space-y-1.5">
               <span className="text-xs font-medium text-zinc-600 dark:text-zinc-300">

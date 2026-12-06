@@ -76,7 +76,7 @@ export const PdfCensorTool: React.FC = () => {
       )}
 
       {file && (
-        <div className="bg-white dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 space-y-5">
+        <div className="bg-[#FCFCFD] dark:bg-[#16181E] border border-zinc-200 dark:border-zinc-800 rounded-[10px] p-6 space-y-5">
           <div className="flex items-center justify-between gap-3 border-b border-zinc-200 dark:border-zinc-800 pb-4">
             <div>
               <h3 className="text-sm font-semibold text-zinc-950 dark:text-zinc-50">{file.name}</h3>
@@ -86,7 +86,7 @@ export const PdfCensorTool: React.FC = () => {
               type="button"
               disabled={busy}
               onClick={applyCensor}
-              className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold text-white bg-[#EA580C] hover:bg-[#DC4C06] disabled:opacity-50 rounded-xl transition-colors shadow-sm"
+              className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold text-white bg-[#1D4ED8] hover:bg-[#1E40AF] dark:bg-[#3B82F6] dark:hover:bg-[#2563EB] disabled:opacity-50 rounded-xl transition-colors shadow-sm"
             >
               <ShieldAlert className="w-4 h-4" />
               <span>{busy ? tx('Обработка...') : tx('Закрасить и скачать PDF')}</span>
@@ -102,7 +102,7 @@ export const PdfCensorTool: React.FC = () => {
               value={censorText}
               onChange={(e) => setCensorText(e.target.value)}
               placeholder="[REDACTED]"
-              className="w-full px-3 py-2 text-xs bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-lg"
+              className="w-full px-3 py-2 text-xs bg-[#FCFCFD] dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-lg"
             />
           </div>
         </div>

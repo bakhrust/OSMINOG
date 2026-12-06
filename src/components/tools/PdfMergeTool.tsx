@@ -108,7 +108,7 @@ export const PdfMergeTool: React.FC<PdfMergeToolProps> = ({ initialFiles }) => {
       )}
 
       {pdfs.length > 0 && (
-        <div className="bg-white dark:bg-[#121214] border border-stone-200 dark:border-zinc-800 rounded-xl overflow-hidden">
+        <div className="bg-[#FCFCFD] dark:bg-[#121214] border border-stone-200 dark:border-zinc-800 rounded-xl overflow-hidden">
           <div className="px-4 py-3 border-b border-stone-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-3">
             <div className="text-xs text-stone-600 dark:text-zinc-400 tabular-nums">
               {tx('Документов:')} <span className="font-medium text-stone-900 dark:text-zinc-100">{pdfs.length}</span>

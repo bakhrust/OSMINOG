@@ -116,7 +116,7 @@ export const ScreenshotFrameTool: React.FC = () => {
 
       {imgEl && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-          <div className="lg:col-span-4 p-4 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181B] space-y-4 h-fit">
+          <div className="lg:col-span-4 p-4 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-[#FCFCFD] dark:bg-[#16181E] space-y-4 h-fit">
             <div className="space-y-1.5">
               <span className="block text-xs text-zinc-500">{tx('Цвет подложки')}</span>
               <div className="flex flex-wrap items-center gap-1.5">
@@ -128,7 +128,7 @@ export const ScreenshotFrameTool: React.FC = () => {
                     title={tx(p.label)}
                     className={`w-7 h-7 rounded-md border ${
                       bgColor === p.color
-                        ? 'border-[#EA580C] ring-2 ring-[#EA580C]/30'
+                        ? 'border-[#1D4ED8] dark:border-[#3B82F6] ring-2 ring-[#1D4ED8]/25 dark:ring-[#3B82F6]/30'
                         : 'border-zinc-300 dark:border-zinc-700'
                     }`}
                     style={{ backgroundColor: p.color }}
@@ -154,7 +154,7 @@ export const ScreenshotFrameTool: React.FC = () => {
                 max={120}
                 value={padding}
                 onChange={(e) => setPadding(Number(e.target.value))}
-                className="w-full accent-[#EA580C]"
+                className="w-full accent-[#1D4ED8] dark:accent-[#3B82F6]"
               />
             </label>
 
@@ -169,7 +169,7 @@ export const ScreenshotFrameTool: React.FC = () => {
                 max={32}
                 value={radius}
                 onChange={(e) => setRadius(Number(e.target.value))}
-                className="w-full accent-[#EA580C]"
+                className="w-full accent-[#1D4ED8] dark:accent-[#3B82F6]"
               />
             </label>
 
@@ -184,7 +184,7 @@ export const ScreenshotFrameTool: React.FC = () => {
                 max={60}
                 value={shadow}
                 onChange={(e) => setShadow(Number(e.target.value))}
-                className="w-full accent-[#EA580C]"
+                className="w-full accent-[#1D4ED8] dark:accent-[#3B82F6]"
               />
             </label>
 
@@ -193,7 +193,7 @@ export const ScreenshotFrameTool: React.FC = () => {
                 type="checkbox"
                 checked={windowBar}
                 onChange={(e) => setWindowBar(e.target.checked)}
-                className="w-4 h-4 accent-[#EA580C]"
+                className="w-4 h-4 accent-[#1D4ED8] dark:accent-[#3B82F6]"
               />
               <span>{tx('Панель окна (три точки)')}</span>
             </label>

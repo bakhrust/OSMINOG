@@ -90,7 +90,7 @@ export const SvgToPngTool: React.FC = () => {
         onFiles={handleFile}
       />
 
-      <div className="p-4 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181B] flex flex-wrap items-end justify-between gap-3">
+      <div className="p-4 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-[#FCFCFD] dark:bg-[#16181E] flex flex-wrap items-end justify-between gap-3">
         <div className="flex flex-wrap items-end gap-3">
           <div className="inline-flex p-1 bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-md">
             <button
@@ -98,7 +98,7 @@ export const SvgToPngTool: React.FC = () => {
               onClick={() => setSizeMode('scale')}
               className={`px-3 min-h-[34px] text-xs font-medium rounded ${
                 sizeMode === 'scale'
-                  ? 'bg-white dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 border border-zinc-200 dark:border-zinc-700'
+                  ? 'bg-[#FCFCFD] dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 border border-zinc-200 dark:border-zinc-700'
                   : 'text-zinc-600 dark:text-zinc-400'
               }`}
             >
@@ -109,7 +109,7 @@ export const SvgToPngTool: React.FC = () => {
               onClick={() => setSizeMode('width')}
               className={`px-3 min-h-[34px] text-xs font-medium rounded ${
                 sizeMode === 'width'
-                  ? 'bg-white dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 border border-zinc-200 dark:border-zinc-700'
+                  ? 'bg-[#FCFCFD] dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 border border-zinc-200 dark:border-zinc-700'
                   : 'text-zinc-600 dark:text-zinc-400'
               }`}
             >
@@ -150,7 +150,7 @@ export const SvgToPngTool: React.FC = () => {
               type="checkbox"
               checked={transparentBg}
               onChange={(e) => setTransparentBg(e.target.checked)}
-              className="w-4 h-4 accent-[#EA580C]"
+              className="w-4 h-4 accent-[#1D4ED8] dark:accent-[#3B82F6]"
             />
             <span>{tx('Прозрачный фон')}</span>
           </label>
@@ -197,7 +197,7 @@ export const SvgToPngTool: React.FC = () => {
           onChange={(e) => setSvgCode(e.target.value)}
           rows={12}
           spellCheck={false}
-          className="w-full p-4 font-mono text-xs bg-zinc-50 dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 rounded-lg focus:outline-none focus:border-zinc-950 dark:focus:border-zinc-300"
+          className="w-full p-4 font-mono text-xs bg-zinc-50 dark:bg-[#16181E] border border-zinc-200 dark:border-zinc-800 rounded-lg focus:outline-none focus:border-zinc-950 dark:focus:border-zinc-300"
         />
 
         <div className="p-6 rounded-lg border border-zinc-200 dark:border-zinc-800 checker-bg flex items-center justify-center min-h-[260px]">

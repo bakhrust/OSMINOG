@@ -144,7 +144,7 @@ export const ImagesToPdfTool: React.FC<ImagesToPdfToolProps> = ({ initialFiles }
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 bg-white dark:bg-[#121214] border border-stone-200 dark:border-zinc-800 rounded-xl">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 bg-[#FCFCFD] dark:bg-[#121214] border border-stone-200 dark:border-zinc-800 rounded-xl">
         <div>
           <label className="block text-xs font-medium text-stone-700 dark:text-zinc-300 mb-2">
             {tx('Формат страницы')}
@@ -161,7 +161,7 @@ export const ImagesToPdfTool: React.FC<ImagesToPdfToolProps> = ({ initialFiles }
                 onClick={() => setPagePreset(val)}
                 className={`py-1.5 text-xs font-medium rounded-md transition-colors ${
                   pagePreset === val
-                    ? 'bg-white dark:bg-zinc-800 text-stone-900 dark:text-zinc-100 shadow-sm'
+                    ? 'bg-[#FCFCFD] dark:bg-zinc-800 text-stone-900 dark:text-zinc-100 shadow-sm'
                     : 'text-stone-600 dark:text-zinc-400'
                 }`}
               >
@@ -187,7 +187,7 @@ export const ImagesToPdfTool: React.FC<ImagesToPdfToolProps> = ({ initialFiles }
                 onClick={() => setMargin(val)}
                 className={`py-1.5 text-xs font-medium rounded-md transition-colors ${
                   margin === val
-                    ? 'bg-white dark:bg-zinc-800 text-stone-900 dark:text-zinc-100 shadow-sm'
+                    ? 'bg-[#FCFCFD] dark:bg-zinc-800 text-stone-900 dark:text-zinc-100 shadow-sm'
                     : 'text-stone-600 dark:text-zinc-400'
                 }`}
               >
@@ -214,7 +214,7 @@ export const ImagesToPdfTool: React.FC<ImagesToPdfToolProps> = ({ initialFiles }
       )}
 
       {images.length > 0 && (
-        <div className="bg-white dark:bg-[#121214] border border-stone-200 dark:border-zinc-800 rounded-xl overflow-hidden">
+        <div className="bg-[#FCFCFD] dark:bg-[#121214] border border-stone-200 dark:border-zinc-800 rounded-xl overflow-hidden">
           <div className="px-4 py-3 border-b border-stone-200 dark:border-zinc-800 flex items-center justify-between gap-4">
             <span className="text-xs text-stone-600 dark:text-zinc-400 tabular-nums">
               {tx('Страниц в будущем PDF:')} <span className="font-medium text-stone-900 dark:text-zinc-100">{images.length}</span>

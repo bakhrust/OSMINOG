@@ -112,7 +112,7 @@ export const JsonTool: React.FC = () => {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 p-3 bg-white dark:bg-[#121214] border border-stone-200 dark:border-zinc-800 rounded-xl">
+      <div className="flex flex-wrap items-center justify-between gap-3 p-3 bg-[#FCFCFD] dark:bg-[#121214] border border-stone-200 dark:border-zinc-800 rounded-xl">
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
@@ -161,7 +161,7 @@ export const JsonTool: React.FC = () => {
               onClick={() => setMode(val)}
               className={`px-3 py-1 text-xs font-medium rounded-md transition-colors ${
                 mode === val
-                  ? 'bg-white dark:bg-zinc-800 text-stone-900 dark:text-zinc-100 shadow-sm'
+                  ? 'bg-[#FCFCFD] dark:bg-zinc-800 text-stone-900 dark:text-zinc-100 shadow-sm'
                   : 'text-stone-600 dark:text-zinc-400'
               }`}
             >
@@ -172,7 +172,7 @@ export const JsonTool: React.FC = () => {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className="bg-white dark:bg-[#121214] border border-stone-200 dark:border-zinc-800 rounded-xl overflow-hidden flex flex-col">
+        <div className="bg-[#FCFCFD] dark:bg-[#121214] border border-stone-200 dark:border-zinc-800 rounded-xl overflow-hidden flex flex-col">
           <div className="px-4 py-2.5 border-b border-stone-200 dark:border-zinc-800 flex items-center justify-between text-xs">
             <span className="font-medium text-stone-700 dark:text-zinc-300">{tx('Исходный JSON')}</span>
             {parsed.ok ? (
@@ -195,7 +195,7 @@ export const JsonTool: React.FC = () => {
           )}
         </div>
 
-        <div className="bg-white dark:bg-[#121214] border border-stone-200 dark:border-zinc-800 rounded-xl overflow-hidden flex flex-col">
+        <div className="bg-[#FCFCFD] dark:bg-[#121214] border border-stone-200 dark:border-zinc-800 rounded-xl overflow-hidden flex flex-col">
           <div className="px-4 py-2 border-b border-stone-200 dark:border-zinc-800 flex items-center justify-between">
             <span className="text-xs font-medium text-stone-700 dark:text-zinc-300">
               {mode === 'typescript' ? tx('TypeScript интерфейсы') : mode === 'minified' ? tx('Сжатый JSON') : tx('Форматированный вывод')}

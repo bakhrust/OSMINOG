@@ -120,7 +120,7 @@ export const HeicConverterTool: React.FC = () => {
       )}
 
       {items.length > 0 && (
-        <div className="bg-white dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 space-y-4">
+        <div className="bg-[#FCFCFD] dark:bg-[#16181E] border border-zinc-200 dark:border-zinc-800 rounded-[10px] p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-zinc-200 dark:border-zinc-800">
             <div className="flex flex-wrap items-center gap-4">
               <div>
@@ -145,7 +145,7 @@ export const HeicConverterTool: React.FC = () => {
                     step={0.05}
                     value={quality}
                     onChange={(e) => setQuality(Number(e.target.value))}
-                    className="accent-[#EA580C] mt-1"
+                    className="accent-[#1D4ED8] dark:accent-[#3B82F6] mt-1"
                   />
                 </div>
               )}
@@ -179,7 +179,7 @@ export const HeicConverterTool: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => convertAndDownload(item)}
-                  className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-white bg-[#EA580C] hover:bg-[#DC4C06] rounded-lg transition-colors"
+                  className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-white bg-[#1D4ED8] hover:bg-[#1E40AF] dark:bg-[#3B82F6] dark:hover:bg-[#2563EB] rounded-lg transition-colors"
                 >
                   <Download className="w-3.5 h-3.5" />
                   {tx('Скачать')}

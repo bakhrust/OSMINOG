@@ -144,7 +144,7 @@ export const OfficeDiffTool: React.FC = () => {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-3 flex-wrap">
-        <div className="inline-flex p-1 bg-zinc-100 dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 rounded-md">
+        <div className="inline-flex p-1 bg-zinc-100 dark:bg-[#16181E] border border-zinc-200 dark:border-zinc-800 rounded-md">
           <button
             type="button"
             onClick={() => {
@@ -153,7 +153,7 @@ export const OfficeDiffTool: React.FC = () => {
             }}
             className={`px-3.5 min-h-[36px] text-xs font-medium rounded ${
               mode === 'excel'
-                ? 'bg-white dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 border border-zinc-200 dark:border-zinc-700'
+                ? 'bg-[#FCFCFD] dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 border border-zinc-200 dark:border-zinc-700'
                 : 'text-zinc-600 dark:text-zinc-400'
             }`}
           >
@@ -167,7 +167,7 @@ export const OfficeDiffTool: React.FC = () => {
             }}
             className={`px-3.5 min-h-[36px] text-xs font-medium rounded ${
               mode === 'word'
-                ? 'bg-white dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 border border-zinc-200 dark:border-zinc-700'
+                ? 'bg-[#FCFCFD] dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 border border-zinc-200 dark:border-zinc-700'
                 : 'text-zinc-600 dark:text-zinc-400'
             }`}
           >
@@ -224,7 +224,7 @@ export const OfficeDiffTool: React.FC = () => {
 
           {xlA && xlB && (
             <div className="space-y-3">
-              <div className="p-4 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181B] flex flex-wrap items-center justify-between gap-3">
+              <div className="p-4 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-[#FCFCFD] dark:bg-[#16181E] flex flex-wrap items-center justify-between gap-3">
                 <p className="text-xs text-zinc-600 dark:text-zinc-400 tabular-nums">
                   {tx('Найдено различий по ячейкам:')}{' '}
                   <span className="font-semibold text-zinc-950 dark:text-zinc-50">
@@ -244,11 +244,11 @@ export const OfficeDiffTool: React.FC = () => {
               </div>
 
               {excelDiffs.length === 0 ? (
-                <div className="p-8 text-center border border-zinc-200 dark:border-zinc-800 rounded-lg bg-white dark:bg-[#18181B] text-sm text-zinc-500">
+                <div className="p-8 text-center border border-zinc-200 dark:border-zinc-800 rounded-lg bg-[#FCFCFD] dark:bg-[#16181E] text-sm text-zinc-500">
                   {tx('Таблицы полностью совпадают.')}
                 </div>
               ) : (
-                <div className="border border-zinc-200 dark:border-zinc-800 rounded-lg bg-white dark:bg-[#18181B] overflow-x-auto max-h-[460px] overflow-y-auto">
+                <div className="border border-zinc-200 dark:border-zinc-800 rounded-lg bg-[#FCFCFD] dark:bg-[#16181E] overflow-x-auto max-h-[460px] overflow-y-auto">
                   <table className="w-full text-xs text-left border-collapse">
                     <thead className="bg-zinc-50 dark:bg-zinc-900 border-b border-zinc-200 dark:border-zinc-800 sticky top-0">
                       <tr>
@@ -298,7 +298,7 @@ export const OfficeDiffTool: React.FC = () => {
           </div>
 
           {docA && docB && (
-            <div className="border border-zinc-200 dark:border-zinc-800 rounded-lg bg-white dark:bg-[#18181B] divide-y divide-zinc-100 dark:divide-zinc-800 max-h-[520px] overflow-y-auto">
+            <div className="border border-zinc-200 dark:border-zinc-800 rounded-lg bg-[#FCFCFD] dark:bg-[#16181E] divide-y divide-zinc-100 dark:divide-zinc-800 max-h-[520px] overflow-y-auto">
               {wordDiffs.map((line, idx) => (
                 <div
                   key={idx}

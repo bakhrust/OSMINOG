@@ -118,7 +118,7 @@ export const ImageSplitTool: React.FC = () => {
 
       {file && imgEl && (
         <>
-          <div className="p-4 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181B] space-y-4">
+          <div className="p-4 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-[#FCFCFD] dark:bg-[#16181E] space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2.5 text-xs">
                 <Grid3X3 className="w-4 h-4 text-sky-500" />
@@ -222,7 +222,7 @@ export const ImageSplitTool: React.FC = () => {
 
           {/* Interactive Cut Preview Grid */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-            <div className="lg:col-span-5 p-4 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181B] space-y-2">
+            <div className="lg:col-span-5 p-4 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-[#FCFCFD] dark:bg-[#16181E] space-y-2">
               <p className="text-xs font-medium text-zinc-500">{tx('Схема разреза')}</p>
               <div className="relative inline-block w-full overflow-hidden rounded border border-zinc-200 dark:border-zinc-800">
                 <img src={imgEl.src} alt={tx('Схема')} className="w-full h-auto block" />
@@ -251,7 +251,7 @@ export const ImageSplitTool: React.FC = () => {
               {slices.map((s) => (
                 <div
                   key={s.index}
-                  className="p-2.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181B] space-y-2"
+                  className="p-2.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-[#FCFCFD] dark:bg-[#16181E] space-y-2"
                 >
                   <div className="aspect-square bg-zinc-100 dark:bg-zinc-900 rounded overflow-hidden flex items-center justify-center">
                     <img src={s.url} alt={`${tx('Слайд')} ${s.index}`} className="max-w-full max-h-full object-contain" />

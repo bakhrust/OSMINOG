@@ -113,7 +113,7 @@ export const ImageBgRemoveTool: React.FC = () => {
 
       {file && imgEl && (
         <>
-          <div className="p-4 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181B] flex flex-wrap items-end justify-between gap-4">
+          <div className="p-4 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-[#FCFCFD] dark:bg-[#16181E] flex flex-wrap items-end justify-between gap-4">
             <div className="flex flex-wrap items-center gap-4">
               <label className="space-y-1">
                 <span className="flex items-center gap-1 text-xs text-zinc-500">
@@ -144,7 +144,7 @@ export const ImageBgRemoveTool: React.FC = () => {
                   max={140}
                   value={tolerance}
                   onChange={(e) => setTolerance(Number(e.target.value))}
-                  className="w-full accent-[#EA580C]"
+                  className="w-full accent-[#1D4ED8] dark:accent-[#3B82F6]"
                 />
               </label>
 
@@ -159,7 +159,7 @@ export const ImageBgRemoveTool: React.FC = () => {
                   max={60}
                   value={softness}
                   onChange={(e) => setSoftness(Number(e.target.value))}
-                  className="w-full accent-[#EA580C]"
+                  className="w-full accent-[#1D4ED8] dark:accent-[#3B82F6]"
                 />
               </label>
 
@@ -168,7 +168,7 @@ export const ImageBgRemoveTool: React.FC = () => {
                   type="checkbox"
                   checked={darkenInk}
                   onChange={(e) => setDarkenInk(e.target.checked)}
-                  className="w-4 h-4 accent-[#EA580C]"
+                  className="w-4 h-4 accent-[#1D4ED8] dark:accent-[#3B82F6]"
                 />
                 <span>{tx('Усилить контраст (для подписей)')}</span>
               </label>

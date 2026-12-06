@@ -38,7 +38,7 @@ export const CodeMinifierTool: React.FC = () => {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 bg-[#FCFCFD] dark:bg-[#16181E] border border-zinc-200 dark:border-zinc-800 rounded-[10px] p-4">
         <div className="inline-flex p-1 bg-zinc-100 dark:bg-zinc-900 rounded-lg">
           {(['css', 'html', 'js'] as const).map((l) => (
             <button
@@ -46,7 +46,7 @@ export const CodeMinifierTool: React.FC = () => {
               type="button"
               onClick={() => setLangType(l)}
               className={`px-3 py-1.5 text-xs font-semibold uppercase rounded-md transition-colors ${
-                langType === l ? 'bg-white dark:bg-zinc-800 shadow-xs text-zinc-950 dark:text-zinc-50' : 'text-zinc-500'
+                langType === l ? 'bg-[#FCFCFD] dark:bg-zinc-800 shadow-xs text-zinc-950 dark:text-zinc-50' : 'text-zinc-500'
               }`}
             >
               {l}
@@ -66,7 +66,7 @@ export const CodeMinifierTool: React.FC = () => {
           <button
             type="button"
             onClick={() => downloadText(minified, `code.${ext}`)}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#EA580C] hover:bg-[#DC4C06] rounded-xl transition-colors"
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#1D4ED8] hover:bg-[#1E40AF] dark:bg-[#3B82F6] dark:hover:bg-[#2563EB] rounded-xl transition-colors"
           >
             <Download className="w-3.5 h-3.5" />
             {tx('Скачать')}
@@ -75,7 +75,7 @@ export const CodeMinifierTool: React.FC = () => {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className="bg-white dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 rounded-2xl overflow-hidden">
+        <div className="bg-[#FCFCFD] dark:bg-[#16181E] border border-zinc-200 dark:border-zinc-800 rounded-[10px] overflow-hidden">
           <div className="px-4 py-2.5 border-b border-zinc-200 dark:border-zinc-800 text-xs font-medium text-zinc-500">
             {tx('Исходный код')}
           </div>
@@ -87,7 +87,7 @@ export const CodeMinifierTool: React.FC = () => {
           />
         </div>
 
-        <div className="bg-white dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 rounded-2xl overflow-hidden">
+        <div className="bg-[#FCFCFD] dark:bg-[#16181E] border border-zinc-200 dark:border-zinc-800 rounded-[10px] overflow-hidden">
           <div className="px-4 py-2.5 border-b border-zinc-200 dark:border-zinc-800 text-xs font-medium text-zinc-500">
             {tx('Минифицированный результат')}
           </div>

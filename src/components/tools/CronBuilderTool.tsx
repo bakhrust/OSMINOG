@@ -300,7 +300,7 @@ export const CronBuilderTool: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="bg-white dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 space-y-5">
+      <div className="bg-[#FCFCFD] dark:bg-[#16181E] border border-zinc-200 dark:border-zinc-800 rounded-[10px] p-5 space-y-5">
         <div className="flex flex-wrap items-center gap-2">
           {PRESETS.map((p) => (
             <button
@@ -360,7 +360,7 @@ export const CronBuilderTool: React.FC = () => {
           {tx(error)}
         </div>
       ) : (
-        <div className="bg-white dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 space-y-3">
+        <div className="bg-[#FCFCFD] dark:bg-[#16181E] border border-zinc-200 dark:border-zinc-800 rounded-[10px] p-5 space-y-3">
           <h3 className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
             {tx('Ближайшие 5 запусков (локальное время)')}
           </h3>

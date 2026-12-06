@@ -166,7 +166,7 @@ export const GifStudioTool: React.FC = () => {
 
   return (
     <div className="space-y-5">
-      <div className="inline-flex p-1 rounded-xl bg-zinc-100 dark:bg-[#13151A] border border-zinc-200 dark:border-zinc-800 gap-1">
+      <div className="inline-flex p-1 rounded-xl bg-zinc-100 dark:bg-[#16181E] border border-zinc-200 dark:border-zinc-800 gap-1">
         <button
           type="button"
           onClick={() => {
@@ -175,7 +175,7 @@ export const GifStudioTool: React.FC = () => {
           }}
           className={`inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium rounded-lg transition-colors ${
             mode === 'video'
-              ? 'bg-white dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 shadow-xs'
+              ? 'bg-[#FCFCFD] dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 shadow-xs'
               : 'text-zinc-600 dark:text-zinc-400'
           }`}
         >
@@ -190,7 +190,7 @@ export const GifStudioTool: React.FC = () => {
           }}
           className={`inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium rounded-lg transition-colors ${
             mode === 'images'
-              ? 'bg-white dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 shadow-xs'
+              ? 'bg-[#FCFCFD] dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 shadow-xs'
               : 'text-zinc-600 dark:text-zinc-400'
           }`}
         >
@@ -215,7 +215,7 @@ export const GifStudioTool: React.FC = () => {
 
       {mode === 'video' && videoUrl && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-          <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#13151A] p-4 space-y-4">
+          <div className="rounded-[10px] border border-zinc-200 dark:border-zinc-800 bg-[#FCFCFD] dark:bg-[#16181E] p-4 space-y-4">
             <video
               ref={videoRef}
               src={videoUrl}
@@ -240,7 +240,7 @@ export const GifStudioTool: React.FC = () => {
                   step={0.1}
                   value={startSec}
                   onChange={(e) => setStartSec(Number(e.target.value))}
-                  className="w-full px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-[#0B0C0F] font-mono"
+                  className="w-full px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-[#101114] font-mono"
                 />
               </label>
               <label className="space-y-1">
@@ -252,7 +252,7 @@ export const GifStudioTool: React.FC = () => {
                   step={0.1}
                   value={endSec}
                   onChange={(e) => setEndSec(Number(e.target.value))}
-                  className="w-full px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-[#0B0C0F] font-mono"
+                  className="w-full px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-[#101114] font-mono"
                 />
               </label>
               <label className="space-y-1">
@@ -260,7 +260,7 @@ export const GifStudioTool: React.FC = () => {
                 <select
                   value={fps}
                   onChange={(e) => setFps(Number(e.target.value))}
-                  className="w-full px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-[#0B0C0F]"
+                  className="w-full px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-[#101114]"
                 >
                   <option value={8}>8 FPS</option>
                   <option value={10}>10 FPS</option>
@@ -273,7 +273,7 @@ export const GifStudioTool: React.FC = () => {
                 <select
                   value={targetWidth}
                   onChange={(e) => setTargetWidth(Number(e.target.value))}
-                  className="w-full px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-[#0B0C0F]"
+                  className="w-full px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-[#101114]"
                 >
                   <option value={320}>320 px</option>
                   <option value={480}>480 px</option>
@@ -286,21 +286,21 @@ export const GifStudioTool: React.FC = () => {
               type="button"
               disabled={busy}
               onClick={convertVideoToGif}
-              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold text-white bg-[#EA580C] hover:bg-[#DC4C06] disabled:opacity-50 rounded-xl transition-colors"
+              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold text-white bg-[#1D4ED8] hover:bg-[#1E40AF] dark:bg-[#3B82F6] dark:hover:bg-[#2563EB] disabled:opacity-50 rounded-xl transition-colors"
             >
               {busy && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
               <span>{busy ? `${tx('Кодируем GIF...')} ${progress}%` : tx('Создать GIF')}</span>
             </button>
           </div>
 
-          <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#13151A] p-4 flex flex-col justify-between gap-4">
+          <div className="rounded-[10px] border border-zinc-200 dark:border-zinc-800 bg-[#FCFCFD] dark:bg-[#16181E] p-4 flex flex-col justify-between gap-4">
             <div className="flex items-center justify-between text-xs border-b border-zinc-200 dark:border-zinc-800 pb-2.5">
               <span className="font-semibold text-zinc-900 dark:text-zinc-100">{tx('Готовый GIF')}</span>
               {gifBlob && (
                 <span className="font-mono text-zinc-500 tabular-nums">{formatBytes(gifBlob.size)}</span>
               )}
             </div>
-            <div className="flex-1 min-h-[220px] flex items-center justify-center bg-zinc-50 dark:bg-[#0B0C0F] rounded-xl p-3">
+            <div className="flex-1 min-h-[220px] flex items-center justify-center bg-zinc-50 dark:bg-[#101114] rounded-xl p-3">
               {gifUrl ? (
                 <img src={gifUrl} alt="GIF result" className="max-h-[280px] rounded-lg" />
               ) : (
@@ -322,7 +322,7 @@ export const GifStudioTool: React.FC = () => {
       )}
 
       {mode === 'images' && imageFiles.length > 0 && (
-        <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#13151A] p-5 space-y-4">
+        <div className="rounded-[10px] border border-zinc-200 dark:border-zinc-800 bg-[#FCFCFD] dark:bg-[#16181E] p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <span className="text-xs font-medium text-zinc-700 dark:text-zinc-300 tabular-nums">
               {tx('Выбрано кадров')}: <strong>{imageFiles.length}</strong>
@@ -337,14 +337,14 @@ export const GifStudioTool: React.FC = () => {
                   step={50}
                   value={frameDelayMs}
                   onChange={(e) => setFrameDelayMs(Number(e.target.value))}
-                  className="w-20 px-2 py-1 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-[#0B0C0F] font-mono"
+                  className="w-20 px-2 py-1 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-[#101114] font-mono"
                 />
               </label>
               <button
                 type="button"
                 disabled={busy}
                 onClick={convertImagesToGif}
-                className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-[#EA580C] hover:bg-[#DC4C06] rounded-xl"
+                className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-[#1D4ED8] hover:bg-[#1E40AF] dark:bg-[#3B82F6] dark:hover:bg-[#2563EB] rounded-xl"
               >
                 {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : null}
                 <span>{busy ? `${progress}%` : tx('Создать GIF')}</span>

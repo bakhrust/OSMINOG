@@ -1,4 +1,14 @@
-export type ToolCategory = 'images' | 'pdf' | 'office' | 'dev' | 'design';
+export type ToolCategory =
+  | 'images'
+  | 'video'
+  | 'audio'
+  | 'pdf'
+  | 'office'
+  | 'business'
+  | 'text'
+  | 'security'
+  | 'dev'
+  | 'design';
 
 export type ToolId =
   | 'image-compress'
@@ -43,6 +53,8 @@ export type ToolId =
   | 'invoice-gen'
   | 'finance-calc'
   | 'date-calc'
+  | 'receipt-gen'
+  | 'unit-economics'
   | 'json-studio'
   | 'csv-json'
   | 'config-convert'
@@ -52,8 +64,12 @@ export type ToolId =
   | 'base64-url'
   | 'jwt-timestamp'
   | 'token-counter'
+  | 'curl-converter'
+  | 'http-seo-gen'
   | 'security-gen'
   | 'zip-studio'
+  | 'file-crypto'
+  | 'file-inspector'
   | 'cron-builder'
   | 'url-utm'
   | 'qr-studio'
@@ -61,14 +77,20 @@ export type ToolId =
   | 'barcode-gen'
   | 'color-wcag'
   | 'css-gradient'
+  | 'css-effects'
   | 'text-diff'
   | 'text-slug'
   | 'text-typograf'
   | 'markdown-editor'
+  | 'text-counter'
+  | 'list-cleaner'
+  | 'lorem-gen'
   | 'unit-converter'
   | 'heic-converter'
   | 'svg-minifier'
   | 'audio-studio'
+  | 'audio-trim'
+  | 'voice-recorder'
   | 'video-studio'
   | 'pdf-diff'
   | 'pdf-censor'
@@ -82,6 +104,10 @@ export type ToolId =
   | 'pdf-protect'
   | 'device-test'
   | 'subtitle-editor'
+  | 'video-trim'
+  | 'video-frames'
+  | 'video-to-audio'
+  | 'video-transform'
   | 'random-wheel'
   | 'focus-studio'
   | 'life-calculators';
@@ -364,6 +390,142 @@ const FORMAT_TRANSLATIONS: Record<string, Record<string, string>> = {
     zh: '贷款 / 复利 / 时区',
     fr: 'Prêt / % / Fuseaux',
   },
+  'MP4 / WebM / Без звука': {
+    en: 'MP4 / WebM / Mute',
+    ja: 'MP4 / WebM / 消音',
+    ko: 'MP4 / WebM / 음소거',
+    ar: 'MP4 / WebM / كتم',
+    zh: 'MP4 / WebM / 静音',
+    fr: 'MP4 / WebM / Muet',
+  },
+  'MP4 / WebM → WebM': {
+    en: 'MP4 / WebM → WebM',
+    ja: 'MP4 / WebM → WebM',
+    ko: 'MP4 / WebM → WebM',
+    ar: 'MP4 / WebM → WebM',
+    zh: 'MP4 / WebM → WebM',
+    fr: 'MP4 / WebM → WebM',
+  },
+  'PNG / JPEG / ZIP': {
+    en: 'PNG / JPEG / ZIP',
+    ja: 'PNG / JPEG / ZIP',
+    ko: 'PNG / JPEG / ZIP',
+    ar: 'PNG / JPEG / ZIP',
+    zh: 'PNG / JPEG / ZIP',
+    fr: 'PNG / JPEG / ZIP',
+  },
+  'MP4 / WebM → WAV': {
+    en: 'MP4 / WebM → WAV',
+    ja: 'MP4 / WebM → WAV',
+    ko: 'MP4 / WebM → WAV',
+    ar: 'MP4 / WebM → WAV',
+    zh: 'MP4 / WebM → WAV',
+    fr: 'MP4 / WebM → WAV',
+  },
+  '0.5×–2× · 90° / Flip': {
+    en: '0.5×–2× · 90° / Flip',
+    ja: '0.5×–2× · 90° / 反転',
+    ko: '0.5×–2× · 90° / 반전',
+    ar: '0.5×–2× · 90° / قلب',
+    zh: '0.5×–2× · 90° / 翻转',
+    fr: '0.5×–2× · 90° / Miroir',
+  },
+  'MP3 / WAV → WAV': {
+    en: 'MP3 / WAV → WAV',
+    ja: 'MP3 / WAV → WAV',
+    ko: 'MP3 / WAV → WAV',
+    ar: 'MP3 / WAV → WAV',
+    zh: 'MP3 / WAV → WAV',
+    fr: 'MP3 / WAV → WAV',
+  },
+  'Микрофон → WAV / WebM': {
+    en: 'Mic → WAV / WebM',
+    ja: 'マイク → WAV / WebM',
+    ko: '마이크 → WAV / WebM',
+    ar: 'مايك ← WAV / WebM',
+    zh: '麦克风 → WAV / WebM',
+    fr: 'Micro → WAV / WebM',
+  },
+  'Слова / Знаки / Время': {
+    en: 'Words / Chars / Read',
+    ja: '単語 / 文字数 / 読了',
+    ko: '단어 / 글자 / 읽기 시간',
+    ar: 'كلمات / حروف / قراءة',
+    zh: '字数 / 字符 / 阅读时长',
+    fr: 'Mots / Caract. / Lecture',
+  },
+  'Строки / Дубли / Sort': {
+    en: 'Lines / Dedupe / Sort',
+    ja: '行整理 / 重複削除 / ソート',
+    ko: '줄 / 중복 제거 / 정렬',
+    ar: 'أسطر / تكرار / فرز',
+    zh: '行清理 / 去重 / 排序',
+    fr: 'Lignes / Doublons / Tri',
+  },
+  'RU / Lorem / JSON': {
+    en: 'RU / Lorem / JSON',
+    ja: 'RU / Lorem / JSON',
+    ko: 'RU / Lorem / JSON',
+    ar: 'RU / Lorem / JSON',
+    zh: 'RU / Lorem / JSON',
+    fr: 'RU / Lorem / JSON',
+  },
+  'AES-256-GCM · Файлы': {
+    en: 'AES-256-GCM · Files',
+    ja: 'AES-256-GCM · ファイル',
+    ko: 'AES-256-GCM · 파일',
+    ar: 'AES-256-GCM · ملفات',
+    zh: 'AES-256-GCM · 文件加密',
+    fr: 'AES-256-GCM · Fichiers',
+  },
+  'Hex / Magic / SHA-256': {
+    en: 'Hex / Magic / SHA-256',
+    ja: 'Hex / Magic / SHA-256',
+    ko: 'Hex / Magic / SHA-256',
+    ar: 'Hex / Magic / SHA-256',
+    zh: 'Hex / 魔数 / SHA-256',
+    fr: 'Hex / Magic / SHA-256',
+  },
+  'CSS · Shadow / Glass': {
+    en: 'CSS · Shadow / Glass',
+    ja: 'CSS · シャドウ / ガラス',
+    ko: 'CSS · 그림자 / 글래스',
+    ar: 'CSS · ظلال / زجاج',
+    zh: 'CSS · 阴影 / 毛玻璃',
+    fr: 'CSS · Ombre / Verre',
+  },
+  'cURL → Fetch / Axios / Py': {
+    en: 'cURL → Fetch / Axios / Py',
+    ja: 'cURL → Fetch / Axios / Py',
+    ko: 'cURL → Fetch / Axios / Py',
+    ar: 'cURL → Fetch / Axios / Py',
+    zh: 'cURL → Fetch / Axios / Py',
+    fr: 'cURL → Fetch / Axios / Py',
+  },
+  'HTTP / UA / Robots / OG': {
+    en: 'HTTP / UA / Robots / OG',
+    ja: 'HTTP / UA / Robots / OG',
+    ko: 'HTTP / UA / Robots / OG',
+    ar: 'HTTP / UA / Robots / OG',
+    zh: 'HTTP / UA / Robots / OG',
+    fr: 'HTTP / UA / Robots / OG',
+  },
+  'PDF · Чек / Квитанция': {
+    en: 'PDF · Sales Receipt',
+    ja: 'PDF · 領収書 / レシート',
+    ko: 'PDF · 영수증',
+    ar: 'PDF · إيصال مبيعات',
+    zh: 'PDF · 收据 / 凭证',
+    fr: 'PDF · Reçu de caisse',
+  },
+  'ROI / Маржа / WB & Ozon': {
+    en: 'ROI / Margin / Break-even',
+    ja: 'ROI / 粗利 / 損益分岐点',
+    ko: 'ROI / 마진 / 손익분기점',
+    ar: 'ROI / هامش / نقطة التعادل',
+    zh: 'ROI / 利润率 / 盈亏平衡',
+    fr: 'ROI / Marge / Seuil',
+  },
 };
 
 export const getToolFormats = (tool: ToolDefinition, lang: string): string => {
@@ -400,11 +562,16 @@ export const getToolText = (tool: ToolDefinition, lang: string): ToolLocalizedIn
 
 export const CATEGORY_LABELS: Record<'all' | ToolCategory, string> = {
   all: 'Все инструменты',
-  images: 'Изображения',
-  pdf: 'PDF',
+  images: 'Фото и изображения',
+  video: 'Видео',
+  audio: 'Аудио',
+  pdf: 'PDF-документы',
   office: 'Word и Excel',
-  dev: 'Код и данные',
-  design: 'Дизайн и текст',
+  business: 'Бизнес и финансы',
+  text: 'Текст и списки',
+  security: 'Файлы и безопасность',
+  dev: 'Код и API',
+  design: 'Дизайн и CSS',
 };
 
 export const TOOLS: ToolDefinition[] = [
@@ -1124,8 +1291,8 @@ export const TOOLS: ToolDefinition[] = [
     id: 'invoice-gen',
     title: 'Конструктор счёта на оплату (PDF)',
     shortTitle: 'Счёт на оплату',
-    category: 'office',
-    categoryLabel: 'Word и Excel',
+    category: 'business',
+    categoryLabel: 'Бизнес и финансы',
     description: 'Соберите счёт с реквизитами, НДС, суммой прописью и печатью с выгрузкой в PDF.',
     formats: 'PDF · Счёт / НДС',
     keywords: ['invoice', 'pdf', 'bill', 'vat', 'счёт', 'оплата', 'ндс', 'реквизиты'],
@@ -1134,7 +1301,7 @@ export const TOOLS: ToolDefinition[] = [
         title: 'Invoice Generator (PDF)',
         shortTitle: 'Invoice Generator',
         description: 'Create professional invoices with tax details, amount in words, and stamp export to PDF.',
-        categoryLabel: 'Office',
+        categoryLabel: 'Business',
       },
     },
   },
@@ -1142,8 +1309,8 @@ export const TOOLS: ToolDefinition[] = [
     id: 'finance-calc',
     title: 'Калькулятор НДС, процентов и маржи',
     shortTitle: 'НДС и проценты',
-    category: 'office',
-    categoryLabel: 'Word и Excel',
+    category: 'business',
+    categoryLabel: 'Бизнес и финансы',
     description: 'Выделение и начисление НДС (5–22%), сумма прописью, расчёт скидок, наценки и маржи.',
     formats: 'НДС / % / Маржа',
     keywords: ['vat', 'nds', 'percent', 'margin', 'ндс', 'проценты', 'маржа', 'наценка'],
@@ -1152,7 +1319,7 @@ export const TOOLS: ToolDefinition[] = [
         title: 'VAT, Percent & Margin Calculator',
         shortTitle: 'Finance Calc',
         description: 'Calculate VAT, discounts, markup, and profit margins with currency formatting.',
-        categoryLabel: 'Office',
+        categoryLabel: 'Business',
       },
     },
   },
@@ -1160,8 +1327,8 @@ export const TOOLS: ToolDefinition[] = [
     id: 'date-calc',
     title: 'Калькулятор дат и рабочих дней',
     shortTitle: 'Калькулятор дат',
-    category: 'office',
-    categoryLabel: 'Word и Excel',
+    category: 'business',
+    categoryLabel: 'Бизнес и финансы',
     description: 'Подсчёт календарных и рабочих дней между датами, сдвиг сроков и часовые пояса.',
     formats: 'Даты / Будни / Пояса',
     keywords: ['date', 'days', 'workdays', 'timezone', 'даты', 'рабочие', 'дни', 'пояса'],
@@ -1170,7 +1337,7 @@ export const TOOLS: ToolDefinition[] = [
         title: 'Date & Workday Calculator',
         shortTitle: 'Date Calc',
         description: 'Count calendar and workdays between dates, shift deadlines, and compare timezones.',
-        categoryLabel: 'Office',
+        categoryLabel: 'Business',
       },
     },
   },
@@ -1288,8 +1455,8 @@ export const TOOLS: ToolDefinition[] = [
     id: 'security-gen',
     title: 'Пароли, UUID и хеши',
     shortTitle: 'Ключи и хеши',
-    category: 'dev',
-    categoryLabel: 'Код и данные',
+    category: 'security',
+    categoryLabel: 'Файлы и безопасность',
     description: 'Криптостойкие пароли, пакетная генерация UUID v4 и расчёт SHA-256 / SHA-512.',
     formats: 'Web Crypto API',
     keywords: ['password', 'uuid', 'sha256', 'hash', 'пароль', 'хеш'],
@@ -1298,7 +1465,7 @@ export const TOOLS: ToolDefinition[] = [
         title: 'Passwords, UUID & Hashes',
         shortTitle: 'Keys & Hashes',
         description: 'Secure passwords, batch UUID v4 generation, and SHA-256 / SHA-512 hashing.',
-        categoryLabel: 'Code',
+        categoryLabel: 'Security',
       },
     },
   },
@@ -1306,8 +1473,8 @@ export const TOOLS: ToolDefinition[] = [
     id: 'zip-studio',
     title: 'ZIP-архиватор и распаковщик',
     shortTitle: 'ZIP Архив',
-    category: 'dev',
-    categoryLabel: 'Код и данные',
+    category: 'security',
+    categoryLabel: 'Файлы и безопасность',
     description: 'Упаковка любых файлов в ZIP-архив или просмотр и извлечение файлов из архива.',
     formats: 'ZIP · Локально',
     keywords: ['zip', 'archive', 'unzip', 'extract', 'архив', 'распаковать'],
@@ -1316,7 +1483,7 @@ export const TOOLS: ToolDefinition[] = [
         title: 'ZIP Archive Studio',
         shortTitle: 'ZIP Studio',
         description: 'Pack files into a ZIP archive or inspect and extract archives locally.',
-        categoryLabel: 'Code',
+        categoryLabel: 'Security',
       },
     },
   },
@@ -1506,8 +1673,8 @@ export const TOOLS: ToolDefinition[] = [
     id: 'text-diff',
     title: 'Сравнение текста и счётчик',
     shortTitle: 'Diff и счётчик',
-    category: 'design',
-    categoryLabel: 'Дизайн и текст',
+    category: 'text',
+    categoryLabel: 'Текст и списки',
     description: 'Построчное сравнение двух текстов, подсчёт слов и символов, смена регистра.',
     formats: 'TXT / Diff',
     keywords: ['diff', 'compare', 'word', 'count', 'сравнение', 'текст'],
@@ -1516,7 +1683,7 @@ export const TOOLS: ToolDefinition[] = [
         title: 'Text Diff & Counter',
         shortTitle: 'Text Diff',
         description: 'Line-by-line comparison of two texts, word/character count, and case conversion.',
-        categoryLabel: 'Design',
+        categoryLabel: 'Text',
       },
     },
   },
@@ -1524,8 +1691,8 @@ export const TOOLS: ToolDefinition[] = [
     id: 'text-slug',
     title: 'Транслитерация, Slug и регистры',
     shortTitle: 'Slug и регистр',
-    category: 'design',
-    categoryLabel: 'Дизайн и текст',
+    category: 'text',
+    categoryLabel: 'Текст и списки',
     description: 'Перевод в URL-slug, camelCase, snake_case, удаление дублей и сортировка строк.',
     formats: 'Slug / Translit / Списки',
     keywords: ['slug', 'translit', 'camel', 'snake', 'транслит', 'дубли', 'строки'],
@@ -1534,7 +1701,7 @@ export const TOOLS: ToolDefinition[] = [
         title: 'Transliteration, Slug & Cases',
         shortTitle: 'Slug & Case',
         description: 'URL-slug conversion, camelCase, snake_case, duplicate removal, and sorting.',
-        categoryLabel: 'Design',
+        categoryLabel: 'Text',
       },
     },
   },
@@ -1542,8 +1709,8 @@ export const TOOLS: ToolDefinition[] = [
     id: 'text-typograf',
     title: 'Русский типограф и очистка текста',
     shortTitle: 'Типограф',
-    category: 'design',
-    categoryLabel: 'Дизайн и текст',
+    category: 'text',
+    categoryLabel: 'Текст и списки',
     description: 'Кавычки «ёлочки», длинное тире —, неразрывные пробелы и удаление лишнего после PDF/AI.',
     formats: 'Типографика / Чистка',
     keywords: ['typograf', 'typography', 'quotes', 'dash', 'типограф', 'ёлочки', 'тире', 'текст'],
@@ -1552,7 +1719,7 @@ export const TOOLS: ToolDefinition[] = [
         title: 'Typography & Text Cleaner',
         shortTitle: 'Typographer',
         description: 'Smart quotes, em dashes, non-breaking spaces, and cleanup after PDF/AI export.',
-        categoryLabel: 'Design',
+        categoryLabel: 'Text',
       },
     },
   },
@@ -1560,8 +1727,8 @@ export const TOOLS: ToolDefinition[] = [
     id: 'markdown-editor',
     title: 'Markdown и HTML экспорт',
     shortTitle: 'Markdown',
-    category: 'design',
-    categoryLabel: 'Дизайн и текст',
+    category: 'text',
+    categoryLabel: 'Текст и списки',
     description: 'Редактор заметок в Markdown с живым предпросмотром и сохранением в MD / HTML.',
     formats: 'MD / HTML',
     keywords: ['markdown', 'md', 'html', 'preview', 'редактор', 'текст'],
@@ -1570,7 +1737,7 @@ export const TOOLS: ToolDefinition[] = [
         title: 'Markdown Editor & HTML Export',
         shortTitle: 'Markdown',
         description: 'Markdown note editor with live preview and MD/HTML export.',
-        categoryLabel: 'Design',
+        categoryLabel: 'Text',
       },
     },
   },
@@ -1632,8 +1799,8 @@ export const TOOLS: ToolDefinition[] = [
     id: 'audio-studio',
     title: 'Аудио плеер и инструменты',
     shortTitle: 'Аудио Студия',
-    category: 'dev',
-    categoryLabel: 'Код и данные',
+    category: 'audio',
+    categoryLabel: 'Аудио',
     description: 'Прослушивание, регулировка скорости и громкости аудиофайлов прямо в браузере.',
     formats: 'MP3 / WAV / OGG',
     keywords: ['audio', 'mp3', 'wav', 'sound', 'аудио', 'музыка'],
@@ -1642,25 +1809,97 @@ export const TOOLS: ToolDefinition[] = [
         title: 'Audio Player & Studio',
         shortTitle: 'Audio Studio',
         description: 'Playback, speed adjustment and volume controls for audio files directly in browser.',
-        categoryLabel: 'Code & Data',
+        categoryLabel: 'Audio',
       },
     },
   },
   {
     id: 'video-studio',
-    title: 'Видео сжатие и превью',
-    shortTitle: 'Видео Студия',
-    category: 'images',
-    categoryLabel: 'Фото и изображения',
-    description: 'Предпросмотр, настройка разрешения и локальное сжатие видеофайлов.',
-    formats: 'MP4 / WebM / MOV',
-    keywords: ['video', 'mp4', 'webm', 'видео', 'сжатие'],
+    title: 'Сжатие, конвертация и удаление звука',
+    shortTitle: 'Сжатие видео',
+    category: 'video',
+    categoryLabel: 'Видео',
+    description: 'Уменьшение веса видео по разрешению, битрейту и FPS, а также быстрое удаление звука.',
+    formats: 'MP4 / WebM / Без звука',
+    keywords: ['video', 'mp4', 'webm', 'compress', 'mute', 'видео', 'сжатие', 'звук', 'удалить'],
     translations: {
       en: {
-        title: 'Video Studio & Compressor',
-        shortTitle: 'Video Studio',
-        description: 'Preview, resolution scaling and compression for video files locally.',
-        categoryLabel: 'Photos & Images',
+        title: 'Video Compress & Mute',
+        shortTitle: 'Compress Video',
+        description: 'Reduce video file size by resolution, bitrate and FPS, or strip the audio track locally.',
+        categoryLabel: 'Video',
+      },
+    },
+  },
+  {
+    id: 'video-trim',
+    title: 'Обрезка и вырезка фрагментов видео',
+    shortTitle: 'Обрезка видео',
+    category: 'video',
+    categoryLabel: 'Видео',
+    description: 'Выбор точного начала и конца на таймлайне с локальной вырезкой фрагмента без сервера.',
+    formats: 'MP4 / WebM → WebM',
+    keywords: ['video', 'trim', 'cut', 'clip', 'обрезать', 'вырезать', 'фрагмент', 'видео'],
+    translations: {
+      en: {
+        title: 'Video Trimmer & Clipper',
+        shortTitle: 'Trim Video',
+        description: 'Set exact start and end points on the timeline and export the trimmed clip locally.',
+        categoryLabel: 'Video',
+      },
+    },
+  },
+  {
+    id: 'video-frames',
+    title: 'Стоп-кадры и раскадровка видео',
+    shortTitle: 'Стоп-кадры',
+    category: 'video',
+    categoryLabel: 'Видео',
+    description: 'Снимок любого кадра в PNG/JPEG и пакетная раскадровка серии сцен в ZIP-архив.',
+    formats: 'PNG / JPEG / ZIP',
+    keywords: ['frame', 'snapshot', 'storyboard', 'thumbnail', 'кадр', 'стоп-кадр', 'раскадровка', 'скриншот'],
+    translations: {
+      en: {
+        title: 'Video Frame & Storyboard Extractor',
+        shortTitle: 'Video Frames',
+        description: 'Capture crisp single frames in PNG/JPEG or extract a full storyboard into a ZIP archive.',
+        categoryLabel: 'Video',
+      },
+    },
+  },
+  {
+    id: 'video-to-audio',
+    title: 'Извлечение звука из видео (WAV)',
+    shortTitle: 'Видео → Звук',
+    category: 'video',
+    categoryLabel: 'Видео',
+    description: 'Достаньте аудиодорожку из MP4, WebM или MOV в чистый WAV без сжатия прямо в браузере.',
+    formats: 'MP4 / WebM → WAV',
+    keywords: ['extract', 'audio', 'wav', 'sound', 'music', 'извлечь', 'звук', 'аудио', 'видео'],
+    translations: {
+      en: {
+        title: 'Extract Audio from Video (WAV)',
+        shortTitle: 'Video → Audio',
+        description: 'Extract the audio track from MP4, WebM or MOV into lossless PCM WAV in your browser.',
+        categoryLabel: 'Video',
+      },
+    },
+  },
+  {
+    id: 'video-transform',
+    title: 'Скорость, поворот и отражение видео',
+    shortTitle: 'Скорость и поворот',
+    category: 'video',
+    categoryLabel: 'Видео',
+    description: 'Ускорение или замедление от 0.5× до 2×, поворот на 90°/180°/270° и зеркальное отражение.',
+    formats: '0.5×–2× · 90° / Flip',
+    keywords: ['speed', 'rotate', 'flip', 'mirror', 'slow', 'fast', 'скорость', 'поворот', 'отражение'],
+    translations: {
+      en: {
+        title: 'Video Speed, Rotate & Flip',
+        shortTitle: 'Speed & Rotate',
+        description: 'Adjust playback speed from 0.5x to 2x, rotate 90°/180°/270°, and mirror video locally.',
+        categoryLabel: 'Video',
       },
     },
   },
@@ -1740,8 +1979,8 @@ export const TOOLS: ToolDefinition[] = [
     id: 'hash-checker',
     title: 'Хеш-сумма файлов (SHA-256)',
     shortTitle: 'Хеш файла',
-    category: 'dev',
-    categoryLabel: 'Код и данные',
+    category: 'security',
+    categoryLabel: 'Файлы и безопасность',
     description: 'Вычисление криптографических хешей SHA-256 и MD5 для любых файлов в браузере.',
     formats: 'SHA-256 / MD5',
     keywords: ['hash', 'sha256', 'md5', 'checksum', 'хеш', 'проверка'],
@@ -1750,7 +1989,7 @@ export const TOOLS: ToolDefinition[] = [
         title: 'File Checksum & Hash (SHA-256)',
         shortTitle: 'Hash Checker',
         description: 'Compute cryptographic SHA-256 and MD5 hashes for any file right in your browser.',
-        categoryLabel: 'Code & Data',
+        categoryLabel: 'Security',
       },
     },
   },
@@ -1794,8 +2033,8 @@ export const TOOLS: ToolDefinition[] = [
     id: 'gif-studio',
     title: 'Конвертер видео и фото в GIF',
     shortTitle: 'Создать GIF',
-    category: 'images',
-    categoryLabel: 'Фото и изображения',
+    category: 'video',
+    categoryLabel: 'Видео',
     description: 'Превратите фрагмент видео (MP4/WebM) или серию картинок в плавную GIF-анимацию.',
     formats: 'MP4 / Фото → GIF',
     keywords: ['gif', 'video', 'animation', 'mp4', 'гиф', 'анимация', 'видео'],
@@ -1804,7 +2043,7 @@ export const TOOLS: ToolDefinition[] = [
         title: 'Video & Photos to GIF Maker',
         shortTitle: 'GIF Maker',
         description: 'Convert video clips or a sequence of photos into animated GIFs locally.',
-        categoryLabel: 'Photos & Images',
+        categoryLabel: 'Video',
       },
     },
   },
@@ -1812,8 +2051,8 @@ export const TOOLS: ToolDefinition[] = [
     id: 'screen-recorder',
     title: 'Запись экрана со звуком',
     shortTitle: 'Запись экрана',
-    category: 'images',
-    categoryLabel: 'Фото и изображения',
+    category: 'video',
+    categoryLabel: 'Видео',
     description: 'Запишите экран, окно или вкладку браузера вместе с микрофоном и скачайте видео в WebM.',
     formats: 'WebM · Без лимитов',
     keywords: ['screen', 'recorder', 'capture', 'video', 'запись', 'экран', 'видео', 'микрофон'],
@@ -1822,7 +2061,7 @@ export const TOOLS: ToolDefinition[] = [
         title: 'Screen Recorder with Audio',
         shortTitle: 'Screen Recorder',
         description: 'Record your screen, window, or browser tab with microphone audio and export to WebM.',
-        categoryLabel: 'Photos & Images',
+        categoryLabel: 'Video',
       },
     },
   },
@@ -1866,8 +2105,8 @@ export const TOOLS: ToolDefinition[] = [
     id: 'subtitle-editor',
     title: 'Конвертер и сдвиг субтитров (SRT / VTT)',
     shortTitle: 'Субтитры SRT/VTT',
-    category: 'design',
-    categoryLabel: 'Дизайн и текст',
+    category: 'video',
+    categoryLabel: 'Видео',
     description: 'Перевод субтитров между SRT, WebVTT и текстом, а также синхронизация таймингов в мс.',
     formats: 'SRT ↔ VTT ↔ TXT',
     keywords: ['srt', 'vtt', 'subtitles', 'sync', 'субтитры', 'тайминг', 'видео'],
@@ -1876,7 +2115,7 @@ export const TOOLS: ToolDefinition[] = [
         title: 'Subtitle Converter & Sync (SRT/VTT)',
         shortTitle: 'Subtitles',
         description: 'Convert subtitles between SRT, WebVTT, and plain text, and shift timings in milliseconds.',
-        categoryLabel: 'Design',
+        categoryLabel: 'Video',
       },
     },
   },
@@ -1920,8 +2159,8 @@ export const TOOLS: ToolDefinition[] = [
     id: 'life-calculators',
     title: 'Кредит, сложный процент и время мира',
     shortTitle: 'Финансы и пояса',
-    category: 'office',
-    categoryLabel: 'Word и Excel',
+    category: 'business',
+    categoryLabel: 'Бизнес и финансы',
     description: 'Расчёт ежемесячного платежа и переплаты по ипотеке, рост капитала и конвертер часовых поясов.',
     formats: 'Кредит / % / Часы',
     keywords: ['loan', 'mortgage', 'compound', 'timezone', 'кредит', 'ипотека', 'процент', 'пояс'],
@@ -1930,7 +2169,224 @@ export const TOOLS: ToolDefinition[] = [
         title: 'Loan, Compound Interest & World Time',
         shortTitle: 'Life Calculators',
         description: 'Calculate mortgage payments, compound investment growth, and convert global time zones.',
-        categoryLabel: 'Word & Excel',
+        categoryLabel: 'Business',
+      },
+    },
+  },
+  // Новые инструменты (Аудио, Текст, Безопасность, Бизнес, Код, Дизайн)
+  {
+    id: 'audio-trim',
+    title: 'Обрезка и склейка аудио (WAV)',
+    shortTitle: 'Обрезка аудио',
+    category: 'audio',
+    categoryLabel: 'Аудио',
+    description: 'Визуальная волна: вырезайте фрагменты MP3/WAV, добавляйте fade-in/out и склеивайте треки в WAV.',
+    formats: 'MP3 / WAV → WAV',
+    keywords: ['audio', 'trim', 'cut', 'merge', 'fade', 'wav', 'обрезка', 'склейка', 'звук', 'аудио'],
+    translations: {
+      en: {
+        title: 'Audio Trimmer & Track Merger (WAV)',
+        shortTitle: 'Trim & Merge Audio',
+        description: 'Waveform editor to trim MP3/WAV clips, apply fade-in/out, normalize, or merge tracks into WAV.',
+        categoryLabel: 'Audio',
+      },
+    },
+  },
+  {
+    id: 'voice-recorder',
+    title: 'Онлайн-диктофон с волной',
+    shortTitle: 'Диктофон',
+    category: 'audio',
+    categoryLabel: 'Аудио',
+    description: 'Запись голоса с микрофона с живой звуковой волной, паузой и сохранением в чистый WAV или WebM.',
+    formats: 'Микрофон → WAV / WebM',
+    keywords: ['voice', 'recorder', 'mic', 'dictaphone', 'wav', 'диктофон', 'запись', 'голос', 'микрофон'],
+    translations: {
+      en: {
+        title: 'Voice Recorder & Waveform',
+        shortTitle: 'Voice Recorder',
+        description: 'Record microphone audio with live waveform monitor, pause/resume, and WAV or WebM export.',
+        categoryLabel: 'Audio',
+      },
+    },
+  },
+  {
+    id: 'text-counter',
+    title: 'Анализ текста и счётчик слов',
+    shortTitle: 'Счётчик слов',
+    category: 'text',
+    categoryLabel: 'Текст и списки',
+    description: 'Подсчёт слов, знаков с пробелами и без, абзацев, времени чтения/речи и топ-ключевых слов.',
+    formats: 'Слова / Знаки / Время',
+    keywords: ['counter', 'words', 'characters', 'reading', 'keywords', 'счётчик', 'слова', 'символы', 'текст'],
+    translations: {
+      en: {
+        title: 'Word Counter & Text Analytics',
+        shortTitle: 'Word Counter',
+        description: 'Count words, characters with/without spaces, paragraphs, reading time, and top keywords.',
+        categoryLabel: 'Text',
+      },
+    },
+  },
+  {
+    id: 'list-cleaner',
+    title: 'Очистка, сортировка и дедупликация списков',
+    shortTitle: 'Чистка списков',
+    category: 'text',
+    categoryLabel: 'Текст и списки',
+    description: 'Удаление дублей, пустых строк и лишних пробелов, сортировка (A–Я / числа), префиксы и разделители.',
+    formats: 'Строки / Дубли / Sort',
+    keywords: ['list', 'dedupe', 'sort', 'lines', 'clean', 'список', 'дубликаты', 'сортировка', 'строки'],
+    translations: {
+      en: {
+        title: 'List Cleaner, Sorter & Deduplicator',
+        shortTitle: 'List Cleaner',
+        description: 'Deduplicate lines, trim blanks, sort alphabetically/numerically, add prefixes, and change delimiters.',
+        categoryLabel: 'Text',
+      },
+    },
+  },
+  {
+    id: 'lorem-gen',
+    title: 'Генератор текста-рыбы (RU / Lorem)',
+    shortTitle: 'Текст-рыба',
+    category: 'text',
+    categoryLabel: 'Текст и списки',
+    description: 'Создание абзацев, предложений, списков или JSON-макетов на русском и классической латыни.',
+    formats: 'RU / Lorem / JSON',
+    keywords: ['lorem', 'ipsum', 'placeholder', 'dummy', 'рыба', 'текст', 'заглушка', 'генератор'],
+    translations: {
+      en: {
+        title: 'Lorem Ipsum & Mock Text Generator',
+        shortTitle: 'Lorem Generator',
+        description: 'Generate placeholder paragraphs, sentences, bullet lists, or JSON in Russian and classic Latin.',
+        categoryLabel: 'Text',
+      },
+    },
+  },
+  {
+    id: 'file-crypto',
+    title: 'Шифрование файлов и текста (AES-256)',
+    shortTitle: 'AES Шифратор',
+    category: 'security',
+    categoryLabel: 'Файлы и безопасность',
+    description: 'Защитите любой файл или текст паролем с алгоритмом AES-256-GCM (Web Crypto) без отправки в сеть.',
+    formats: 'AES-256-GCM · Файлы',
+    keywords: ['encrypt', 'decrypt', 'aes', 'password', 'crypto', 'шифрование', 'пароль', 'файл', 'защита'],
+    translations: {
+      en: {
+        title: 'File & Text Encryptor (AES-256-GCM)',
+        shortTitle: 'AES Encryptor',
+        description: 'Password-protect any file or text locally using Web Crypto AES-256-GCM authenticated encryption.',
+        categoryLabel: 'Security',
+      },
+    },
+  },
+  {
+    id: 'file-inspector',
+    title: 'Инспектор файлов (Hex / Magic) и дубликаты',
+    shortTitle: 'Hex и дубликаты',
+    category: 'security',
+    categoryLabel: 'Файлы и безопасность',
+    description: 'Проверка истинного типа файла по magic bytes, Hex-дамп заголовка и поиск точных дубликатов SHA-256.',
+    formats: 'Hex / Magic / SHA-256',
+    keywords: ['hex', 'magic', 'bytes', 'duplicate', 'inspector', 'байты', 'сигнатура', 'дубликаты', 'файл'],
+    translations: {
+      en: {
+        title: 'Hex / Magic Bytes Inspector & Dedupe',
+        shortTitle: 'File Inspector',
+        description: 'Detect true file type by magic bytes, inspect Hex/ASCII dump, and find exact SHA-256 duplicates.',
+        categoryLabel: 'Security',
+      },
+    },
+  },
+  {
+    id: 'css-effects',
+    title: 'Конструктор CSS-теней и Glassmorphism',
+    shortTitle: 'CSS Тени и Стекло',
+    category: 'design',
+    categoryLabel: 'Дизайн и CSS',
+    description: 'Многослойные box-shadow и эффект матового стекла (backdrop-filter) с живым превью и CSS-кодом.',
+    formats: 'CSS · Shadow / Glass',
+    keywords: ['shadow', 'glass', 'glassmorphism', 'blur', 'css', 'тень', 'стекло', 'стили'],
+    translations: {
+      en: {
+        title: 'CSS Shadows & Glassmorphism Studio',
+        shortTitle: 'Shadows & Glass',
+        description: 'Design multi-layer box shadows and frosted glassmorphism cards with live preview and CSS export.',
+        categoryLabel: 'Design',
+      },
+    },
+  },
+  {
+    id: 'curl-converter',
+    title: 'Конвертер cURL → Fetch / Axios / Python',
+    shortTitle: 'cURL Конвертер',
+    category: 'dev',
+    categoryLabel: 'Код и API',
+    description: 'Преобразует команды cURL с заголовками, телом и авторизацией в готовый код JS Fetch, Axios и Python.',
+    formats: 'cURL → Fetch / Axios / Py',
+    keywords: ['curl', 'fetch', 'axios', 'python', 'requests', 'api', 'http', 'запрос'],
+    translations: {
+      en: {
+        title: 'cURL to Fetch / Axios / Python Converter',
+        shortTitle: 'cURL Converter',
+        description: 'Parse cURL commands with headers, auth, and body into clean JavaScript fetch, Axios, and Python code.',
+        categoryLabel: 'Code & API',
+      },
+    },
+  },
+  {
+    id: 'http-seo-gen',
+    title: 'HTTP/MIME, User-Agent, Robots & OG',
+    shortTitle: 'HTTP / Robots / OG',
+    category: 'dev',
+    categoryLabel: 'Код и API',
+    description: 'Справочник кодов HTTP и MIME, разбор User-Agent и визуальный генератор robots.txt, sitemap.xml и OpenGraph.',
+    formats: 'HTTP / UA / Robots / OG',
+    keywords: ['http', 'mime', 'user-agent', 'robots', 'sitemap', 'opengraph', 'seo', 'коды'],
+    translations: {
+      en: {
+        title: 'HTTP Status, User-Agent & SEO Builder',
+        shortTitle: 'HTTP & SEO Kit',
+        description: 'HTTP & MIME reference, User-Agent parser, plus robots.txt, sitemap.xml and OpenGraph generator.',
+        categoryLabel: 'Code & API',
+      },
+    },
+  },
+  {
+    id: 'receipt-gen',
+    title: 'Конструктор товарного чека (PDF)',
+    shortTitle: 'Товарный чек',
+    category: 'business',
+    categoryLabel: 'Бизнес и финансы',
+    description: 'Быстрое оформление товарного чека или квитанции со списком позиций, скидкой и выгрузкой в PDF.',
+    formats: 'PDF · Чек / Квитанция',
+    keywords: ['receipt', 'voucher', 'pdf', 'чек', 'товарный', 'квитанция', 'печать'],
+    translations: {
+      en: {
+        title: 'Sales Receipt & Voucher Builder (PDF)',
+        shortTitle: 'Receipt Maker',
+        description: 'Generate clean printable sales receipts and vouchers with itemized totals and PDF export.',
+        categoryLabel: 'Business',
+      },
+    },
+  },
+  {
+    id: 'unit-economics',
+    title: 'Юнит-экономика, точка безубыточности и ROI',
+    shortTitle: 'Юнит-экономика',
+    category: 'business',
+    categoryLabel: 'Бизнес и финансы',
+    description: 'Расчёт чистой прибыли, маржи, ROI, комиссий WB/Ozon, налогов, возвратов и точки безубыточности.',
+    formats: 'ROI / Маржа / WB & Ozon',
+    keywords: ['unit', 'economics', 'roi', 'breakeven', 'wb', 'ozon', 'маржа', 'прибыль', 'экономика'],
+    translations: {
+      en: {
+        title: 'Unit Economics, Break-Even & ROI Calc',
+        shortTitle: 'Unit Economics',
+        description: 'Calculate net unit profit, margin, marketplace fees, tax, ROI, and break-even sales volume.',
+        categoryLabel: 'Business',
       },
     },
   },

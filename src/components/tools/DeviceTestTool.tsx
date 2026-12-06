@@ -156,7 +156,7 @@ export const DeviceTestTool: React.FC = () => {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap gap-1.5 p-1 rounded-xl bg-zinc-100 dark:bg-[#13151A] border border-zinc-200 dark:border-zinc-800 w-fit">
+      <div className="flex flex-wrap gap-1.5 p-1 rounded-xl bg-zinc-100 dark:bg-[#16181E] border border-zinc-200 dark:border-zinc-800 w-fit">
         {(
           [
             ['screen', 'Экран и пиксели', Monitor],
@@ -171,7 +171,7 @@ export const DeviceTestTool: React.FC = () => {
             onClick={() => setTab(id)}
             className={`inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium rounded-lg transition-colors ${
               tab === id
-                ? 'bg-white dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 shadow-xs'
+                ? 'bg-[#FCFCFD] dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 shadow-xs'
                 : 'text-zinc-600 dark:text-zinc-400'
             }`}
           >
@@ -182,7 +182,7 @@ export const DeviceTestTool: React.FC = () => {
       </div>
 
       {tab === 'screen' && (
-        <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#13151A] p-5 space-y-4">
+        <div className="rounded-[10px] border border-zinc-200 dark:border-zinc-800 bg-[#FCFCFD] dark:bg-[#16181E] p-5 space-y-4">
           <p className="text-xs text-zinc-600 dark:text-zinc-400">
             {tx('Нажмите на любой цвет, чтобы развернуть заливку на весь экран и проверить битые пиксели. Клик или стрелки переключают цвета, Esc закрывает тест.')}
           </p>
@@ -192,10 +192,10 @@ export const DeviceTestTool: React.FC = () => {
                 key={c.hex}
                 type="button"
                 onClick={() => setFullscreenColorIdx(idx)}
-                className="group rounded-xl border border-zinc-200 dark:border-zinc-800 overflow-hidden text-start hover:border-[#EA580C] transition-colors"
+                className="group rounded-xl border border-zinc-200 dark:border-zinc-800 overflow-hidden text-start hover:border-[#1D4ED8] dark:hover:border-[#3B82F6] transition-colors"
               >
                 <div className="h-16 w-full" style={{ backgroundColor: c.hex }} />
-                <div className="px-3 py-2 text-xs font-medium text-zinc-800 dark:text-zinc-200 bg-zinc-50 dark:bg-[#0B0C0F]">
+                <div className="px-3 py-2 text-xs font-medium text-zinc-800 dark:text-zinc-200 bg-zinc-50 dark:bg-[#101114]">
                   {tx(c.name)}
                 </div>
               </button>
@@ -208,13 +208,13 @@ export const DeviceTestTool: React.FC = () => {
       )}
 
       {tab === 'mic' && (
-        <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#13151A] p-5 space-y-4">
+        <div className="rounded-[10px] border border-zinc-200 dark:border-zinc-800 bg-[#FCFCFD] dark:bg-[#16181E] p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <button
               type="button"
               onClick={toggleMic}
               className={`inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold text-white rounded-xl transition-colors ${
-                micActive ? 'bg-rose-600 hover:bg-rose-700' : 'bg-[#EA580C] hover:bg-[#DC4C06]'
+                micActive ? 'bg-rose-600 hover:bg-rose-700' : 'bg-[#1D4ED8] hover:bg-[#1E40AF] dark:bg-[#3B82F6] dark:hover:bg-[#2563EB]'
               }`}
             >
               {micActive ? <Square className="w-3.5 h-3.5 fill-current" /> : <Mic className="w-4 h-4" />}
@@ -231,7 +231,7 @@ export const DeviceTestTool: React.FC = () => {
             </div>
           )}
 
-          <div className="h-5 w-full bg-zinc-100 dark:bg-[#0B0C0F] rounded-full overflow-hidden border border-zinc-200 dark:border-zinc-800 p-0.5">
+          <div className="h-5 w-full bg-zinc-100 dark:bg-[#101114] rounded-full overflow-hidden border border-zinc-200 dark:border-zinc-800 p-0.5">
             <div
               className="h-full rounded-full bg-gradient-to-r from-emerald-500 via-amber-500 to-rose-500 transition-all duration-75"
               style={{ width: `${micLevel}%` }}
@@ -241,14 +241,14 @@ export const DeviceTestTool: React.FC = () => {
       )}
 
       {tab === 'cam' && (
-        <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#13151A] p-5 space-y-4">
+        <div className="rounded-[10px] border border-zinc-200 dark:border-zinc-800 bg-[#FCFCFD] dark:bg-[#16181E] p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
               <button
                 type="button"
                 onClick={toggleCam}
                 className={`inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold text-white rounded-xl transition-colors ${
-                  camActive ? 'bg-rose-600 hover:bg-rose-700' : 'bg-[#EA580C] hover:bg-[#DC4C06]'
+                  camActive ? 'bg-rose-600 hover:bg-rose-700' : 'bg-[#1D4ED8] hover:bg-[#1E40AF] dark:bg-[#3B82F6] dark:hover:bg-[#2563EB]'
                 }`}
               >
                 {camActive ? <Square className="w-3.5 h-3.5 fill-current" /> : <Camera className="w-4 h-4" />}
@@ -294,11 +294,11 @@ export const DeviceTestTool: React.FC = () => {
       )}
 
       {tab === 'keyboard' && (
-        <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#13151A] p-5 space-y-5">
-          <div className="p-8 rounded-xl bg-zinc-50 dark:bg-[#0B0C0F] border border-zinc-200 dark:border-zinc-800 text-center space-y-2">
+        <div className="rounded-[10px] border border-zinc-200 dark:border-zinc-800 bg-[#FCFCFD] dark:bg-[#16181E] p-5 space-y-5">
+          <div className="p-8 rounded-xl bg-zinc-50 dark:bg-[#101114] border border-zinc-200 dark:border-zinc-800 text-center space-y-2">
             {lastKey ? (
               <>
-                <p className="font-display text-3xl font-extrabold text-[#EA580C]">{lastKey.key}</p>
+                <p className="font-display text-3xl font-extrabold text-[#1D4ED8] dark:text-[#60A5FA]">{lastKey.key}</p>
                 <p className="font-mono text-xs text-zinc-500">
                   code: {lastKey.code}
                   {lastKey.modifiers.length > 0 ? ` · ${lastKey.modifiers.join(' + ')}` : ''}

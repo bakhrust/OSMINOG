@@ -92,7 +92,7 @@ export const OcrStudioTool: React.FC = () => {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#13151A]">
+      <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-[10px] border border-zinc-200 dark:border-zinc-800 bg-[#FCFCFD] dark:bg-[#16181E]">
         <div className="flex flex-wrap items-center gap-2.5">
           <label className="text-xs font-medium text-zinc-600 dark:text-zinc-400">
             {tx('Язык распознавания')}:
@@ -101,7 +101,7 @@ export const OcrStudioTool: React.FC = () => {
             value={ocrLang}
             onChange={(e) => setOcrLang(e.target.value)}
             disabled={busy}
-            className="px-3 py-1.5 text-xs bg-zinc-50 dark:bg-[#0B0C0F] border border-zinc-200 dark:border-zinc-700 rounded-xl"
+            className="px-3 py-1.5 text-xs bg-zinc-50 dark:bg-[#101114] border border-zinc-200 dark:border-zinc-700 rounded-xl"
           >
             {OCR_LANGS.map((l) => (
               <option key={l.code} value={l.code}>
@@ -114,7 +114,7 @@ export const OcrStudioTool: React.FC = () => {
               type="button"
               disabled={busy}
               onClick={() => runOcr(imageUrl, ocrLang)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-[#EA580C] hover:bg-[#DC4C06] disabled:opacity-45 rounded-xl transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-[#1D4ED8] hover:bg-[#1E40AF] dark:bg-[#3B82F6] dark:hover:bg-[#2563EB] disabled:opacity-45 rounded-xl transition-colors"
             >
               {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ScanText className="w-3.5 h-3.5" />}
               <span>{busy ? `${progress}%` : tx('Распознать снова')}</span>
@@ -150,7 +150,7 @@ export const OcrStudioTool: React.FC = () => {
 
       {imageUrl && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#13151A] overflow-hidden flex flex-col">
+          <div className="rounded-[10px] border border-zinc-200 dark:border-zinc-800 bg-[#FCFCFD] dark:bg-[#16181E] overflow-hidden flex flex-col">
             <div className="px-4 py-2.5 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between text-xs">
               <span className="font-medium text-zinc-700 dark:text-zinc-300 truncate">{fileName}</span>
               {confidence !== null && (
@@ -159,7 +159,7 @@ export const OcrStudioTool: React.FC = () => {
                 </span>
               )}
             </div>
-            <div className="p-4 flex items-center justify-center bg-zinc-50 dark:bg-[#0B0C0F] min-h-[260px] max-h-[420px]">
+            <div className="p-4 flex items-center justify-center bg-zinc-50 dark:bg-[#101114] min-h-[260px] max-h-[420px]">
               <img
                 src={imageUrl}
                 alt={fileName}
@@ -168,10 +168,10 @@ export const OcrStudioTool: React.FC = () => {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#13151A] overflow-hidden flex flex-col">
+          <div className="rounded-[10px] border border-zinc-200 dark:border-zinc-800 bg-[#FCFCFD] dark:bg-[#16181E] overflow-hidden flex flex-col">
             <div className="px-4 py-2 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-2">
               <span className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-700 dark:text-zinc-300">
-                <FileText className="w-3.5 h-3.5 text-[#EA580C]" />
+                <FileText className="w-3.5 h-3.5 text-[#1D4ED8] dark:text-[#60A5FA]" />
                 {tx('Распознанный текст')}
               </span>
               <div className="flex items-center gap-1.5">
@@ -198,13 +198,13 @@ export const OcrStudioTool: React.FC = () => {
 
             {busy ? (
               <div className="flex-1 min-h-[260px] flex flex-col items-center justify-center gap-3 p-6 text-center">
-                <Loader2 className="w-7 h-7 animate-spin text-[#EA580C]" />
+                <Loader2 className="w-7 h-7 animate-spin text-[#1D4ED8] dark:text-[#60A5FA]" />
                 <p className="text-xs font-medium text-zinc-600 dark:text-zinc-300">
                   {tx('Распознаём текст...')} {progress}%
                 </p>
                 <div className="w-48 h-1.5 bg-zinc-200 dark:bg-zinc-800 rounded-full overflow-hidden">
                   <div
-                    className="h-full bg-[#EA580C] transition-all duration-150"
+                    className="h-full bg-[#1D4ED8] dark:bg-[#3B82F6] transition-all duration-150"
                     style={{ width: `${progress}%` }}
                   />
                 </div>

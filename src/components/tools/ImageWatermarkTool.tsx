@@ -135,7 +135,7 @@ export const ImageWatermarkTool: React.FC = () => {
 
       {imgEl && file && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <div className="lg:col-span-5 bg-white dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 space-y-4">
+          <div className="lg:col-span-5 bg-[#FCFCFD] dark:bg-[#16181E] border border-zinc-200 dark:border-zinc-800 rounded-[10px] p-5 space-y-4">
             <div>
               <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
                 {tx('Текст водяного знака')}
@@ -246,7 +246,7 @@ export const ImageWatermarkTool: React.FC = () => {
             </button>
           </div>
 
-          <div className="lg:col-span-7 bg-white dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4">
+          <div className="lg:col-span-7 bg-[#FCFCFD] dark:bg-[#16181E] border border-zinc-200 dark:border-zinc-800 rounded-[10px] p-4">
             <div className="checker-bg rounded-xl overflow-hidden border border-zinc-200 dark:border-zinc-800 flex items-center justify-center max-h-[520px]">
               <canvas
                 ref={canvasRef}

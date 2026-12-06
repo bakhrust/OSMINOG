@@ -163,7 +163,7 @@ export const ExcelSplitTool: React.FC = () => {
 
       {file && wb && (
         <>
-          <div className="p-4 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181B] flex flex-wrap items-center justify-between gap-3">
+          <div className="p-4 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-[#FCFCFD] dark:bg-[#16181E] flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
               <FileSpreadsheet className="w-5 h-5 text-zinc-500 shrink-0" />
               <div className="min-w-0">
@@ -204,13 +204,13 @@ export const ExcelSplitTool: React.FC = () => {
             </div>
           </div>
 
-          <div className="inline-flex p-1 bg-zinc-100 dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 rounded-md">
+          <div className="inline-flex p-1 bg-zinc-100 dark:bg-[#16181E] border border-zinc-200 dark:border-zinc-800 rounded-md">
             <button
               type="button"
               onClick={() => setTask('split')}
               className={`px-3.5 min-h-[36px] text-xs font-medium rounded ${
                 task === 'split'
-                  ? 'bg-white dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 border border-zinc-200 dark:border-zinc-700'
+                  ? 'bg-[#FCFCFD] dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 border border-zinc-200 dark:border-zinc-700'
                   : 'text-zinc-600 dark:text-zinc-400'
               }`}
             >
@@ -221,7 +221,7 @@ export const ExcelSplitTool: React.FC = () => {
               onClick={() => setTask('clean')}
               className={`px-3.5 min-h-[36px] text-xs font-medium rounded ${
                 task === 'clean'
-                  ? 'bg-white dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 border border-zinc-200 dark:border-zinc-700'
+                  ? 'bg-[#FCFCFD] dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 border border-zinc-200 dark:border-zinc-700'
                   : 'text-zinc-600 dark:text-zinc-400'
               }`}
             >
@@ -230,7 +230,7 @@ export const ExcelSplitTool: React.FC = () => {
           </div>
 
           {task === 'split' ? (
-            <div className="p-4 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181B] space-y-4">
+            <div className="p-4 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-[#FCFCFD] dark:bg-[#16181E] space-y-4">
               <div className="flex flex-wrap items-end justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-3">
                   <label className="space-y-1 block">
@@ -287,7 +287,7 @@ export const ExcelSplitTool: React.FC = () => {
               </div>
             </div>
           ) : (
-            <div className="p-4 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181B] space-y-4">
+            <div className="p-4 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-[#FCFCFD] dark:bg-[#16181E] space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {[
                   ['Удалить полностью пустые строки', removeEmptyRows, setRemoveEmptyRows],
@@ -303,7 +303,7 @@ export const ExcelSplitTool: React.FC = () => {
                       type="checkbox"
                       checked={checked as boolean}
                       onChange={(e) => (setter as (v: boolean) => void)(e.target.checked)}
-                      className="w-4 h-4 accent-[#EA580C]"
+                      className="w-4 h-4 accent-[#1D4ED8] dark:accent-[#3B82F6]"
                     />
                     <span>{tx(label as string)}</span>
                   </label>

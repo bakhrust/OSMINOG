@@ -175,7 +175,7 @@ export const BarcodeGenTool: React.FC = () => {
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-      <div className="lg:col-span-5 p-4 sm:p-5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181B] space-y-4">
+      <div className="lg:col-span-5 p-4 sm:p-5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-[#FCFCFD] dark:bg-[#16181E] space-y-4">
         <div className="grid grid-cols-2 gap-1 p-1 bg-zinc-100 dark:bg-zinc-900 rounded-md">
           {(
             [
@@ -192,7 +192,7 @@ export const BarcodeGenTool: React.FC = () => {
               }}
               className={`min-h-[36px] px-2 text-xs font-medium rounded transition-colors ${
                 format === item.id
-                  ? 'bg-white dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 border border-zinc-200 dark:border-zinc-700'
+                  ? 'bg-[#FCFCFD] dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 border border-zinc-200 dark:border-zinc-700'
                   : 'text-zinc-600 dark:text-zinc-400'
               }`}
             >
@@ -223,7 +223,7 @@ export const BarcodeGenTool: React.FC = () => {
               max={150}
               value={barHeight}
               onChange={(e) => setBarHeight(Number(e.target.value))}
-              className="w-full accent-[#EA580C]"
+              className="w-full accent-[#1D4ED8] dark:accent-[#3B82F6]"
             />
           </label>
           <label className="space-y-1 text-xs text-zinc-500">
@@ -234,7 +234,7 @@ export const BarcodeGenTool: React.FC = () => {
               max={4}
               value={barScale}
               onChange={(e) => setBarScale(Number(e.target.value))}
-              className="w-full accent-[#EA580C]"
+              className="w-full accent-[#1D4ED8] dark:accent-[#3B82F6]"
             />
           </label>
         </div>
@@ -245,7 +245,7 @@ export const BarcodeGenTool: React.FC = () => {
               type="checkbox"
               checked={showText}
               onChange={(e) => setShowText(e.target.checked)}
-              className="accent-[#EA580C]"
+              className="accent-[#1D4ED8] dark:accent-[#3B82F6]"
             />
             <span>{tx('Подпись под штрихкодом')}</span>
           </label>
@@ -261,7 +261,7 @@ export const BarcodeGenTool: React.FC = () => {
         </div>
       </div>
 
-      <div className="lg:col-span-7 p-5 sm:p-6 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181B] flex flex-col items-center justify-center gap-5 min-h-[260px]">
+      <div className="lg:col-span-7 p-5 sm:p-6 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-[#FCFCFD] dark:bg-[#16181E] flex flex-col items-center justify-center gap-5 min-h-[260px]">
         {encoded.error ? (
           <p className="text-xs text-rose-600 dark:text-rose-400 text-center max-w-sm">
             {tx(encoded.error)}

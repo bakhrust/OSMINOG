@@ -267,14 +267,14 @@ export const PdfSignTool: React.FC = () => {
       {pdfFile && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
           {/* Left panel: Signature / Stamp Studio */}
-          <div className="lg:col-span-4 space-y-3 p-4 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181B]">
+          <div className="lg:col-span-4 space-y-3 p-4 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-[#FCFCFD] dark:bg-[#16181E]">
             <div className="grid grid-cols-2 gap-1 p-1 bg-zinc-100 dark:bg-zinc-900 rounded-md">
               <button
                 type="button"
                 onClick={() => setStampTab('draw')}
                 className={`inline-flex items-center justify-center gap-1.5 min-h-[34px] text-xs font-medium rounded ${
                   stampTab === 'draw'
-                    ? 'bg-white dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 border border-zinc-200 dark:border-zinc-700'
+                    ? 'bg-[#FCFCFD] dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 border border-zinc-200 dark:border-zinc-700'
                     : 'text-zinc-600 dark:text-zinc-400'
                 }`}
               >
@@ -286,7 +286,7 @@ export const PdfSignTool: React.FC = () => {
                 onClick={() => setStampTab('upload')}
                 className={`inline-flex items-center justify-center gap-1.5 min-h-[34px] text-xs font-medium rounded ${
                   stampTab === 'upload'
-                    ? 'bg-white dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 border border-zinc-200 dark:border-zinc-700'
+                    ? 'bg-[#FCFCFD] dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 border border-zinc-200 dark:border-zinc-700'
                     : 'text-zinc-600 dark:text-zinc-400'
                 }`}
               >
@@ -310,7 +310,7 @@ export const PdfSignTool: React.FC = () => {
                         title={tx(ink.label)}
                         onClick={() => setPenColor(ink.c)}
                         className={`w-6 h-6 rounded-full border-2 ${
-                          penColor === ink.c ? 'border-[#EA580C] scale-110' : 'border-zinc-300 dark:border-zinc-700'
+                          penColor === ink.c ? 'border-[#1D4ED8] dark:border-[#3B82F6] scale-110' : 'border-zinc-300 dark:border-zinc-700'
                         }`}
                         style={{ backgroundColor: ink.c }}
                       />
@@ -346,7 +346,7 @@ export const PdfSignTool: React.FC = () => {
                     step={0.5}
                     value={penSize}
                     onChange={(e) => setPenSize(Number(e.target.value))}
-                    className="w-32 accent-[#EA580C]"
+                    className="w-32 accent-[#1D4ED8] dark:accent-[#3B82F6]"
                   />
                 </label>
               </div>
@@ -371,7 +371,7 @@ export const PdfSignTool: React.FC = () => {
                     type="checkbox"
                     checked={removeWhiteBg}
                     onChange={(e) => setRemoveWhiteBg(e.target.checked)}
-                    className="accent-[#EA580C]"
+                    className="accent-[#1D4ED8] dark:accent-[#3B82F6]"
                   />
                   <span>{tx('Убирать белый фон при загрузке')}</span>
                 </label>
@@ -392,7 +392,7 @@ export const PdfSignTool: React.FC = () => {
                 step={0.02}
                 value={stampWidthNorm}
                 onChange={(e) => setStampWidthNorm(Number(e.target.value))}
-                className="w-32 accent-[#EA580C]"
+                className="w-32 accent-[#1D4ED8] dark:accent-[#3B82F6]"
               />
             </label>
 
@@ -431,7 +431,7 @@ export const PdfSignTool: React.FC = () => {
 
           {/* Right panel: PDF Page Interactive Preview */}
           <div className="lg:col-span-8 space-y-3">
-            <div className="px-4 py-2.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181B] flex flex-wrap items-center justify-between gap-2">
+            <div className="px-4 py-2.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-[#FCFCFD] dark:bg-[#16181E] flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-xs">
                 <button
                   type="button"

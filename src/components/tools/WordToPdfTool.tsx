@@ -197,10 +197,10 @@ export const WordToPdfTool: React.FC = () => {
       )}
 
       {parsed && file && (
-        <div className="bg-white dark:bg-[#13131A] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 space-y-5">
+        <div className="bg-[#FCFCFD] dark:bg-[#16181E] border border-zinc-200 dark:border-zinc-800 rounded-[10px] p-5 space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-zinc-200 dark:border-zinc-800">
             <div className="flex items-center gap-3 min-w-0">
-              <FileText className="w-5 h-5 text-[#EA580C] shrink-0" />
+              <FileText className="w-5 h-5 text-[#1D4ED8] dark:text-[#60A5FA] shrink-0" />
               <div className="min-w-0">
                 <p className="text-sm font-semibold truncate">{file.name}</p>
                 <p className="text-xs text-zinc-500 tabular-nums">
@@ -218,7 +218,7 @@ export const WordToPdfTool: React.FC = () => {
                     onClick={() => setPageFormat(fmt)}
                     className={`px-3 min-h-[36px] text-xs font-medium uppercase rounded-lg ${
                       pageFormat === fmt
-                        ? 'bg-white dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 shadow-xs'
+                        ? 'bg-[#FCFCFD] dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 shadow-xs'
                         : 'text-zinc-500'
                     }`}
                   >

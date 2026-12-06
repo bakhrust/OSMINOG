@@ -153,7 +153,7 @@ export const ImagePaletteTool: React.FC = () => {
 
       {previewUrl && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <div className="lg:col-span-5 bg-white dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 space-y-3">
+          <div className="lg:col-span-5 bg-[#FCFCFD] dark:bg-[#16181E] border border-zinc-200 dark:border-zinc-800 rounded-[10px] p-4 space-y-3">
             <img
               src={previewUrl}
               alt={fileName}
@@ -169,7 +169,7 @@ export const ImagePaletteTool: React.FC = () => {
                     onClick={() => changeCount(n)}
                     className={`px-2.5 min-h-[32px] text-xs font-mono rounded-md transition-colors ${
                       count === n
-                        ? 'bg-white dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 shadow-xs'
+                        ? 'bg-[#FCFCFD] dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 shadow-xs'
                         : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200'
                     }`}
                   >
@@ -181,7 +181,7 @@ export const ImagePaletteTool: React.FC = () => {
           </div>
 
           <div className="lg:col-span-7 space-y-4">
-            <div className="bg-white dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 space-y-4">
+            <div className="bg-[#FCFCFD] dark:bg-[#16181E] border border-zinc-200 dark:border-zinc-800 rounded-[10px] p-5 space-y-4">
               <div className="flex h-12 rounded-xl overflow-hidden border border-zinc-200 dark:border-zinc-800">
                 {swatches.map((s) => (
                   <button
@@ -227,7 +227,7 @@ export const ImagePaletteTool: React.FC = () => {
               </div>
             </div>
 
-            <div className="bg-white dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 space-y-2.5">
+            <div className="bg-[#FCFCFD] dark:bg-[#16181E] border border-zinc-200 dark:border-zinc-800 rounded-[10px] p-4 space-y-2.5">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-medium text-zinc-700 dark:text-zinc-300">{tx('CSS-переменные')}</span>
                 <button
