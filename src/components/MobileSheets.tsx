@@ -3,6 +3,7 @@ import { ChevronRight, Clock, Globe, Lightbulb, MessageSquare, Moon, Sun, Trash2
 import { getToolFormats, getToolText, ToolDefinition, ToolId, TOOLS } from '../types/tools';
 import { Lang, LANGUAGES } from '../utils/i18n';
 import { useLang } from '../utils/langContext';
+import { LegalPageKind } from '../utils/seoMeta';
 import { FeedbackMode, FounderSpotlightCard } from './FounderFeedback';
 
 interface MobileRecentSheetProps {
@@ -147,6 +148,7 @@ interface MobileSettingsSheetProps {
   lang: Lang;
   onSelectLang: (lang: Lang) => void;
   onOpenFeedback: (mode: FeedbackMode) => void;
+  onOpenLegal: (kind: LegalPageKind) => void;
 }
 
 export const MobileSettingsSheet: React.FC<MobileSettingsSheetProps> = ({
@@ -161,6 +163,7 @@ export const MobileSettingsSheet: React.FC<MobileSettingsSheetProps> = ({
   lang,
   onSelectLang,
   onOpenFeedback,
+  onOpenLegal,
 }) => {
   const { t } = useLang();
 
@@ -315,6 +318,36 @@ export const MobileSettingsSheet: React.FC<MobileSettingsSheetProps> = ({
           </div>
 
           <FounderSpotlightCard compact={true} />
+
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-2 border-t border-[#131316]/8 dark:border-white/8 text-xs text-[#5F5F6A] dark:text-[#9A9AA4]">
+            <a
+              href="/privacy"
+              onClick={(e) => {
+                if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+                  e.preventDefault();
+                  onClose();
+                  onOpenLegal('privacy');
+                }
+              }}
+              className="py-1 hover:text-[#131316] dark:hover:text-[#F5F5F7] hover:underline underline-offset-4 transition-colors"
+            >
+              {t('privacyPolicy')}
+            </a>
+            <span aria-hidden="true">·</span>
+            <a
+              href="/terms"
+              onClick={(e) => {
+                if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+                  e.preventDefault();
+                  onClose();
+                  onOpenLegal('terms');
+                }
+              }}
+              className="py-1 hover:text-[#131316] dark:hover:text-[#F5F5F7] hover:underline underline-offset-4 transition-colors"
+            >
+              {t('termsOfUse')}
+            </a>
+          </div>
 
           <p className="text-[11px] font-mono text-[#9A9AA4] dark:text-[#71717A] pt-1">
             {t('brand')} · {TOOLS.length} {t('toolsCount')} · {t('footerNotice')}

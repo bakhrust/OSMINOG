@@ -60,6 +60,8 @@ export default defineConfig(() => {
 
           // Emit English canonical root + routes
           emitRoute('');
+          emitRoute('privacy');
+          emitRoute('terms');
           for (const cat of categories) {
             emitRoute(`category/${cat}`);
           }
@@ -73,6 +75,8 @@ export default defineConfig(() => {
           // Emit localized routes for all non-English languages
           for (const lang of localizedLangs) {
             emitRoute(lang);
+            emitRoute(`${lang}/privacy`);
+            emitRoute(`${lang}/terms`);
             for (const cat of categories) {
               emitRoute(`${lang}/category/${cat}`);
             }

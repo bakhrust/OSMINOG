@@ -15,6 +15,7 @@ import {
 import { copyToClipboard } from '../utils/format';
 import { Lang, LANGUAGES } from '../utils/i18n';
 import { useLang } from '../utils/langContext';
+import { LegalPageKind } from '../utils/seoMeta';
 
 export const FOUNDER_EMAIL = 'bakhrust@gmail.com';
 export const FOUNDER_X_HANDLE = '@BakhRustamov';
@@ -391,6 +392,7 @@ interface DesktopSettingsModalProps {
   lang: Lang;
   onSelectLang: (lang: Lang) => void;
   onOpenFeedback: (mode: FeedbackMode) => void;
+  onOpenLegal: (kind: LegalPageKind) => void;
 }
 
 export const DesktopSettingsModal: React.FC<DesktopSettingsModalProps> = ({
@@ -405,6 +407,7 @@ export const DesktopSettingsModal: React.FC<DesktopSettingsModalProps> = ({
   lang,
   onSelectLang,
   onOpenFeedback,
+  onOpenLegal,
 }) => {
   const { t } = useLang();
 
@@ -564,6 +567,36 @@ export const DesktopSettingsModal: React.FC<DesktopSettingsModalProps> = ({
               <span>{t('clearHistoryLabel')}</span>
               <span className="font-mono text-[#5F5F6A] dark:text-[#9A9AA4] tabular-nums">{recentCount}</span>
             </button>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-2 border-t border-[#131316]/8 dark:border-white/8 text-[11px] text-[#5F5F6A] dark:text-[#9A9AA4]">
+            <a
+              href="/privacy"
+              onClick={(e) => {
+                if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+                  e.preventDefault();
+                  onClose();
+                  onOpenLegal('privacy');
+                }
+              }}
+              className="hover:text-[#131316] dark:hover:text-[#F5F5F7] hover:underline underline-offset-4 transition-colors"
+            >
+              {t('privacyPolicy')}
+            </a>
+            <span aria-hidden="true">·</span>
+            <a
+              href="/terms"
+              onClick={(e) => {
+                if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+                  e.preventDefault();
+                  onClose();
+                  onOpenLegal('terms');
+                }
+              }}
+              className="hover:text-[#131316] dark:hover:text-[#F5F5F7] hover:underline underline-offset-4 transition-colors"
+            >
+              {t('termsOfUse')}
+            </a>
           </div>
         </div>
 

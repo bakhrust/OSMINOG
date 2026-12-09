@@ -11466,4 +11466,186 @@
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
   </url>
+  <url>
+    <loc>https://intab.app/privacy</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://intab.app/privacy" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://intab.app/privacy" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://intab.app/ru/privacy" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://intab.app/ja/privacy" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://intab.app/ko/privacy" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://intab.app/ar/privacy" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://intab.app/zh/privacy" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://intab.app/fr/privacy" />
+    <changefreq>monthly</changefreq>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://intab.app/ru/privacy</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://intab.app/privacy" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://intab.app/privacy" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://intab.app/ru/privacy" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://intab.app/ja/privacy" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://intab.app/ko/privacy" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://intab.app/ar/privacy" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://intab.app/zh/privacy" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://intab.app/fr/privacy" />
+    <changefreq>monthly</changefreq>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://intab.app/ja/privacy</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://intab.app/privacy" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://intab.app/privacy" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://intab.app/ru/privacy" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://intab.app/ja/privacy" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://intab.app/ko/privacy" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://intab.app/ar/privacy" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://intab.app/zh/privacy" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://intab.app/fr/privacy" />
+    <changefreq>monthly</changefreq>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://intab.app/ko/privacy</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://intab.app/privacy" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://intab.app/privacy" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://intab.app/ru/privacy" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://intab.app/ja/privacy" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://intab.app/ko/privacy" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://intab.app/ar/privacy" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://intab.app/zh/privacy" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://intab.app/fr/privacy" />
+    <changefreq>monthly</changefreq>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://intab.app/ar/privacy</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://intab.app/privacy" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://intab.app/privacy" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://intab.app/ru/privacy" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://intab.app/ja/privacy" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://intab.app/ko/privacy" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://intab.app/ar/privacy" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://intab.app/zh/privacy" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://intab.app/fr/privacy" />
+    <changefreq>monthly</changefreq>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://intab.app/zh/privacy</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://intab.app/privacy" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://intab.app/privacy" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://intab.app/ru/privacy" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://intab.app/ja/privacy" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://intab.app/ko/privacy" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://intab.app/ar/privacy" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://intab.app/zh/privacy" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://intab.app/fr/privacy" />
+    <changefreq>monthly</changefreq>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://intab.app/fr/privacy</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://intab.app/privacy" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://intab.app/privacy" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://intab.app/ru/privacy" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://intab.app/ja/privacy" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://intab.app/ko/privacy" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://intab.app/ar/privacy" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://intab.app/zh/privacy" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://intab.app/fr/privacy" />
+    <changefreq>monthly</changefreq>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://intab.app/terms</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://intab.app/terms" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://intab.app/terms" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://intab.app/ru/terms" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://intab.app/ja/terms" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://intab.app/ko/terms" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://intab.app/ar/terms" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://intab.app/zh/terms" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://intab.app/fr/terms" />
+    <changefreq>monthly</changefreq>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://intab.app/ru/terms</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://intab.app/terms" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://intab.app/terms" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://intab.app/ru/terms" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://intab.app/ja/terms" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://intab.app/ko/terms" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://intab.app/ar/terms" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://intab.app/zh/terms" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://intab.app/fr/terms" />
+    <changefreq>monthly</changefreq>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://intab.app/ja/terms</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://intab.app/terms" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://intab.app/terms" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://intab.app/ru/terms" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://intab.app/ja/terms" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://intab.app/ko/terms" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://intab.app/ar/terms" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://intab.app/zh/terms" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://intab.app/fr/terms" />
+    <changefreq>monthly</changefreq>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://intab.app/ko/terms</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://intab.app/terms" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://intab.app/terms" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://intab.app/ru/terms" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://intab.app/ja/terms" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://intab.app/ko/terms" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://intab.app/ar/terms" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://intab.app/zh/terms" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://intab.app/fr/terms" />
+    <changefreq>monthly</changefreq>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://intab.app/ar/terms</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://intab.app/terms" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://intab.app/terms" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://intab.app/ru/terms" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://intab.app/ja/terms" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://intab.app/ko/terms" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://intab.app/ar/terms" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://intab.app/zh/terms" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://intab.app/fr/terms" />
+    <changefreq>monthly</changefreq>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://intab.app/zh/terms</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://intab.app/terms" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://intab.app/terms" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://intab.app/ru/terms" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://intab.app/ja/terms" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://intab.app/ko/terms" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://intab.app/ar/terms" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://intab.app/zh/terms" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://intab.app/fr/terms" />
+    <changefreq>monthly</changefreq>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://intab.app/fr/terms</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://intab.app/terms" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://intab.app/terms" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://intab.app/ru/terms" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://intab.app/ja/terms" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://intab.app/ko/terms" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://intab.app/ar/terms" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://intab.app/zh/terms" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://intab.app/fr/terms" />
+    <changefreq>monthly</changefreq>
+    <priority>0.4</priority>
+  </url>
 </urlset>

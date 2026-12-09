@@ -2,7 +2,7 @@ import React, { Component, Suspense, lazy, useEffect, useMemo, useRef, useState 
 import { detectInitialLang, LANG_STORAGE_KEY, Lang, LANGUAGES, T } from './utils/i18n';
 import { LangContext, translateUiText, useLang } from './utils/langContext';
 import { applyPageSeo, resolveRouteFromLocation } from './utils/seo';
-import { extractLangAndPath } from './utils/seoMeta';
+import { extractLangAndPath, LegalPageKind } from './utils/seoMeta';
 import {
   trackHeartbeat,
   trackPageView,
@@ -119,6 +119,7 @@ import { MobileServicesMenu } from './components/MobileServicesMenu';
 import { MobileRecentSheet, MobileSettingsSheet } from './components/MobileSheets';
 import { SupportPopupModal } from './components/SupportPopupModal';
 import { DesktopSettingsModal, FeedbackModal, FeedbackMode } from './components/FounderFeedback';
+import { LegalPage } from './components/LegalPage';
 
 function lazyTool<K extends string>(
   loader: () => Promise<Record<K, React.ComponentType>>,
@@ -454,6 +455,7 @@ export default function App() {
   );
   const [activeTool, setActiveTool] = useState<ToolId | null>(initialRoute.toolId);
   const [isStatsRoute, setIsStatsRoute] = useState<boolean>(initialRoute.isStats);
+  const [legalPage, setLegalPage] = useState<LegalPageKind | null>(initialRoute.legalPage);
   const [categoryFilter, setCategoryFilter] = useState<CatalogFilter>(initialRoute.category);
   const [currentPath, setCurrentPath] = useState<string>(window.location.pathname || '/');
   const [searchQuery, setSearchQuery] = useState('');
@@ -766,6 +768,7 @@ export default function App() {
       const resolved = resolveRouteFromLocation(window.location.pathname, window.location.search);
       setActiveTool(resolved.toolId);
       setIsStatsRoute(resolved.isStats);
+      setLegalPage(resolved.legalPage);
       setCategoryFilter(resolved.category);
       if (resolved.urlLang) {
         setLangState(resolved.urlLang);
@@ -776,12 +779,23 @@ export default function App() {
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
+  const openLegalPage = (kind: LegalPageKind) => {
+    setIsStatsRoute(false);
+    setActiveTool(null);
+    setLegalPage(kind);
+    setMobileSheet('none');
+    setDesktopSettingsOpen(false);
+    navigateTo(formatLocalizedRoute(kind));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const openTool = (id: ToolId, explicitPath?: string) => {
     const found = TOOLS.find((tool) => tool.id === id);
     if (found) {
       setExpandedCats((prev) => ({ ...prev, [found.category]: true }));
     }
     setIsStatsRoute(false);
+    setLegalPage(null);
     setActiveTool(id);
     setMobileSheet('none');
     navigateTo(formatLocalizedRoute(explicitPath || id));
@@ -800,6 +814,7 @@ export default function App() {
 
   const selectCategory = (cat: CatalogFilter, scrollCatalog = true) => {
     setIsStatsRoute(false);
+    setLegalPage(null);
     setActiveTool(null);
     setMobileSheet('none');
     setCategoryFilter(cat);
@@ -964,8 +979,9 @@ export default function App() {
       lang,
       currentPath,
       isStats: isStatsRoute,
+      legalPage,
     });
-  }, [activeDef, categoryFilter, lang, currentPath, isStatsRoute]);
+  }, [activeDef, categoryFilter, lang, currentPath, isStatsRoute, legalPage]);
 
   const renderActiveTool = (id: ToolId) => {
     switch (id) {
@@ -1316,13 +1332,13 @@ export default function App() {
                     }
                   }}
                   className={`flex items-center justify-between px-2.5 py-1.5 rounded-[10px] text-xs font-medium transition-colors duration-150 ${
-                    !activeTool && !isStatsRoute && categoryFilter === 'all'
+                    !activeTool && !isStatsRoute && !legalPage && categoryFilter === 'all'
                       ? 'bg-white dark:bg-[#1F211F] text-[#131316] dark:text-[#F5F5F7] border border-[#131316]/8 dark:border-white/10 shadow-[0_1px_2px_rgba(0,0,0,0.04)] font-semibold'
                       : 'text-[#5F5F6A] dark:text-[#9A9AA4] hover:bg-[#ECECEF] dark:hover:bg-[#1F211F] hover:text-[#131316] dark:hover:text-[#F5F5F7]'
                   }`}
                 >
                   <span className="flex items-center gap-2 min-w-0">
-                    <LayoutGrid className={`w-3.5 h-3.5 shrink-0 ${!activeTool && !isStatsRoute && categoryFilter === 'all' ? 'text-[#4A6E16] dark:text-[#B8F25C]' : ''}`} />
+                    <LayoutGrid className={`w-3.5 h-3.5 shrink-0 ${!activeTool && !isStatsRoute && !legalPage && categoryFilter === 'all' ? 'text-[#4A6E16] dark:text-[#B8F25C]' : ''}`} />
                     <span className="truncate">{t('allTools')}</span>
                   </span>
                   <span className="font-mono text-[11px] opacity-75 tabular-nums shrink-0">
@@ -1716,6 +1732,12 @@ export default function App() {
                   toolIcons={TOOL_ICONS}
                 />
               </Suspense>
+            ) : legalPage ? (
+              <LegalPage
+                kind={legalPage}
+                onNavigateLegal={openLegalPage}
+                onBackHome={() => selectCategory('all', false)}
+              />
             ) : !activeDef ? (
               <div className="space-y-6 animate-panel-in">
                 {categoryFilter === 'all' && !searchQuery.trim() && (
@@ -2406,7 +2428,35 @@ export default function App() {
                     {t('brand')} · {t('localFirst')}
                   </span>
                 </span>
-                <span>{t('footerNotice')}</span>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <span>{t('footerNotice')}</span>
+                  <span className="text-[#D4D4DC] dark:text-[#3A3D3A]" aria-hidden="true">·</span>
+                  <a
+                    href="/privacy"
+                    onClick={(e) => {
+                      if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+                        e.preventDefault();
+                        openLegalPage('privacy');
+                      }
+                    }}
+                    className="hover:text-[#131316] dark:hover:text-[#F5F5F7] hover:underline underline-offset-4 transition-colors duration-150"
+                  >
+                    {t('privacyPolicy')}
+                  </a>
+                  <span className="text-[#D4D4DC] dark:text-[#3A3D3A]" aria-hidden="true">·</span>
+                  <a
+                    href="/terms"
+                    onClick={(e) => {
+                      if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+                        e.preventDefault();
+                        openLegalPage('terms');
+                      }
+                    }}
+                    className="hover:text-[#131316] dark:hover:text-[#F5F5F7] hover:underline underline-offset-4 transition-colors duration-150"
+                  >
+                    {t('termsOfUse')}
+                  </a>
+                </div>
               </div>
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px]">
                 {(
@@ -2456,7 +2506,7 @@ export default function App() {
               ] as const
             ).map(({ id, label, icon: Icon }) => {
               const active =
-                (id === 'home' && mobileSheet === 'none' && !paletteOpen && !activeTool && !isStatsRoute) ||
+                (id === 'home' && mobileSheet === 'none' && !paletteOpen && !activeTool && !isStatsRoute && !legalPage) ||
                 (id === 'services' && mobileSheet === 'services') ||
                 (id === 'search' && paletteOpen) ||
                 (id === 'recent' && mobileSheet === 'recent') ||
@@ -2547,6 +2597,7 @@ export default function App() {
             lang={lang}
             onSelectLang={setLang}
             onOpenFeedback={(mode) => setFeedbackModalMode(mode)}
+            onOpenLegal={openLegalPage}
           />
         )}
 
@@ -2563,6 +2614,7 @@ export default function App() {
             lang={lang}
             onSelectLang={setLang}
             onOpenFeedback={(mode) => setFeedbackModalMode(mode)}
+            onOpenLegal={openLegalPage}
           />
         )}
 

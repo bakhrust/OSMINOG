@@ -47,12 +47,14 @@ export function applyPageSeo({
   lang,
   currentPath,
   isStats = false,
+  legalPage = null,
 }: {
   activeDef: ToolDefinition | null;
   categoryFilter: 'all' | ToolCategory;
   lang: Lang;
   currentPath: string;
   isStats?: boolean;
+  legalPage?: 'privacy' | 'terms' | null;
 }) {
   const origin = window.location.origin;
 
@@ -60,7 +62,9 @@ export function applyPageSeo({
   let targetPath = currentPath || '/';
   if (isStats) {
     targetPath = '/stats';
-  } else if (!activeDef && categoryFilter !== 'all' && !targetPath.includes('category/')) {
+  } else if (legalPage && !targetPath.endsWith(`/${legalPage}`) && targetPath !== `/${legalPage}`) {
+    targetPath = `/${legalPage}`;
+  } else if (!legalPage && !activeDef && categoryFilter !== 'all' && !targetPath.includes('category/')) {
     targetPath = `/category/${categoryFilter}`;
   }
 

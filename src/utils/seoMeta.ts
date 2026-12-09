@@ -105,10 +105,13 @@ const TOOL_FAQ_COPY: Record<
   },
 };
 
+export type LegalPageKind = 'privacy' | 'terms';
+
 export interface ResolvedRoute {
   toolId: ToolId | null;
   category: 'all' | ToolCategory;
   aliasPath: string | null;
+  legalPage: LegalPageKind | null;
   isStats: boolean;
   urlLang: Lang | null;
   barePath: string;
@@ -187,9 +190,36 @@ export function resolveRouteFromLocation(pathname: string, search: string): Reso
       toolId: null,
       category: 'all',
       aliasPath: null,
+      legalPage: null,
       isStats: true,
       urlLang: pathLang,
       barePath,
+      isNotFound: false,
+    };
+  }
+
+  if (barePath === 'privacy' || barePath === 'privacy-policy') {
+    return {
+      toolId: null,
+      category: 'all',
+      aliasPath: null,
+      legalPage: 'privacy',
+      isStats: false,
+      urlLang: pathLang,
+      barePath: 'privacy',
+      isNotFound: false,
+    };
+  }
+
+  if (barePath === 'terms' || barePath === 'terms-of-use') {
+    return {
+      toolId: null,
+      category: 'all',
+      aliasPath: null,
+      legalPage: 'terms',
+      isStats: false,
+      urlLang: pathLang,
+      barePath: 'terms',
       isNotFound: false,
     };
   }
@@ -201,6 +231,7 @@ export function resolveRouteFromLocation(pathname: string, search: string): Reso
       toolId: queryTool as ToolId,
       category: 'all',
       aliasPath: null,
+      legalPage: null,
       isStats: false,
       urlLang: pathLang,
       barePath: queryTool,
@@ -215,6 +246,7 @@ export function resolveRouteFromLocation(pathname: string, search: string): Reso
         toolId: null,
         category: queryCat as ToolCategory,
         aliasPath: null,
+        legalPage: null,
         isStats: false,
         urlLang: pathLang,
         barePath: `category/${queryCat}`,
@@ -225,6 +257,7 @@ export function resolveRouteFromLocation(pathname: string, search: string): Reso
       toolId: null,
       category: 'all',
       aliasPath: null,
+      legalPage: null,
       isStats: false,
       urlLang: pathLang,
       barePath: '',
@@ -239,6 +272,7 @@ export function resolveRouteFromLocation(pathname: string, search: string): Reso
         toolId: null,
         category: cat as ToolCategory,
         aliasPath: null,
+        legalPage: null,
         isStats: false,
         urlLang: pathLang,
         barePath: `category/${cat}`,
@@ -252,6 +286,7 @@ export function resolveRouteFromLocation(pathname: string, search: string): Reso
       toolId: null,
       category: barePath as ToolCategory,
       aliasPath: null,
+      legalPage: null,
       isStats: false,
       urlLang: pathLang,
       barePath: `category/${barePath}`,
@@ -265,6 +300,7 @@ export function resolveRouteFromLocation(pathname: string, search: string): Reso
       toolId: alias.toolId as ToolId,
       category: 'all',
       aliasPath: alias.path,
+      legalPage: null,
       isStats: false,
       urlLang: pathLang,
       barePath: alias.path,
@@ -278,6 +314,7 @@ export function resolveRouteFromLocation(pathname: string, search: string): Reso
       toolId: cleanToolSlug as ToolId,
       category: 'all',
       aliasPath: null,
+      legalPage: null,
       isStats: false,
       urlLang: pathLang,
       barePath: cleanToolSlug,
@@ -289,6 +326,7 @@ export function resolveRouteFromLocation(pathname: string, search: string): Reso
     toolId: null,
     category: 'all',
     aliasPath: null,
+    legalPage: null,
     isStats: false,
     urlLang: pathLang,
     barePath,
@@ -356,6 +394,67 @@ export function resolvePageSeoMeta({
   }
 
   const canonicalLang = route.urlLang && route.urlLang !== 'en' ? route.urlLang : null;
+
+  if (route.legalPage) {
+    const isPrivacy = route.legalPage === 'privacy';
+    const label = isPrivacy
+      ? dict.privacyPolicy || 'Privacy Policy'
+      : dict.termsOfUse || 'Terms of Use';
+    const title = `${label} — InTab`;
+    const description = isPrivacy
+      ? dict.privacyMetaDesc ||
+        'Learn how InTab processes files 100% locally in your browser with zero uploads, minimal anonymous analytics, and local preferences.'
+      : dict.termsMetaDesc ||
+        'Read InTab Terms of Use covering free local browser tools, user content responsibility, no warranty, and voluntary donations.';
+    const slug = isPrivacy ? 'privacy' : 'terms';
+    const canonicalUrl = buildRouteUrl(root, slug, canonicalLang);
+    const hreflangLinks = buildHreflangLinks(root, slug);
+
+    return {
+      lang,
+      dir,
+      title,
+      description: clampMetaDescription(description),
+      robots: 'index, follow',
+      canonicalUrl,
+      ogLocale,
+      hreflangLinks,
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': 'WebPage',
+            name: title,
+            inLanguage: lang,
+            url: canonicalUrl,
+            description: clampMetaDescription(description),
+          },
+          {
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              {
+                '@type': 'ListItem',
+                position: 1,
+                name: 'InTab',
+                item: buildRouteUrl(root, '', canonicalLang),
+              },
+              {
+                '@type': 'ListItem',
+                position: 2,
+                name: label,
+                item: canonicalUrl,
+              },
+            ],
+          },
+        ],
+      },
+      route,
+      heading: label,
+      leadText: clampMetaDescription(description),
+      formatsText: 'InTab',
+      categoryLabel: label,
+    };
+  }
 
   if (route.toolId) {
     const tool = TOOL_MAP.get(route.toolId)!;
@@ -673,12 +772,15 @@ export function injectSeoIntoHtml(
       `<meta name="twitter:description" content="${safeDesc}" />`
     );
 
-  // Upsert og:url and og:locale cleanly
+  // Upsert og:url, og:locale, og:image, and twitter:image cleanly
   html = html.replace(/\s*<meta\s+property="og:url"[^>]*\/?>/gi, '');
   html = html.replace(/\s*<meta\s+property="og:locale"[^>]*\/?>/gi, '');
+  html = html.replace(/\s*<meta\s+property="og:image"[^>]*\/?>/gi, '');
+  html = html.replace(/\s*<meta\s+name="twitter:image"[^>]*\/?>/gi, '');
+  const ogImageUrl = `${meta.canonicalUrl.split('/').slice(0, 3).join('/')}/og-image.jpg`;
   html = html.replace(
     /(<meta\s+property="og:site_name"[^>]*\/?>)/i,
-    `$1\n    <meta property="og:url" content="${safeUrl}" />\n    <meta property="og:locale" content="${safeLocale}" />`
+    `$1\n    <meta property="og:url" content="${safeUrl}" />\n    <meta property="og:locale" content="${safeLocale}" />\n    <meta property="og:image" content="${ogImageUrl}" />\n    <meta name="twitter:image" content="${ogImageUrl}" />`
   );
 
   if (safeLd) {
@@ -716,6 +818,8 @@ export function buildSitemapXml(baseUrl = DEFAULT_APP_URL): string {
     ...SEO_TOOL_ALIASES.map((a) => ({ slug: a.path, priority: '0.95', changefreq: 'weekly' })),
     ...categories.map((c) => ({ slug: `category/${c}`, priority: '0.9', changefreq: 'weekly' })),
     ...TOOLS.map((t) => ({ slug: t.id, priority: '0.85', changefreq: 'monthly' })),
+    { slug: 'privacy', priority: '0.4', changefreq: 'monthly' },
+    { slug: 'terms', priority: '0.4', changefreq: 'monthly' },
   ];
 
   // Deduplicate slugs keeping highest-priority first appearance
