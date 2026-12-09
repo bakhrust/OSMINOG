@@ -777,7 +777,13 @@ export function injectSeoIntoHtml(
   html = html.replace(/\s*<meta\s+property="og:locale"[^>]*\/?>/gi, '');
   html = html.replace(/\s*<meta\s+property="og:image"[^>]*\/?>/gi, '');
   html = html.replace(/\s*<meta\s+name="twitter:image"[^>]*\/?>/gi, '');
-  const ogImageUrl = `${meta.canonicalUrl.split('/').slice(0, 3).join('/')}/og-image.jpg`;
+  let ogImageUrl = '/og-image.jpg';
+  try {
+    const u = new URL(meta.canonicalUrl);
+    ogImageUrl = `${u.origin}/og-image.jpg`;
+  } catch {
+    ogImageUrl = '/og-image.jpg';
+  }
   html = html.replace(
     /(<meta\s+property="og:site_name"[^>]*\/?>)/i,
     `$1\n    <meta property="og:url" content="${safeUrl}" />\n    <meta property="og:locale" content="${safeLocale}" />\n    <meta property="og:image" content="${ogImageUrl}" />\n    <meta name="twitter:image" content="${ogImageUrl}" />`
