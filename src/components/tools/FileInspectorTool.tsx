@@ -76,7 +76,7 @@ function detectMagicBytes(bytes: Uint8Array): MagicMatch | null {
     return { format: 'Windows Executable (PE / MZ)', mime: 'application/x-msdownload', expectedExt: ['exe', 'dll'], signatureHex: hex(2) };
   }
   if (bytes.length >= 4 && String.fromCharCode(...bytes.slice(0, 4)) === 'OCT1') {
-    return { format: 'Octopus AES-256 Container (.oct)', mime: 'application/octet-stream', expectedExt: ['oct'], signatureHex: hex(4) };
+    return { format: 'InTab AES-256 Container (.oct)', mime: 'application/octet-stream', expectedExt: ['oct'], signatureHex: hex(4) };
   }
   return null;
 }

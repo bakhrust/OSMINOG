@@ -1353,13 +1353,13 @@ export const TOOL_UI_JELLY: Record<string, UiEntry> = {
     zh: '输入或粘贴文本',
     fr: 'Collez ou saisissez du texte',
   },
-  'Octopus — быстрый набор локальных инструментов прямо в браузере. Ни один файл не отправляется на сервер: документы, изображения и код обрабатываются мгновенно на вашем устройстве.': {
-    en: 'Octopus is a fast suite of local browser utilities. No file is ever uploaded to a server: documents, images, and code are processed instantly on your device.',
-    ja: 'Octopus はブラウザ上で動作する高速なローカルツール集です。ファイルがサーバーに送信されることはなく、文書・画像・コードを端末内で即座に処理します。',
-    ko: 'Octopus는 브라우저에서 바로 동작하는 빠른 로컬 유틸리티 모음입니다. 어떤 파일도 서버로 전송되지 않으며 기기에서 즉시 처리됩니다.',
-    ar: 'Octopus مجموعة أدوات سريعة تعمل محلياً في المتصفح. لا يتم رفع أي ملف إلى الخادم: تتم معالجة المستندات والصور والأكواد فوراً على جهازك.',
-    zh: 'Octopus 是一套在浏览器本地即时运行的轻量工具集。任何文件都不会上传至服务器，文档、图片与代码均在您的设备本地秒级处理。',
-    fr: 'Octopus est une suite rapide d’outils locaux dans le navigateur. Aucun fichier n’est envoyé sur un serveur : documents, images et code sont traités instantanément sur votre appareil.',
+  'InTab — быстрый набор локальных инструментов прямо в браузере. Ни один файл не отправляется на сервер: документы, изображения и код обрабатываются мгновенно на вашем устройстве.': {
+    en: 'InTab is a fast suite of local browser utilities. No file is ever uploaded to a server: documents, images, and code are processed instantly on your device.',
+    ja: 'InTab はブラウザ上で動作する高速なローカルツール集です。ファイルがサーバーに送信されることはなく、文書・画像・コードを端末内で即座に処理します。',
+    ko: 'InTab는 브라우저에서 바로 동작하는 빠른 로컬 유틸리티 모음입니다. 어떤 파일도 서버로 전송되지 않으며 기기에서 즉시 처리됩니다.',
+    ar: 'InTab مجموعة أدوات سريعة تعمل محلياً في المتصفح. لا يتم رفع أي ملف إلى الخادم: تتم معالجة المستندات والصور والأكواد فوراً على جهازك.',
+    zh: 'InTab 是一套在浏览器本地即时运行的轻量工具集。任何文件都不会上传至服务器，文档、图片与代码均在您的设备本地秒级处理。',
+    fr: 'InTab est une suite rapide d’outils locaux dans le navigateur. Aucun fichier n’est envoyé sur un serveur : documents, images et code sont traités instantanément sur votre appareil.',
   },
   'Введите текст для мгновенного подсчёта слов, знаков и времени чтения...': {
     en: 'Enter text for instant word, character, and reading-time stats...',

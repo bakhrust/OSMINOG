@@ -1,8 +1,9 @@
 import React, { useEffect } from 'react';
-import { ChevronRight, Clock, Globe, Moon, Sun, Trash2, X } from 'lucide-react';
+import { ChevronRight, Clock, Globe, Lightbulb, MessageSquare, Moon, Sun, Trash2, X } from 'lucide-react';
 import { getToolFormats, getToolText, ToolDefinition, ToolId, TOOLS } from '../types/tools';
 import { Lang, LANGUAGES } from '../utils/i18n';
 import { useLang } from '../utils/langContext';
+import { FeedbackMode, FounderSpotlightCard } from './FounderFeedback';
 
 interface MobileRecentSheetProps {
   open: boolean;
@@ -38,22 +39,22 @@ export const MobileRecentSheet: React.FC<MobileRecentSheetProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 md:hidden flex items-end bg-[#14161B]/40 dark:bg-[#08090B]/70 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 md:hidden flex items-end bg-[#131316]/35 dark:bg-[#080908]/75 backdrop-blur-sm"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label={t('recentTitle')}
     >
       <div
-        className="animate-modal-in w-full bg-[#FCFCFD] dark:bg-[#16181E] border-t border-[#E3E6EC] dark:border-[#262934] rounded-t-[12px] pb-safe max-h-[80vh] flex flex-col"
+        className="animate-modal-in w-full bg-white dark:bg-[#161718] border-t border-[#131316]/12 dark:border-white/12 rounded-t-[22px] pb-safe max-h-[80vh] flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="w-9 h-1 bg-[#E3E6EC] dark:bg-[#262934] rounded-full mx-auto mt-2.5 mb-0.5 shrink-0" />
+        <div className="w-9 h-1 bg-[#131316]/15 dark:bg-white/15 rounded-full mx-auto mt-2.5 mb-0.5 shrink-0" />
 
-        <div className="px-4 py-2.5 border-b border-[#E3E6EC] dark:border-[#262934] flex items-center justify-between gap-3 shrink-0">
+        <div className="px-4 py-3 border-b border-[#131316]/8 dark:border-white/8 flex items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-2">
-            <Clock className="w-4 h-4 text-[#1D4ED8] dark:text-[#60A5FA]" />
-            <h2 className="text-sm font-semibold text-[#14161B] dark:text-[#ECEEF2]">
+            <Clock className="w-4 h-4 text-[#4A6E16] dark:text-[#B8F25C]" />
+            <h2 className="font-display text-sm font-bold text-[#131316] dark:text-[#F5F5F7]">
               {t('recentTitle')}
             </h2>
           </div>
@@ -62,7 +63,7 @@ export const MobileRecentSheet: React.FC<MobileRecentSheetProps> = ({
               <button
                 type="button"
                 onClick={onClearHistory}
-                className="inline-flex items-center gap-1 px-2.5 h-8 text-xs font-medium text-[#575E6B] hover:text-red-600 dark:text-[#98A0AF] dark:hover:text-red-400 rounded-lg transition-colors duration-150"
+                className="inline-flex items-center gap-1 px-2.5 h-8 text-xs font-medium text-[#5F5F6A] hover:text-red-600 dark:text-[#9A9AA4] dark:hover:text-red-400 rounded-[10px] transition-colors duration-150"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 {t('clear')}
@@ -72,7 +73,7 @@ export const MobileRecentSheet: React.FC<MobileRecentSheetProps> = ({
               type="button"
               onClick={onClose}
               aria-label={t('close')}
-              className="w-9 h-9 flex items-center justify-center text-[#575E6B] hover:text-[#14161B] dark:text-[#98A0AF] dark:hover:text-[#ECEEF2] rounded-lg transition-colors duration-150"
+              className="w-9 h-9 flex items-center justify-center text-[#5F5F6A] hover:text-[#131316] dark:text-[#9A9AA4] dark:hover:text-[#F5F5F7] rounded-[10px] transition-colors duration-150"
             >
               <X className="w-4 h-4" />
             </button>
@@ -82,7 +83,7 @@ export const MobileRecentSheet: React.FC<MobileRecentSheetProps> = ({
         <div className="overflow-y-auto pb-4 thin-scrollbar">
           {recentTools.length === 0 ? (
             <div className="py-8 px-4 text-center space-y-4">
-              <p className="text-xs text-[#575E6B] dark:text-[#98A0AF]">
+              <p className="text-xs text-[#5F5F6A] dark:text-[#9A9AA4]">
                 {t('recentEmpty')}
               </p>
               <button
@@ -91,13 +92,13 @@ export const MobileRecentSheet: React.FC<MobileRecentSheetProps> = ({
                   onClose();
                   onOpenServices();
                 }}
-                className="px-4 h-9 text-xs font-medium text-[#FCFCFD] bg-[#1D4ED8] hover:bg-[#1E40AF] dark:bg-[#3B82F6] dark:hover:bg-[#2563EB] rounded-lg transition-colors duration-150"
+                className="px-4 h-9 text-xs font-medium luma-btn-dark rounded-[12px]"
               >
                 {t('openServices')} ({TOOLS.length})
               </button>
             </div>
           ) : (
-            <div className="divide-y divide-[#E3E6EC] dark:divide-[#262934]">
+            <div className="divide-y divide-[#131316]/6 dark:divide-white/6">
               {recentTools.map((tool) => {
                 const ToolIcon = toolIcons[tool.id];
                 const loc = getToolText(tool, lang);
@@ -109,20 +110,20 @@ export const MobileRecentSheet: React.FC<MobileRecentSheetProps> = ({
                       onSelectTool(tool.id);
                       onClose();
                     }}
-                    className="w-full px-4 py-3 flex items-center justify-between gap-3 text-start hover:bg-[#F2F4F7] dark:hover:bg-[#1C1F27] transition-colors duration-150"
+                    className="w-full px-4 py-3 flex items-center justify-between gap-3 text-start hover:bg-[#F5F5F7] dark:hover:bg-[#1F211F] transition-colors duration-150"
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <ToolIcon className="w-4 h-4 text-[#575E6B] dark:text-[#98A0AF] shrink-0" />
+                      <ToolIcon className="w-4 h-4 text-[#5F5F6A] dark:text-[#9A9AA4] shrink-0" />
                       <div className="min-w-0">
-                        <p className="text-[13px] font-medium text-[#14161B] dark:text-[#ECEEF2] truncate">
+                        <p className="text-[13px] font-semibold text-[#131316] dark:text-[#F5F5F7] truncate">
                           {loc.title}
                         </p>
-                        <p className="text-[11px] text-[#767E8C] dark:text-[#6C7484] truncate">
+                        <p className="text-[11px] text-[#9A9AA4] dark:text-[#71717A] truncate">
                           {loc.categoryLabel} · <span className="font-mono">{getToolFormats(tool, lang)}</span>
                         </p>
                       </div>
                     </div>
-                    <ChevronRight className="w-4 h-4 text-[#9CA3AF] dark:text-[#4B5563] shrink-0" />
+                    <ChevronRight className="w-4 h-4 text-[#9A9AA4] dark:text-[#71717A] shrink-0" />
                   </button>
                 );
               })}
@@ -145,6 +146,7 @@ interface MobileSettingsSheetProps {
   onClearHistory: () => void;
   lang: Lang;
   onSelectLang: (lang: Lang) => void;
+  onOpenFeedback: (mode: FeedbackMode) => void;
 }
 
 export const MobileSettingsSheet: React.FC<MobileSettingsSheetProps> = ({
@@ -158,6 +160,7 @@ export const MobileSettingsSheet: React.FC<MobileSettingsSheetProps> = ({
   onClearHistory,
   lang,
   onSelectLang,
+  onOpenFeedback,
 }) => {
   const { t } = useLang();
 
@@ -174,27 +177,27 @@ export const MobileSettingsSheet: React.FC<MobileSettingsSheetProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 md:hidden flex items-end bg-[#14161B]/40 dark:bg-[#08090B]/70 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 md:hidden flex items-end bg-[#131316]/35 dark:bg-[#080908]/75 backdrop-blur-sm"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label={`${t('brand')} — ${t('settings')}`}
     >
       <div
-        className="animate-modal-in w-full bg-[#FCFCFD] dark:bg-[#16181E] border-t border-[#E3E6EC] dark:border-[#262934] rounded-t-[12px] pb-safe max-h-[85vh] overflow-y-auto"
+        className="animate-modal-in w-full bg-white dark:bg-[#161718] border-t border-[#131316]/12 dark:border-white/12 rounded-t-[22px] pb-safe max-h-[85vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="w-9 h-1 bg-[#E3E6EC] dark:bg-[#262934] rounded-full mx-auto mt-2.5 mb-0.5" />
+        <div className="w-9 h-1 bg-[#131316]/15 dark:bg-white/15 rounded-full mx-auto mt-2.5 mb-0.5" />
 
-        <div className="px-4 py-2.5 border-b border-[#E3E6EC] dark:border-[#262934] flex items-center justify-between gap-3">
-          <h2 className="text-sm font-semibold text-[#14161B] dark:text-[#ECEEF2]">
+        <div className="px-4 py-3 border-b border-[#131316]/8 dark:border-white/8 flex items-center justify-between gap-3">
+          <h2 className="font-display text-sm font-bold text-[#131316] dark:text-[#F5F5F7]">
             {t('settings')}
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label={t('close')}
-            className="w-9 h-9 flex items-center justify-center text-[#575E6B] hover:text-[#14161B] dark:text-[#98A0AF] dark:hover:text-[#ECEEF2] rounded-lg transition-colors duration-150"
+            className="w-9 h-9 flex items-center justify-center text-[#5F5F6A] hover:text-[#131316] dark:text-[#9A9AA4] dark:hover:text-[#F5F5F7] rounded-[10px] transition-colors duration-150"
           >
             <X className="w-4 h-4" />
           </button>
@@ -202,7 +205,7 @@ export const MobileSettingsSheet: React.FC<MobileSettingsSheetProps> = ({
 
         <div className="p-4 space-y-4 pb-6">
           <div className="space-y-2">
-            <span className="text-[11px] font-medium text-[#575E6B] dark:text-[#98A0AF] flex items-center gap-1.5">
+            <span className="text-[11px] font-medium text-[#5F5F6A] dark:text-[#9A9AA4] flex items-center gap-1.5">
               <Globe className="w-3.5 h-3.5" />
               {t('languageLabel')}
             </span>
@@ -212,10 +215,10 @@ export const MobileSettingsSheet: React.FC<MobileSettingsSheetProps> = ({
                   key={l.code}
                   type="button"
                   onClick={() => onSelectLang(l.code)}
-                  className={`h-9 px-2 flex items-center justify-center gap-1.5 text-xs font-medium rounded-lg border transition-colors duration-150 ${
+                  className={`h-9 px-2 flex items-center justify-center gap-1.5 text-xs font-medium rounded-[10px] border transition-colors duration-150 ${
                     lang === l.code
-                      ? 'bg-[#1D4ED8] dark:bg-[#3B82F6] text-[#FCFCFD] border-[#1D4ED8] dark:border-[#3B82F6]'
-                      : 'bg-[#EFF1F5] dark:bg-[#1D2028] text-[#14161B] dark:text-[#ECEEF2] border-[#E3E6EC] dark:border-[#262934]'
+                      ? 'luma-btn-dark border-transparent'
+                      : 'bg-[#F5F5F7] dark:bg-[#1F211F] text-[#131316] dark:text-[#F5F5F7] border-[#131316]/8 dark:border-white/10'
                   }`}
                 >
                   <span>{l.flag}</span>
@@ -225,18 +228,18 @@ export const MobileSettingsSheet: React.FC<MobileSettingsSheetProps> = ({
             </div>
           </div>
 
-          <div className="space-y-2 pt-3 border-t border-[#E3E6EC] dark:border-[#262934]">
-            <span className="block text-[11px] font-medium text-[#575E6B] dark:text-[#98A0AF]">
+          <div className="space-y-2 pt-3 border-t border-[#131316]/8 dark:border-white/8">
+            <span className="block text-[11px] font-medium text-[#5F5F6A] dark:text-[#9A9AA4]">
               {t('themeLabel')}
             </span>
-            <div className="grid grid-cols-2 gap-1 p-1 bg-[#EFF1F5] dark:bg-[#1D2028] border border-[#E3E6EC] dark:border-[#262934] rounded-lg">
+            <div className="grid grid-cols-2 gap-1 p-1 bg-[#F5F5F7] dark:bg-[#0E0F0E] border border-[#131316]/8 dark:border-white/8 rounded-[12px]">
               <button
                 type="button"
                 onClick={() => onToggleDark(false)}
-                className={`h-8 flex items-center justify-center gap-2 text-xs font-medium rounded-md transition-colors duration-150 ${
+                className={`h-8 flex items-center justify-center gap-2 text-xs font-medium rounded-[9px] transition-colors duration-150 ${
                   !dark
-                    ? 'bg-[#FCFCFD] text-[#14161B] border border-[#E3E6EC]'
-                    : 'text-[#575E6B] dark:text-[#98A0AF]'
+                    ? 'bg-white text-[#131316] shadow-[0_1px_2px_rgba(0,0,0,0.06)] border border-[#131316]/8'
+                    : 'text-[#5F5F6A] dark:text-[#9A9AA4]'
                 }`}
               >
                 <Sun className="w-3.5 h-3.5" />
@@ -245,10 +248,10 @@ export const MobileSettingsSheet: React.FC<MobileSettingsSheetProps> = ({
               <button
                 type="button"
                 onClick={() => onToggleDark(true)}
-                className={`h-8 flex items-center justify-center gap-2 text-xs font-medium rounded-md transition-colors duration-150 ${
+                className={`h-8 flex items-center justify-center gap-2 text-xs font-medium rounded-[9px] transition-colors duration-150 ${
                   dark
-                    ? 'bg-[#16181E] text-[#ECEEF2] border border-[#262934]'
-                    : 'text-[#575E6B] dark:text-[#98A0AF]'
+                    ? 'bg-[#1F211F] text-[#F5F5F7] border border-white/12'
+                    : 'text-[#5F5F6A] dark:text-[#9A9AA4]'
                 }`}
               >
                 <Moon className="w-3.5 h-3.5" />
@@ -257,16 +260,16 @@ export const MobileSettingsSheet: React.FC<MobileSettingsSheetProps> = ({
             </div>
           </div>
 
-          <div className="space-y-2.5 pt-3 border-t border-[#E3E6EC] dark:border-[#262934]">
+          <div className="space-y-2.5 pt-3 border-t border-[#131316]/8 dark:border-white/8">
             <label className="flex items-center justify-between gap-3 h-10 cursor-pointer">
-              <span className="text-xs font-medium text-[#14161B] dark:text-[#ECEEF2]">
+              <span className="text-xs font-medium text-[#131316] dark:text-[#F5F5F7]">
                 {t('showRecentBarLabel')}
               </span>
               <input
                 type="checkbox"
                 checked={showRecentBar}
                 onChange={(e) => onToggleShowRecentBar(e.target.checked)}
-                className="w-4 h-4 accent-[#1D4ED8] dark:accent-[#3B82F6] rounded"
+                className="w-4 h-4 accent-[#141813] dark:accent-[#B8F25C] rounded"
               />
             </label>
 
@@ -274,14 +277,46 @@ export const MobileSettingsSheet: React.FC<MobileSettingsSheetProps> = ({
               type="button"
               disabled={recentCount === 0}
               onClick={onClearHistory}
-              className="w-full h-10 px-3 flex items-center justify-between text-xs font-medium text-[#14161B] dark:text-[#ECEEF2] bg-[#EFF1F5] dark:bg-[#1D2028] border border-[#E3E6EC] dark:border-[#262934] rounded-lg disabled:opacity-45 transition-colors duration-150"
+              className="w-full h-10 px-3 flex items-center justify-between text-xs font-medium text-[#131316] dark:text-[#F5F5F7] bg-[#F5F5F7] dark:bg-[#1F211F] border border-[#131316]/8 dark:border-white/10 rounded-[12px] disabled:opacity-45 transition-colors duration-150"
             >
               <span>{t('clearHistoryLabel')}</span>
-              <span className="font-mono text-[#575E6B] dark:text-[#98A0AF] tabular-nums">{recentCount}</span>
+              <span className="font-mono text-[#5F5F6A] dark:text-[#9A9AA4] tabular-nums">{recentCount}</span>
             </button>
           </div>
 
-          <p className="text-[11px] font-mono text-[#767E8C] dark:text-[#6C7484] pt-1">
+          <div className="space-y-2.5 pt-3 border-t border-[#131316]/8 dark:border-white/8">
+            <span className="block text-[11px] font-medium text-[#5F5F6A] dark:text-[#9A9AA4]">
+              {t('settingsFeedbackLabel')}
+            </span>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  onOpenFeedback('suggest');
+                }}
+                className="min-h-[44px] px-3 flex items-center justify-center gap-1.5 text-xs font-semibold luma-btn-dark rounded-[12px] whitespace-nowrap"
+              >
+                <Lightbulb className="w-3.5 h-3.5 text-[#B8F25C] dark:text-[#131316] shrink-0" />
+                <span className="truncate">{t('suggestToolBtn')}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  onOpenFeedback('feedback');
+                }}
+                className="min-h-[44px] px-3 flex items-center justify-center gap-1.5 text-xs font-medium text-[#131316] dark:text-[#F5F5F7] bg-[#F5F5F7] dark:bg-[#1F211F] border border-[#131316]/10 dark:border-white/10 rounded-[12px] whitespace-nowrap"
+              >
+                <MessageSquare className="w-3.5 h-3.5 shrink-0" />
+                <span className="truncate">{t('feedbackBtn')}</span>
+              </button>
+            </div>
+          </div>
+
+          <FounderSpotlightCard compact={true} />
+
+          <p className="text-[11px] font-mono text-[#9A9AA4] dark:text-[#71717A] pt-1">
             {t('brand')} · {TOOLS.length} {t('toolsCount')} · {t('footerNotice')}
           </p>
         </div>

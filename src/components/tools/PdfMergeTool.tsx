@@ -80,7 +80,7 @@ export const PdfMergeTool: React.FC<PdfMergeToolProps> = ({ initialFiles }) => {
       }
       const outBytes = await merged.save();
       const blob = new Blob([new Uint8Array(outBytes)], { type: 'application/pdf' });
-      downloadBlob(blob, 'octopus-merged.pdf');
+      downloadBlob(blob, 'intab-merged.pdf');
     } catch {
       setError('Ошибка при объединении PDF. Убедитесь, что файлы не зашифрованы.');
     } finally {

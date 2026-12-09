@@ -9,7 +9,7 @@ export const PdfWatermarkTool: React.FC = () => {
   const { tx } = useLang();
   const [file, setFile] = useState<File | null>(null);
   const [pageCount, setPageCount] = useState(0);
-  const [watermarkText, setWatermarkText] = useState('CONFIDENTIAL // Octopus');
+  const [watermarkText, setWatermarkText] = useState('CONFIDENTIAL // InTab');
   const [fontSize, setFontSize] = useState(42);
   const [opacity, setOpacity] = useState(25);
   const [angle, setAngle] = useState(45);
@@ -179,7 +179,7 @@ export const PdfWatermarkTool: React.FC = () => {
                 type="text"
                 value={docAuthor}
                 onChange={(e) => setDocAuthor(e.target.value)}
-                placeholder="Octopus Studio"
+                placeholder="InTab Studio"
                 className="w-full min-h-[42px] px-3 py-2 text-sm bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
               />
             </div>

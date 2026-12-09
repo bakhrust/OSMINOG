@@ -99,7 +99,7 @@ export const HttpSeoGenTool: React.FC = () => {
   const [changefreq, setChangefreq] = useState('weekly');
   const [priority, setPriority] = useState('0.8');
 
-  const [ogTitle, setOgTitle] = useState('Octopus — Local Browser Utilities');
+  const [ogTitle, setOgTitle] = useState('InTab — Local Browser Utilities');
   const [ogDesc, setOgDesc] = useState('Fast local file, image, video and developer tools in your browser.');
   const [ogUrl, setOgUrl] = useState('https://example.com/');
   const [ogImage, setOgImage] = useState('https://example.com/og-preview.png');

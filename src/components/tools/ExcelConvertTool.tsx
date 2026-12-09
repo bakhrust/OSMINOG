@@ -165,7 +165,7 @@ export const ExcelConvertTool: React.FC = () => {
         new Blob([out], {
           type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
         }),
-        'octopus-export.xlsx'
+        'intab-export.xlsx'
       );
     } catch {
       setError('Проверьте корректность JSON-массива или CSV-текста.');

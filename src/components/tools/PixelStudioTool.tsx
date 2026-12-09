@@ -214,7 +214,7 @@ export const PixelStudioTool: React.FC<PixelStudioToolProps> = ({ initialFiles }
       ctx.fillRect(x, y, cellSize, cellSize);
     });
     canvas.toBlob((blob) => {
-      if (blob) downloadBlob(blob, 'octopus-sprite-16x16.png');
+      if (blob) downloadBlob(blob, 'intab-sprite-16x16.png');
     }, 'image/png');
   };
 
@@ -229,7 +229,7 @@ export const PixelStudioTool: React.FC<PixelStudioToolProps> = ({ initialFiles }
       .filter(Boolean)
       .join('');
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges">${rects}</svg>`;
-    downloadText(svg, 'octopus-sprite-16x16.svg', 'image/svg+xml;charset=utf-8');
+    downloadText(svg, 'intab-sprite-16x16.svg', 'image/svg+xml;charset=utf-8');
   };
 
   return (

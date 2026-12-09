@@ -310,7 +310,7 @@ export const GifStudioTool: React.FC = () => {
             {gifBlob && (
               <button
                 type="button"
-                onClick={() => downloadBlob(gifBlob, 'octopus-animation.gif')}
+                onClick={() => downloadBlob(gifBlob, 'intab-animation.gif')}
                 className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold text-white bg-zinc-950 dark:bg-zinc-100 dark:text-zinc-950 rounded-xl"
               >
                 <Download className="w-3.5 h-3.5" />
@@ -357,7 +357,7 @@ export const GifStudioTool: React.FC = () => {
               <img src={gifUrl} alt="GIF result" className="max-h-[280px] rounded-xl border border-zinc-200 dark:border-zinc-800" />
               <button
                 type="button"
-                onClick={() => downloadBlob(gifBlob, 'octopus-slideshow.gif')}
+                onClick={() => downloadBlob(gifBlob, 'intab-slideshow.gif')}
                 className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-zinc-950 dark:bg-zinc-100 dark:text-zinc-950 rounded-xl"
               >
                 <Download className="w-3.5 h-3.5" />

@@ -104,7 +104,7 @@ function encodeEan13(raw: string): { bits: string; normalized: string; error?: s
 export const BarcodeGenTool: React.FC = () => {
   const { tx } = useLang();
   const [format, setFormat] = useState<'code128' | 'ean13'>('code128');
-  const [value, setValue] = useState('OCTOPUS-2026-WB');
+  const [value, setValue] = useState('INTAB-2026-WB');
   const [showText, setShowText] = useState(true);
   const [barHeight, setBarHeight] = useState(90);
   const [barScale, setBarScale] = useState(2);
@@ -188,7 +188,7 @@ export const BarcodeGenTool: React.FC = () => {
               type="button"
               onClick={() => {
                 setFormat(item.id);
-                setValue(item.id === 'ean13' ? '460123456789' : 'OCTOPUS-2026-WB');
+                setValue(item.id === 'ean13' ? '460123456789' : 'INTAB-2026-WB');
               }}
               className={`min-h-[36px] px-2 text-xs font-medium rounded transition-colors ${
                 format === item.id

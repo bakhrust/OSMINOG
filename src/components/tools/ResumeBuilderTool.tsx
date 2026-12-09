@@ -7,7 +7,7 @@ export const ResumeBuilderTool: React.FC = () => {
   const { tx } = useLang();
   const [name, setName] = useState('Алексей Смирнов');
   const [role, setRole] = useState('Senior Frontend Developer');
-  const [email, setEmail] = useState('alex@octopus.dev');
+  const [email, setEmail] = useState('alex@intab.app');
   const [phone, setPhone] = useState('+7 (999) 123-45-67');
   const [about, setAbout] = useState('Разработчик с 6+ опытом создания быстрых веб-приложений и интерфейсов.');
   const [skills, setSkills] = useState('React, TypeScript, Tailwind CSS, Node.js, Vite, Git');

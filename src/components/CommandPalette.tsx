@@ -64,34 +64,34 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose, o
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-start justify-center sm:pt-[12vh] sm:px-4 bg-[#14161B]/40 dark:bg-[#08090B]/70 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-end sm:items-start justify-center sm:pt-[12vh] sm:px-4 bg-[#131316]/35 dark:bg-[#080908]/75 backdrop-blur-sm"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label={t('quickSearch')}
     >
       <div
-        className="animate-modal-in w-full sm:max-w-xl bg-[#FCFCFD] dark:bg-[#16181E] border-t sm:border border-[#E3E6EC] dark:border-[#262934] rounded-t-[12px] sm:rounded-[10px] overflow-hidden pb-safe"
+        className="animate-modal-in w-full sm:max-w-xl bg-white dark:bg-[#161718] border-t sm:border border-[#131316]/12 dark:border-white/12 rounded-t-[22px] sm:rounded-[20px] shadow-[0_24px_64px_-16px_rgba(19,19,22,0.28)] overflow-hidden pb-safe"
         onClick={(e) => e.stopPropagation()}
         onKeyDown={handleKeyDown}
       >
-        <div className="w-9 h-1 bg-[#E3E6EC] dark:bg-[#262934] rounded-full mx-auto mt-2.5 mb-0.5 sm:hidden" />
+        <div className="w-9 h-1 bg-[#131316]/15 dark:bg-white/15 rounded-full mx-auto mt-2.5 mb-0.5 sm:hidden" />
 
-        <div className="flex items-center gap-2.5 px-3.5 sm:px-4 h-12 border-b border-[#E3E6EC] dark:border-[#262934]">
-          <Search className="w-4 h-4 text-[#1D4ED8] dark:text-[#60A5FA] shrink-0" />
+        <div className="flex items-center gap-2.5 px-4 h-13 border-b border-[#131316]/8 dark:border-white/8">
+          <Search className="w-4 h-4 text-[#4A6E16] dark:text-[#B8F25C] shrink-0" />
           <input
             ref={inputRef}
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t('quickSearchPlaceholder')}
-            className="w-full bg-transparent text-sm text-[#14161B] dark:text-[#ECEEF2] placeholder:text-[#767E8C] dark:placeholder:text-[#6C7484] focus:outline-none h-9"
+            className="w-full bg-transparent text-sm text-[#131316] dark:text-[#F5F5F7] placeholder:text-[#9A9AA4] dark:placeholder:text-[#71717A] focus:outline-none h-9"
           />
           {query && (
             <button
               type="button"
               onClick={() => setQuery('')}
-              className="text-xs font-medium text-[#575E6B] hover:text-[#14161B] dark:text-[#98A0AF] dark:hover:text-[#ECEEF2] px-2 py-1 rounded transition-colors duration-150"
+              className="text-xs font-medium text-[#5F5F6A] hover:text-[#131316] dark:text-[#9A9AA4] dark:hover:text-[#F5F5F7] px-2 py-1 rounded-lg transition-colors duration-150"
             >
               {t('clear')}
             </button>
@@ -100,15 +100,15 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose, o
             type="button"
             onClick={onClose}
             aria-label={t('close')}
-            className="w-8 h-8 flex items-center justify-center text-[#575E6B] hover:text-[#14161B] dark:text-[#98A0AF] dark:hover:text-[#ECEEF2] hover:bg-[#EFF1F5] dark:hover:bg-[#1D2028] rounded-lg transition-colors duration-150 shrink-0"
+            className="w-8 h-8 flex items-center justify-center text-[#5F5F6A] hover:text-[#131316] dark:text-[#9A9AA4] dark:hover:text-[#F5F5F7] hover:bg-[#F5F5F7] dark:hover:bg-[#1F211F] rounded-[10px] transition-colors duration-150 shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="max-h-[62vh] sm:max-h-[380px] overflow-y-auto thin-scrollbar divide-y divide-[#E3E6EC] dark:divide-[#262934]">
+        <div className="max-h-[62vh] sm:max-h-[380px] overflow-y-auto thin-scrollbar divide-y divide-[#131316]/6 dark:divide-white/6">
           {filtered.length === 0 ? (
-            <div className="py-10 text-center text-xs text-[#575E6B] dark:text-[#98A0AF]">
+            <div className="py-10 text-center text-xs text-[#5F5F6A] dark:text-[#9A9AA4]">
               {t('noResults')} «{query}»
             </div>
           ) : (
@@ -124,41 +124,37 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose, o
                     onSelect(tool.id);
                     onClose();
                   }}
-                  className={`w-full px-3.5 sm:px-4 py-2.5 flex items-center justify-between gap-4 text-start transition-colors duration-150 ${
+                  className={`w-full px-4 py-2.5 flex items-center justify-between gap-4 text-start transition-colors duration-150 ${
                     isSelected
-                      ? 'bg-[#EEF3FE] dark:bg-[#17223B]'
-                      : 'hover:bg-[#F2F4F7] dark:hover:bg-[#1C1F27]'
+                      ? 'bg-[#F5F5F7] dark:bg-[#1F211F]'
+                      : 'hover:bg-[#F5F5F7]/70 dark:hover:bg-[#1C1E1C]'
                   }`}
                 >
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2 text-[11px] text-[#767E8C] dark:text-[#6C7484]">
+                    <div className="flex items-center gap-2 text-[11px] text-[#5F5F6A] dark:text-[#9A9AA4]">
                       <span
                         className={
                           isSelected
-                            ? 'text-[#1D4ED8] dark:text-[#60A5FA] font-medium'
+                            ? 'text-[#4A6E16] dark:text-[#B8F25C] font-semibold'
                             : ''
                         }
                       >
                         {loc.categoryLabel}
                       </span>
                       <span aria-hidden="true">·</span>
-                      <span className="font-mono text-[10px]">{getToolFormats(tool, lang)}</span>
+                      <span className="font-mono text-[10px] text-[#9A9AA4] dark:text-[#71717A]">
+                        {getToolFormats(tool, lang)}
+                      </span>
                     </div>
-                    <p
-                      className={`text-[13px] font-medium mt-0.5 truncate ${
-                        isSelected
-                          ? 'text-[#1D4ED8] dark:text-[#60A5FA]'
-                          : 'text-[#14161B] dark:text-[#ECEEF2]'
-                      }`}
-                    >
+                    <p className="text-[13px] font-semibold mt-0.5 truncate text-[#131316] dark:text-[#F5F5F7]">
                       {loc.title}
                     </p>
                   </div>
                   <ArrowRight
                     className={`w-3.5 h-3.5 shrink-0 transition-transform duration-150 ${
                       isSelected
-                        ? 'text-[#1D4ED8] dark:text-[#60A5FA] translate-x-0.5'
-                        : 'text-[#9CA3AF] dark:text-[#4B5563]'
+                        ? 'text-[#4A6E16] dark:text-[#B8F25C] translate-x-0.5'
+                        : 'text-[#9A9AA4] dark:text-[#71717A]'
                     }`}
                   />
                 </button>
@@ -167,10 +163,13 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose, o
           )}
         </div>
 
-        <div className="hidden sm:flex px-4 py-2 border-t border-[#E3E6EC] dark:border-[#262934] bg-[#EFF1F5] dark:bg-[#1D2028] items-center justify-between text-[11px] text-[#575E6B] dark:text-[#98A0AF]">
+        <div className="hidden sm:flex px-4 py-2.5 border-t border-[#131316]/8 dark:border-white/8 bg-[#F5F5F7] dark:bg-[#161718] items-center justify-between text-[11px] text-[#5F5F6A] dark:text-[#9A9AA4]">
           <span>{t('paletteNavHint')}</span>
-          <span className="font-mono tabular-nums">
-            {filtered.length} / {TOOLS.length} · {t('paletteEscHint')}
+          <span className="font-mono tabular-nums flex items-center gap-2">
+            <span>
+              {filtered.length} / {TOOLS.length}
+            </span>
+            <kbd className="luma-kbd">ESC</kbd>
           </span>
         </div>
       </div>

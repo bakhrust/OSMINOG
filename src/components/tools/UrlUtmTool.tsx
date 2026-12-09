@@ -36,7 +36,7 @@ function parseRawUrl(raw: string) {
 export const UrlUtmTool: React.FC = () => {
   const { tx } = useLang();
   const [rawInput, setRawInput] = useState(
-    'https://octopus.app/tools?utm_source=telegram&utm_medium=post&utm_campaign=launch'
+    'https://intab.app/tools?utm_source=telegram&utm_medium=post&utm_campaign=launch'
   );
   const [copied, setCopied] = useState(false);
 

@@ -15,7 +15,7 @@ export const SecurityGenTool: React.FC = () => {
   const [uuidCount, setUuidCount] = useState(5);
   const [uuids, setUuids] = useState<string[]>([]);
 
-  const [hashInput, setHashInput] = useState('Octopus');
+  const [hashInput, setHashInput] = useState('InTab');
   const [hashes, setHashes] = useState<{ sha256: string; sha512: string }>({ sha256: '', sha512: '' });
   const [copiedId, setCopiedId] = useState<string | null>(null);
 

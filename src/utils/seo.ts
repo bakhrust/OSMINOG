@@ -109,7 +109,7 @@ export function applyPageSeo({
   let jsonLd: Record<string, unknown>;
 
   if (isStats) {
-    title = `${T[lang]?.brand || 'Octopus'} — Stats`;
+    title = `${T[lang]?.brand || 'InTab'} — Stats`;
     description = '';
     canonicalUrl = `${origin}/stats`;
     upsertMeta('name', 'robots', 'noindex, nofollow');
@@ -131,7 +131,7 @@ export function applyPageSeo({
       canonicalUrl = `${origin}/${alias.path}`;
     } else {
       const freeSuffix = T[lang]?.seoToolFreeSuffix || 'Online Free';
-      title = `${localized.title} — ${freeSuffix} | Octopus`;
+      title = `${localized.title} — ${freeSuffix} | InTab`;
       description = `${localized.description} ${T[lang]?.footerNotice || ''}`;
       canonicalUrl = `${origin}/${activeDef.id}`;
     }
@@ -141,7 +141,7 @@ export function applyPageSeo({
       '@graph': [
         {
           '@type': 'WebApplication',
-          name: `${localized.title} — Octopus`,
+          name: `${localized.title} — InTab`,
           applicationCategory: 'UtilitiesApplication',
           operatingSystem: 'All',
           browserRequirements: 'Requires JavaScript. Modern HTML5 browser.',
@@ -159,7 +159,7 @@ export function applyPageSeo({
             {
               '@type': 'ListItem',
               position: 1,
-              name: 'Octopus',
+              name: 'InTab',
               item: `${origin}/`,
             },
             {
@@ -182,29 +182,29 @@ export function applyPageSeo({
     const catLabel = T[lang]?.[categoryFilter] || CATEGORY_LABELS[categoryFilter];
     const catTitleSuffix = T[lang]?.seoCatTitleSuffix || 'Free Online Tools';
     const catDescSuffix = T[lang]?.seoCatDescSuffix || '';
-    title = `${catLabel} — ${catTitleSuffix} | Octopus`;
+    title = `${catLabel} — ${catTitleSuffix} | InTab`;
     description = `${catLabel}: ${catDescSuffix}`;
     canonicalUrl = `${origin}/category/${categoryFilter}`;
 
     jsonLd = {
       '@context': 'https://schema.org',
       '@type': 'CollectionPage',
-      name: `${catLabel} — Octopus`,
+      name: `${catLabel} — InTab`,
       url: canonicalUrl,
       description,
     };
   } else {
     title =
       lang === 'ru'
-        ? `Octopus — ${TOOLS.length} бесплатных онлайн-инструментов для PDF, Word, фото и кода`
-        : `${T[lang]?.brand || 'Octopus'} — ${TOOLS.length} ${T[lang]?.toolsCount || 'tools'} | ${T[lang]?.free || 'Free'}`;
+        ? `InTab — ${TOOLS.length} бесплатных онлайн-инструментов для PDF, Word, фото и кода`
+        : `${T[lang]?.brand || 'InTab'} — ${TOOLS.length} ${T[lang]?.toolsCount || 'tools'} | ${T[lang]?.free || 'Free'}`;
     description = T[lang]?.heroDesc || '';
     canonicalUrl = `${origin}/`;
 
     jsonLd = {
       '@context': 'https://schema.org',
       '@type': 'WebApplication',
-      name: 'Octopus',
+      name: 'InTab',
       applicationCategory: 'UtilitiesApplication',
       operatingSystem: 'All',
       url: canonicalUrl,
@@ -222,15 +222,15 @@ export function applyPageSeo({
   upsertMeta('property', 'og:title', title);
   upsertMeta('property', 'og:description', description);
   upsertMeta('property', 'og:url', canonicalUrl);
-  upsertMeta('property', 'og:site_name', 'Octopus');
+  upsertMeta('property', 'og:site_name', 'InTab');
   upsertMeta('name', 'twitter:title', title);
   upsertMeta('name', 'twitter:description', description);
   upsertCanonical(canonicalUrl);
 
-  let script = document.getElementById('octopus-ld-json') as HTMLScriptElement | null;
+  let script = document.getElementById('intab-ld-json') as HTMLScriptElement | null;
   if (!script) {
     script = document.createElement('script');
-    script.id = 'octopus-ld-json';
+    script.id = 'intab-ld-json';
     script.type = 'application/ld+json';
     document.head.appendChild(script);
   }

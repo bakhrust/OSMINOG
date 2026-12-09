@@ -3,34 +3,44 @@
 
 @layer base {
   :root {
-    --font-display: 'Plus Jakarta Sans', 'Golos Text', -apple-system, BlinkMacSystemFont, sans-serif;
-    --font-sans: 'Golos Text', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
-    --bg-canvas: #F6F7F9;
-    --bg-surface: #FCFCFD;
-    --bg-subtle: #EFF1F5;
-    --border-hairline: #E3E6EC;
-    --text-primary: #14161B;
-    --text-muted: #575E6B;
-    --accent-cobalt: #1D4ED8;
+    --font-display: 'Bricolage Grotesque', 'Plus Jakarta Sans', 'Golos Text', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-sans: 'Plus Jakarta Sans', 'Golos Text', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+    --paper: #FFFFFF;
+    --card: #F5F5F7;
+    --card-2: #ECECEF;
+    --ink: #131316;
+    --ink-2: #3A3A42;
+    --muted: #5F5F6A;
+    --faint: #9A9AA4;
+    --line: rgba(19, 19, 22, 0.08);
+    --line-2: rgba(19, 19, 22, 0.14);
+    --lime: #B8F25C;
+    --lime-ink: #4A6E16;
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .dark {
-    --bg-canvas: #101114;
-    --bg-surface: #16181E;
-    --bg-subtle: #1D2028;
-    --border-hairline: #262934;
-    --text-primary: #ECEEF2;
-    --text-muted: #98A0AF;
-    --accent-cobalt: #3B82F6;
+    --paper: #0E0F0E;
+    --card: #161718;
+    --card-2: #1F211F;
+    --ink: #F5F5F7;
+    --ink-2: #D4D4D8;
+    --muted: #9A9AA4;
+    --faint: #71717A;
+    --line: rgba(255, 255, 255, 0.08);
+    --line-2: rgba(255, 255, 255, 0.15);
+    --lime: #B8F25C;
+    --lime-ink: #B8F25C;
   }
 
   html {
     font-family: var(--font-sans);
     scroll-behavior: smooth;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
-    background-color: var(--bg-canvas);
-    color: var(--text-primary);
+    font-feature-settings: "cv11", "ss01";
+    background-color: var(--paper);
+    color: var(--ink);
   }
 
   .dark html,
@@ -41,7 +51,7 @@
 
   h1, h2, h3, .font-display {
     font-family: var(--font-display);
-    letter-spacing: -0.02em;
+    letter-spacing: -0.03em;
   }
 
   code, pre, kbd, .font-mono {
@@ -52,10 +62,127 @@
   .tabular-nums {
     font-variant-numeric: tabular-nums;
   }
+
+  ::selection {
+    background: var(--lime);
+    color: #131316;
+  }
 }
 
 .text-balance {
   text-wrap: balance;
+}
+
+/* Luma Ring tactile signature controls */
+.luma-btn-dark {
+  color: #FFFFFF;
+  background: linear-gradient(180deg, #2C3A2A 0%, #141813 55%, #0C0E0B 100%);
+  box-shadow:
+    inset 0 1px rgba(255, 255, 255, 0.18),
+    inset 0 -10px 20px -12px rgba(184, 242, 92, 0.55),
+    0 1px 2px rgba(0, 0, 0, 0.3),
+    0 8px 20px -10px rgba(20, 30, 15, 0.65);
+  transition: transform 140ms var(--ease-out), box-shadow 220ms var(--ease-out), opacity 150ms ease;
+}
+
+.luma-btn-dark:hover:not(:disabled) {
+  box-shadow:
+    inset 0 1px rgba(255, 255, 255, 0.24),
+    inset 0 -12px 22px -10px rgba(184, 242, 92, 0.72),
+    0 2px 4px rgba(0, 0, 0, 0.35),
+    0 12px 26px -10px rgba(20, 30, 15, 0.75);
+}
+
+.luma-btn-dark:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.dark .luma-btn-dark {
+  color: #131316;
+  background: linear-gradient(180deg, #CAFA7A 0%, #B8F25C 100%);
+  box-shadow:
+    inset 0 1px rgba(255, 255, 255, 0.45),
+    0 1px 2px rgba(0, 0, 0, 0.4),
+    0 8px 22px -10px rgba(184, 242, 92, 0.5);
+}
+
+.dark .luma-btn-dark:hover:not(:disabled) {
+  background: linear-gradient(180deg, #D5FC90 0%, #C2F56B 100%);
+  box-shadow:
+    inset 0 1px rgba(255, 255, 255, 0.55),
+    0 2px 6px rgba(0, 0, 0, 0.45),
+    0 12px 26px -10px rgba(184, 242, 92, 0.65);
+}
+
+.luma-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.65em;
+  height: 1.55em;
+  padding: 0 0.4em;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--ink);
+  background: #FFFFFF;
+  border: 1px solid var(--line-2);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+}
+
+.dark .luma-kbd {
+  color: #F5F5F7;
+  background: #1F211F;
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+/* Harmonize inside-tool accent & surface geometry with Luma Ring palette */
+.luma-workspace input[type="range"],
+.luma-workspace input[type="checkbox"],
+.luma-workspace input[type="radio"] {
+  accent-color: #141813;
+}
+
+.dark .luma-workspace input[type="range"],
+.dark .luma-workspace input[type="checkbox"],
+.dark .luma-workspace input[type="radio"] {
+  accent-color: #B8F25C;
+}
+
+.luma-workspace .bg-blue-600 {
+  background: linear-gradient(180deg, #2C3A2A 0%, #141813 55%, #0C0E0B 100%);
+  color: #FFFFFF;
+  box-shadow:
+    inset 0 1px rgba(255, 255, 255, 0.16),
+    inset 0 -8px 16px -10px rgba(184, 242, 92, 0.52),
+    0 1px 2px rgba(0, 0, 0, 0.22);
+}
+
+.luma-workspace .bg-blue-600:hover:not(:disabled) {
+  background: linear-gradient(180deg, #324230 0%, #181D17 55%, #0E100D 100%);
+}
+
+.dark .luma-workspace .bg-blue-600 {
+  background: linear-gradient(180deg, #CAFA7A 0%, #B8F25C 100%);
+  color: #131316;
+  box-shadow:
+    inset 0 1px rgba(255, 255, 255, 0.4),
+    0 6px 16px -8px rgba(184, 242, 92, 0.45);
+}
+
+.dark .luma-workspace .bg-blue-600:hover:not(:disabled) {
+  background: linear-gradient(180deg, #D5FC90 0%, #C2F56B 100%);
+}
+
+.luma-workspace .text-blue-600 {
+  color: #4A6E16;
+}
+
+.dark .luma-workspace .text-blue-400,
+.dark .luma-workspace .dark\:text-blue-400 {
+  color: #B8F25C;
 }
 
 @keyframes panelEnter {
@@ -81,11 +208,11 @@
 }
 
 .animate-panel-in {
-  animation: panelEnter 150ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: panelEnter 150ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-modal-in {
-  animation: modalEnter 150ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: modalEnter 160ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .pixelated-canvas {
@@ -94,23 +221,23 @@
 }
 
 .checker-bg {
-  background-color: #EFF1F5;
+  background-color: #F5F5F7;
   background-image:
-    linear-gradient(45deg, #E3E6EC 25%, transparent 25%),
-    linear-gradient(-45deg, #E3E6EC 25%, transparent 25%),
-    linear-gradient(45deg, transparent 75%, #E3E6EC 75%),
-    linear-gradient(-45deg, transparent 75%, #E3E6EC 75%);
+    linear-gradient(45deg, #E4E4E8 25%, transparent 25%),
+    linear-gradient(-45deg, #E4E4E8 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #E4E4E8 75%),
+    linear-gradient(-45deg, transparent 75%, #E4E4E8 75%);
   background-size: 16px 16px;
   background-position: 0 0, 0 8px, 8px -8px, -8px 0;
 }
 
 .dark .checker-bg {
-  background-color: #16181E;
+  background-color: #161718;
   background-image:
-    linear-gradient(45deg, #1E212A 25%, transparent 25%),
-    linear-gradient(-45deg, #1E212A 25%, transparent 25%),
-    linear-gradient(45deg, transparent 75%, #1E212A 75%),
-    linear-gradient(-45deg, transparent 75%, #1E212A 75%);
+    linear-gradient(45deg, #222422 25%, transparent 25%),
+    linear-gradient(-45deg, #222422 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #222422 75%),
+    linear-gradient(-45deg, transparent 75%, #222422 75%);
 }
 
 .no-scrollbar::-webkit-scrollbar {
@@ -129,11 +256,11 @@
   background: transparent;
 }
 .thin-scrollbar::-webkit-scrollbar-thumb {
-  background: rgba(118, 126, 140, 0.28);
+  background: rgba(154, 154, 164, 0.32);
   border-radius: 2px;
 }
 .thin-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: rgba(118, 126, 140, 0.5);
+  background: rgba(154, 154, 164, 0.55);
 }
 
 .pb-safe {

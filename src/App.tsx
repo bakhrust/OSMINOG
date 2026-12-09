@@ -1,9 +1,8 @@
 import React, { Component, Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
-import { Lang, LANGUAGES, T } from './utils/i18n';
+import { detectInitialLang, LANG_STORAGE_KEY, Lang, LANGUAGES, T } from './utils/i18n';
 import { LangContext, translateUiText, useLang } from './utils/langContext';
 import { applyPageSeo, resolveRouteFromLocation } from './utils/seo';
 import {
-  fetchOnlineCount,
   trackHeartbeat,
   trackPageView,
   trackToolUsage,
@@ -114,8 +113,11 @@ import { ToolCategory, ToolDefinition, ToolId, TOOLS, getToolFormats, getToolTex
 
 import { CommandPalette } from './components/CommandPalette';
 import { DonateModal } from './components/DonateModal';
+import { LandingPage } from './components/LandingPage';
 import { MobileServicesMenu } from './components/MobileServicesMenu';
 import { MobileRecentSheet, MobileSettingsSheet } from './components/MobileSheets';
+import { SupportPopupModal } from './components/SupportPopupModal';
+import { DesktopSettingsModal, FeedbackModal, FeedbackMode } from './components/FounderFeedback';
 
 function lazyTool<K extends string>(
   loader: () => Promise<Record<K, React.ComponentType>>,
@@ -262,12 +264,12 @@ class ToolErrorBoundary extends Component<
   render() {
     if (this.state.hasError) {
       return (
-        <div className="p-6 text-center border border-[#E3E6EC] dark:border-[#262934] rounded-[10px] bg-[#FCFCFD] dark:bg-[#16181E] space-y-3">
-          <p className="text-sm text-[#575E6B] dark:text-[#98A0AF]">{this.props.errorText}</p>
+        <div className="p-6 text-center border border-[#131316]/10 dark:border-white/10 rounded-[20px] bg-[#F5F5F7] dark:bg-[#161718] space-y-3">
+          <p className="text-sm text-[#5F5F6A] dark:text-[#9A9AA4]">{this.props.errorText}</p>
           <button
             type="button"
             onClick={() => this.setState({ hasError: false })}
-            className="px-4 min-h-[36px] text-xs font-medium text-[#FCFCFD] bg-[#1D4ED8] hover:bg-[#1E40AF] dark:bg-[#3B82F6] dark:hover:bg-[#2563EB] rounded-lg transition-colors duration-150"
+            className="px-4 min-h-[38px] text-xs font-medium luma-btn-dark rounded-[12px]"
           >
             {this.props.retryText}
           </button>
@@ -280,21 +282,26 @@ class ToolErrorBoundary extends Component<
 
 type IconComponent = React.FC<{ className?: string }>;
 
-const OctopusMark: React.FC<{ className?: string }> = ({ className = 'w-4 h-4' }) => (
+const InTabMark: React.FC<{ className?: string }> = ({ className = 'w-4 h-4' }) => (
   <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-    <path
-      d="M6.2 9.4a5.8 5.8 0 0 1 11.6 0c0 2.55-1.35 4.25-3.5 4.65H9.7C7.55 13.65 6.2 11.95 6.2 9.4Z"
-      className="fill-[#1D4ED8] dark:fill-[#3B82F6]"
-    />
-    <path
-      d="M7.5 12.8C6.4 15.3 4.9 16.5 3.3 15.8M9.7 13.7C9.4 16.5 8.5 18.6 7.3 19.8M12 13.9V20.4M14.3 13.7C14.6 16.5 15.5 18.6 16.7 19.8M16.5 12.8C17.6 15.3 19.1 16.5 20.7 15.8"
+    <rect
+      x="3.2"
+      y="4.5"
+      width="17.6"
+      height="15"
+      rx="4.2"
       stroke="currentColor"
-      strokeWidth="2.1"
-      strokeLinecap="round"
-      className="text-[#14161B] dark:text-[#ECEEF2]"
+      strokeWidth="2"
+      className="text-[#131316] dark:text-[#F5F5F7]"
     />
-    <circle cx="9.8" cy="9.4" r="1.15" className="fill-[#FCFCFD] dark:fill-[#101114]" />
-    <circle cx="14.2" cy="9.4" r="1.15" className="fill-[#FCFCFD] dark:fill-[#101114]" />
+    <rect
+      x="6.5"
+      y="7.6"
+      width="6.5"
+      height="2.8"
+      rx="1.4"
+      className="fill-[#4A6E16] dark:fill-[#B8F25C]"
+    />
   </svg>
 );
 
@@ -432,6 +439,8 @@ const THEME_KEY = '5par_theme';
 const SHOW_RECENT_KEY = '5par_show_recent';
 const SIDEBAR_COLLAPSED_KEY = 'osminog_sidebar_collapsed';
 const CATALOG_VIEW_KEY = 'osminog_catalog_view';
+const SUPPORT_POPUP_SEEN_KEY = 'intab_support_popup_seen_at';
+const SUPPORT_POPUP_COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000;
 
 type MobileSheet = 'none' | 'services' | 'recent' | 'settings';
 type CatalogFilter = 'all' | 'favorites' | ToolCategory;
@@ -446,11 +455,25 @@ export default function App() {
   const [isStatsRoute, setIsStatsRoute] = useState<boolean>(initialRoute.isStats);
   const [categoryFilter, setCategoryFilter] = useState<CatalogFilter>(initialRoute.category);
   const [currentPath, setCurrentPath] = useState<string>(window.location.pathname || '/');
-  const [onlineCount, setOnlineCount] = useState<number | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [sidebarFilter, setSidebarFilter] = useState('');
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [donateOpen, setDonateOpen] = useState(false);
+  const [desktopSettingsOpen, setDesktopSettingsOpen] = useState(false);
+  const [feedbackModalMode, setFeedbackModalMode] = useState<FeedbackMode | null>(null);
+  const [supportPopupOpen, setSupportPopupOpen] = useState(false);
+  const [dwellReady, setDwellReady] = useState(false);
+  const [userInteracted, setUserInteracted] = useState(false);
+  const [supportPopupDismissed, setSupportPopupDismissed] = useState(() => {
+    try {
+      const raw = localStorage.getItem(SUPPORT_POPUP_SEEN_KEY);
+      if (!raw) return false;
+      const ts = Number(raw);
+      return Number.isFinite(ts) && Date.now() - ts < SUPPORT_POPUP_COOLDOWN_MS;
+    } catch {
+      return false;
+    }
+  });
   const [langMenuOpen, setLangMenuOpen] = useState(false);
   const [mobileSheet, setMobileSheet] = useState<MobileSheet>('none');
   const [isDraggingFile, setIsDraggingFile] = useState(false);
@@ -499,20 +522,18 @@ export default function App() {
     };
   });
 
-  const [lang, setLang] = useState<Lang>(() => {
+  const [lang, setLangState] = useState<Lang>(() => detectInitialLang());
+
+  const setLang = (nextLang: Lang) => {
+    setLangState(nextLang);
     try {
-      return (localStorage.getItem('5par_lang') as Lang) || 'ru';
+      localStorage.setItem(LANG_STORAGE_KEY, nextLang);
     } catch {
-      return 'ru';
+      // ignore storage errors
     }
-  });
+  };
 
   useEffect(() => {
-    try {
-      localStorage.setItem('5par_lang', lang);
-    } catch {
-      // ignore
-    }
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
   }, [lang]);
@@ -640,18 +661,62 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
+  const dismissSupportPopup = () => {
+    setSupportPopupOpen(false);
+    setSupportPopupDismissed(true);
+    try {
+      localStorage.setItem(SUPPORT_POPUP_SEEN_KEY, String(Date.now()));
+    } catch {
+      // ignore storage errors
+    }
+  };
+
+  useEffect(() => {
+    if (supportPopupDismissed) return;
+    const timer = window.setTimeout(() => setDwellReady(true), 11000);
+    const markInteracted = () => setUserInteracted(true);
+    window.addEventListener('pointerdown', markInteracted, { once: true, passive: true });
+    window.addEventListener('keydown', markInteracted, { once: true });
+    window.addEventListener('scroll', markInteracted, { once: true, passive: true });
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('pointerdown', markInteracted);
+      window.removeEventListener('keydown', markInteracted);
+      window.removeEventListener('scroll', markInteracted);
+    };
+  }, [supportPopupDismissed]);
+
+  useEffect(() => {
+    if (
+      !supportPopupDismissed &&
+      dwellReady &&
+      userInteracted &&
+      !donateOpen &&
+      !paletteOpen &&
+      !desktopSettingsOpen &&
+      feedbackModalMode === null &&
+      mobileSheet === 'none' &&
+      !isStatsRoute
+    ) {
+      setSupportPopupOpen(true);
+    }
+  }, [
+    supportPopupDismissed,
+    dwellReady,
+    userInteracted,
+    donateOpen,
+    paletteOpen,
+    desktopSettingsOpen,
+    feedbackModalMode,
+    mobileSheet,
+    isStatsRoute,
+  ]);
+
   const navigateTo = (targetPath: string) => {
     if (window.location.pathname !== targetPath || window.location.search) {
       window.history.pushState({}, '', targetPath);
     }
     setCurrentPath(targetPath);
-  };
-
-  const refreshOnlineCount = async () => {
-    const count = await fetchOnlineCount();
-    if (typeof count === 'number') {
-      setOnlineCount(count);
-    }
   };
 
   useEffect(() => {
@@ -661,17 +726,15 @@ export default function App() {
         trackToolUsage(initialRoute.toolId, lang);
       }
     }
-    void refreshOnlineCount();
 
     const timer = window.setInterval(() => {
       if (document.visibilityState === 'visible') {
         trackHeartbeat(lang);
-        void refreshOnlineCount();
       }
     }, 35000);
 
     return () => window.clearInterval(timer);
-    // Track initial visit and poll header online indicator once on mount
+    // Track initial visit and send heartbeat on visibility
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -1088,16 +1151,16 @@ export default function App() {
 
   return (
     <LangContext.Provider value={{ lang, setLang, t, tx }}>
-      <div className="min-h-screen flex flex-col lg:flex-row bg-[#F6F7F9] text-[#14161B] dark:bg-[#101114] dark:text-[#ECEEF2]">
+      <div className="min-h-screen flex flex-col lg:flex-row bg-white text-[#131316] dark:bg-[#0E0F0E] dark:text-[#F5F5F7]">
         {/* Desktop Collapsible Instrument Sidebar (lg+) */}
         <aside
-          className={`hidden lg:flex flex-col shrink-0 border-e border-[#E3E6EC] dark:border-[#262934] bg-[#FCFCFD] dark:bg-[#16181E] sticky top-0 h-screen z-30 transition-[width] duration-150 ${
-            sidebarCollapsed ? 'w-[56px]' : 'w-[248px]'
+          className={`hidden lg:flex flex-col shrink-0 border-e border-[#131316]/8 dark:border-white/8 bg-[#F5F5F7] dark:bg-[#161718] sticky top-0 h-screen z-30 transition-[width] duration-150 ${
+            sidebarCollapsed ? 'w-[58px]' : 'w-[252px]'
           }`}
         >
           {/* Sidebar Brand Header */}
           <div
-            className={`h-12 px-3 border-b border-[#E3E6EC] dark:border-[#262934] flex items-center shrink-0 ${
+            className={`h-13 px-3.5 border-b border-[#131316]/8 dark:border-white/8 flex items-center shrink-0 ${
               sidebarCollapsed ? 'justify-center' : 'justify-between gap-2'
             }`}
           >
@@ -1109,16 +1172,16 @@ export default function App() {
                   selectCategory('all', false);
                 }
               }}
-              className="font-display text-sm font-bold tracking-tight text-[#14161B] dark:text-[#ECEEF2] inline-flex items-center gap-2.5 hover:opacity-85 transition-opacity duration-150 whitespace-nowrap shrink-0"
+              className="font-display text-sm font-bold tracking-tight text-[#131316] dark:text-[#F5F5F7] inline-flex items-center gap-2.5 hover:opacity-85 transition-opacity duration-150 whitespace-nowrap shrink-0"
               title={t('brand')}
             >
-              <span className="w-7 h-7 rounded-lg border border-[#E3E6EC] dark:border-[#262934] bg-[#EFF1F5] dark:bg-[#1D2028] flex items-center justify-center shrink-0">
-                <OctopusMark className="w-4 h-4" />
+              <span className="w-8 h-8 rounded-full border border-[#131316]/10 dark:border-white/12 bg-white dark:bg-[#1F211F] shadow-[0_1px_2px_rgba(0,0,0,0.05)] flex items-center justify-center shrink-0">
+                <InTabMark className="w-4.5 h-4.5" />
               </span>
               {!sidebarCollapsed && (
                 <span className="flex items-baseline gap-1.5">
-                  <span>{t('brand')}</span>
-                  <span className="font-mono text-[10px] font-medium text-[#767E8C] dark:text-[#6C7484] tabular-nums">
+                  <span className="text-[15px]">{t('brand')}</span>
+                  <span className="font-mono text-[10px] font-medium text-[#5F5F6A] dark:text-[#9A9AA4] tabular-nums">
                     {TOOLS.length}
                   </span>
                 </span>
@@ -1133,10 +1196,10 @@ export default function App() {
                 type="button"
                 onClick={() => selectCategory('all', false)}
                 title={t('allTools')}
-                className={`w-10 h-10 rounded-lg flex items-center justify-center transition-colors duration-150 ${
+                className={`w-10 h-10 rounded-[12px] flex items-center justify-center transition-colors duration-150 ${
                   !activeTool && !isStatsRoute && categoryFilter === 'all'
-                    ? 'bg-[#EEF3FE] text-[#1D4ED8] dark:bg-[#17223B] dark:text-[#60A5FA]'
-                    : 'text-[#575E6B] dark:text-[#98A0AF] hover:bg-[#EFF1F5] dark:hover:bg-[#1D2028]'
+                    ? 'bg-white dark:bg-[#1F211F] text-[#4A6E16] dark:text-[#B8F25C] border border-[#131316]/10 dark:border-white/12 shadow-[0_1px_2px_rgba(0,0,0,0.05)]'
+                    : 'text-[#5F5F6A] dark:text-[#9A9AA4] hover:bg-[#ECECEF] dark:hover:bg-[#1F211F]'
                 }`}
               >
                 <LayoutGrid className="w-4 h-4" />
@@ -1146,12 +1209,12 @@ export default function App() {
                 type="button"
                 onClick={() => setPaletteOpen(true)}
                 title={`${t('quickSearch')} (⌘K)`}
-                className="w-10 h-10 rounded-lg flex items-center justify-center text-[#575E6B] dark:text-[#98A0AF] hover:bg-[#EFF1F5] dark:hover:bg-[#1D2028] transition-colors duration-150"
+                className="w-10 h-10 rounded-[12px] flex items-center justify-center text-[#5F5F6A] dark:text-[#9A9AA4] hover:bg-[#ECECEF] dark:hover:bg-[#1F211F] transition-colors duration-150"
               >
                 <Search className="w-4 h-4" />
               </button>
 
-              <div className="w-6 h-px bg-[#E3E6EC] dark:bg-[#262934] my-1" />
+              <div className="w-6 h-px bg-[#131316]/8 dark:bg-white/8 my-1" />
 
               {CATEGORY_ORDER.map((cat) => {
                 const CatIcon = CATEGORY_META[cat].icon;
@@ -1162,10 +1225,10 @@ export default function App() {
                     type="button"
                     onClick={() => selectCategory(cat)}
                     title={`${t(cat)} (${categoryCounts[cat]})`}
-                    className={`w-10 h-10 rounded-lg flex items-center justify-center transition-colors duration-150 ${
+                    className={`w-10 h-10 rounded-[12px] flex items-center justify-center transition-colors duration-150 ${
                       isActive
-                        ? 'bg-[#EEF3FE] text-[#1D4ED8] dark:bg-[#17223B] dark:text-[#60A5FA]'
-                        : 'text-[#575E6B] dark:text-[#98A0AF] hover:bg-[#EFF1F5] dark:hover:bg-[#1D2028]'
+                        ? 'bg-white dark:bg-[#1F211F] text-[#4A6E16] dark:text-[#B8F25C] border border-[#131316]/10 dark:border-white/12 shadow-[0_1px_2px_rgba(0,0,0,0.05)]'
+                        : 'text-[#5F5F6A] dark:text-[#9A9AA4] hover:bg-[#ECECEF] dark:hover:bg-[#1F211F]'
                     }`}
                   >
                     <CatIcon className="w-4 h-4" />
@@ -1175,15 +1238,15 @@ export default function App() {
 
               {favoriteTools.length > 0 && (
                 <>
-                  <div className="w-6 h-px bg-[#E3E6EC] dark:bg-[#262934] my-1" />
+                  <div className="w-6 h-px bg-[#131316]/8 dark:bg-white/8 my-1" />
                   <button
                     type="button"
                     onClick={() => selectCategory('favorites')}
                     title={`${t('favorites')} (${favoriteTools.length})`}
-                    className={`w-10 h-10 rounded-lg flex items-center justify-center transition-colors duration-150 ${
+                    className={`w-10 h-10 rounded-[12px] flex items-center justify-center transition-colors duration-150 ${
                       !activeDef && !isStatsRoute && categoryFilter === 'favorites'
-                        ? 'bg-[#EEF3FE] text-[#1D4ED8] dark:bg-[#17223B] dark:text-[#60A5FA]'
-                        : 'text-[#575E6B] dark:text-[#98A0AF] hover:bg-[#EFF1F5] dark:hover:bg-[#1D2028]'
+                        ? 'bg-white dark:bg-[#1F211F] text-[#4A6E16] dark:text-[#B8F25C] border border-[#131316]/10 dark:border-white/12 shadow-[0_1px_2px_rgba(0,0,0,0.05)]'
+                        : 'text-[#5F5F6A] dark:text-[#9A9AA4] hover:bg-[#ECECEF] dark:hover:bg-[#1F211F]'
                     }`}
                   >
                     <Star className="w-4 h-4" />
@@ -1194,22 +1257,22 @@ export default function App() {
           ) : (
             /* Expanded Clean Instrument Tree */
             <>
-              <div className="p-2.5 border-b border-[#E3E6EC] dark:border-[#262934] shrink-0">
+              <div className="p-2.5 border-b border-[#131316]/8 dark:border-white/8 shrink-0">
                 <div className="relative">
-                  <Search className="w-3.5 h-3.5 text-[#767E8C] dark:text-[#6C7484] absolute start-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Search className="w-3.5 h-3.5 text-[#9A9AA4] dark:text-[#71717A] absolute start-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     type="text"
                     value={sidebarFilter}
                     onChange={(e) => setSidebarFilter(e.target.value)}
                     placeholder={t('toolsFilterPlaceholder')}
-                    className="w-full h-8 ps-8 pe-6 text-xs bg-[#F6F7F9] dark:bg-[#101114] border border-[#E3E6EC] dark:border-[#262934] rounded-lg focus:outline-none focus:border-[#1D4ED8] dark:focus:border-[#3B82F6] text-[#14161B] dark:text-[#ECEEF2] placeholder:text-[#767E8C]"
+                    className="w-full h-8.5 ps-8 pe-6 text-xs bg-white dark:bg-[#0E0F0E] border border-[#131316]/10 dark:border-white/10 rounded-[10px] focus:outline-none focus:border-[#131316]/40 dark:focus:border-[#B8F25C]/60 text-[#131316] dark:text-[#F5F5F7] placeholder:text-[#9A9AA4]"
                   />
                   {sidebarFilter && (
                     <button
                       type="button"
                       onClick={() => setSidebarFilter('')}
                       aria-label={t('clear')}
-                      className="absolute end-1.5 top-1/2 -translate-y-1/2 p-0.5 text-[#767E8C] hover:text-[#14161B] dark:hover:text-[#ECEEF2]"
+                      className="absolute end-1.5 top-1/2 -translate-y-1/2 p-0.5 text-[#9A9AA4] hover:text-[#131316] dark:hover:text-[#F5F5F7]"
                     >
                       <X className="w-3 h-3" />
                     </button>
@@ -1226,14 +1289,14 @@ export default function App() {
                       selectCategory('all', false);
                     }
                   }}
-                  className={`flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors duration-150 ${
+                  className={`flex items-center justify-between px-2.5 py-1.5 rounded-[10px] text-xs font-medium transition-colors duration-150 ${
                     !activeTool && !isStatsRoute && categoryFilter === 'all'
-                      ? 'bg-[#EEF3FE] text-[#1D4ED8] dark:bg-[#17223B] dark:text-[#60A5FA] font-semibold'
-                      : 'text-[#575E6B] dark:text-[#98A0AF] hover:bg-[#EFF1F5] dark:hover:bg-[#1D2028] hover:text-[#14161B] dark:hover:text-[#ECEEF2]'
+                      ? 'bg-white dark:bg-[#1F211F] text-[#131316] dark:text-[#F5F5F7] border border-[#131316]/8 dark:border-white/10 shadow-[0_1px_2px_rgba(0,0,0,0.04)] font-semibold'
+                      : 'text-[#5F5F6A] dark:text-[#9A9AA4] hover:bg-[#ECECEF] dark:hover:bg-[#1F211F] hover:text-[#131316] dark:hover:text-[#F5F5F7]'
                   }`}
                 >
                   <span className="flex items-center gap-2 min-w-0">
-                    <LayoutGrid className="w-3.5 h-3.5 shrink-0" />
+                    <LayoutGrid className={`w-3.5 h-3.5 shrink-0 ${!activeTool && !isStatsRoute && categoryFilter === 'all' ? 'text-[#4A6E16] dark:text-[#B8F25C]' : ''}`} />
                     <span className="truncate">{t('allTools')}</span>
                   </span>
                   <span className="font-mono text-[11px] opacity-75 tabular-nums shrink-0">
@@ -1246,19 +1309,19 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => selectCategory('favorites')}
-                      className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors duration-150 ${
+                      className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-[10px] text-xs font-medium transition-colors duration-150 ${
                         !activeTool && !isStatsRoute && categoryFilter === 'favorites'
-                          ? 'bg-[#EEF3FE] text-[#1D4ED8] dark:bg-[#17223B] dark:text-[#60A5FA]'
-                          : 'text-[#575E6B] dark:text-[#98A0AF] hover:bg-[#EFF1F5] dark:hover:bg-[#1D2028] hover:text-[#14161B] dark:hover:text-[#ECEEF2]'
+                          ? 'bg-white dark:bg-[#1F211F] text-[#131316] dark:text-[#F5F5F7] border border-[#131316]/8 dark:border-white/10 shadow-[0_1px_2px_rgba(0,0,0,0.04)]'
+                          : 'text-[#5F5F6A] dark:text-[#9A9AA4] hover:bg-[#ECECEF] dark:hover:bg-[#1F211F] hover:text-[#131316] dark:hover:text-[#F5F5F7]'
                       }`}
                     >
                       <span className="flex items-center gap-2 min-w-0">
-                        <Star className="w-3.5 h-3.5 shrink-0 text-[#D97706] fill-[#D97706]" />
+                        <Star className="w-3.5 h-3.5 shrink-0 text-[#4A6E16] dark:text-[#B8F25C] fill-[#B8F25C]" />
                         <span className="truncate">{t('favorites')}</span>
                       </span>
                       <span className="font-mono text-[11px] opacity-75 tabular-nums">{favoriteTools.length}</span>
                     </button>
-                    <div className="space-y-0.5 ps-2 border-s border-[#E3E6EC] dark:border-[#262934] ms-3">
+                    <div className="space-y-0.5 ps-2 border-s border-[#131316]/10 dark:border-white/10 ms-3">
                       {favoriteTools.slice(0, 6).map((tool) => {
                         const ToolIcon = TOOL_ICONS[tool.id];
                         const isActiveTool = activeTool === tool.id;
@@ -1272,10 +1335,10 @@ export default function App() {
                                 openTool(tool.id);
                               }
                             }}
-                            className={`w-full flex items-center gap-2 px-2 py-1 rounded-md text-xs transition-colors duration-150 ${
+                            className={`w-full flex items-center gap-2 px-2 py-1 rounded-[8px] text-xs transition-colors duration-150 ${
                               isActiveTool
-                                ? 'bg-[#EEF3FE] text-[#1D4ED8] dark:bg-[#17223B] dark:text-[#60A5FA] font-medium'
-                                : 'text-[#575E6B] dark:text-[#98A0AF] hover:text-[#14161B] dark:hover:text-[#ECEEF2] hover:bg-[#EFF1F5] dark:hover:bg-[#1D2028]'
+                                ? 'bg-white dark:bg-[#1F211F] text-[#4A6E16] dark:text-[#B8F25C] font-semibold'
+                                : 'text-[#5F5F6A] dark:text-[#9A9AA4] hover:text-[#131316] dark:hover:text-[#F5F5F7] hover:bg-[#ECECEF] dark:hover:bg-[#1F211F]'
                             }`}
                           >
                             <ToolIcon className="w-3.5 h-3.5 shrink-0 opacity-75" />
@@ -1316,16 +1379,16 @@ export default function App() {
                             setExpandedCats((prev) => ({ ...prev, [cat]: !prev[cat] }))
                           }
                           aria-expanded={isExpanded}
-                          className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors duration-150 min-w-0 ${
+                          className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-[10px] text-xs font-medium transition-colors duration-150 min-w-0 ${
                             isCatSelected
-                              ? 'bg-[#EFF1F5] dark:bg-[#1D2028] text-[#14161B] dark:text-[#ECEEF2]'
-                              : 'text-[#575E6B] dark:text-[#98A0AF] hover:bg-[#EFF1F5] dark:hover:bg-[#1D2028] hover:text-[#14161B] dark:hover:text-[#ECEEF2]'
+                              ? 'bg-white dark:bg-[#1F211F] text-[#131316] dark:text-[#F5F5F7] shadow-[0_1px_2px_rgba(0,0,0,0.04)]'
+                              : 'text-[#5F5F6A] dark:text-[#9A9AA4] hover:bg-[#ECECEF] dark:hover:bg-[#1F211F] hover:text-[#131316] dark:hover:text-[#F5F5F7]'
                           }`}
                         >
                           <span className="flex items-center gap-2 min-w-0">
                             <CatIcon
                               className={`w-3.5 h-3.5 shrink-0 ${
-                                isCatSelected ? 'text-[#1D4ED8] dark:text-[#60A5FA]' : 'text-[#767E8C] dark:text-[#6C7484]'
+                                isCatSelected ? 'text-[#4A6E16] dark:text-[#B8F25C]' : 'text-[#9A9AA4] dark:text-[#71717A]'
                               }`}
                             />
                             <span className="truncate">
@@ -1333,11 +1396,11 @@ export default function App() {
                             </span>
                           </span>
                           <span className="flex items-center gap-1.5 shrink-0">
-                            <span className="font-mono text-[11px] text-[#767E8C] dark:text-[#6C7484] tabular-nums">
+                            <span className="font-mono text-[11px] text-[#9A9AA4] dark:text-[#71717A] tabular-nums">
                               {catTools.length}
                             </span>
                             <ChevronDown
-                              className={`w-3 h-3 text-[#767E8C] transition-transform duration-150 ${
+                              className={`w-3 h-3 text-[#9A9AA4] transition-transform duration-150 ${
                                 isExpanded ? 'rotate-180' : ''
                               }`}
                             />
@@ -1345,7 +1408,7 @@ export default function App() {
                         </button>
 
                         {isExpanded && (
-                          <div className="space-y-0.5 ps-2 border-s border-[#E3E6EC] dark:border-[#262934] ms-3.5">
+                          <div className="space-y-0.5 ps-2 border-s border-[#131316]/10 dark:border-white/10 ms-3.5">
                             {catTools.map((tool) => {
                               const ToolIcon = TOOL_ICONS[tool.id];
                               const isActiveTool = activeTool === tool.id;
@@ -1359,10 +1422,10 @@ export default function App() {
                                       openTool(tool.id);
                                     }
                                   }}
-                                  className={`w-full flex items-center gap-2 px-2 py-1 rounded-md text-xs transition-colors duration-150 ${
+                                  className={`w-full flex items-center gap-2 px-2 py-1 rounded-[8px] text-xs transition-colors duration-150 ${
                                     isActiveTool
-                                      ? 'bg-[#EEF3FE] text-[#1D4ED8] dark:bg-[#17223B] dark:text-[#60A5FA] font-semibold'
-                                      : 'text-[#575E6B] dark:text-[#98A0AF] hover:text-[#14161B] dark:hover:text-[#ECEEF2] hover:bg-[#EFF1F5] dark:hover:bg-[#1D2028]'
+                                      ? 'bg-white dark:bg-[#1F211F] text-[#4A6E16] dark:text-[#B8F25C] font-semibold shadow-[0_1px_2px_rgba(0,0,0,0.04)]'
+                                      : 'text-[#5F5F6A] dark:text-[#9A9AA4] hover:text-[#131316] dark:hover:text-[#F5F5F7] hover:bg-[#ECECEF] dark:hover:bg-[#1F211F]'
                                   }`}
                                 >
                                   <ToolIcon className="w-3.5 h-3.5 shrink-0 opacity-75" />
@@ -1381,21 +1444,21 @@ export default function App() {
           )}
 
           {/* Sidebar Privacy Footer */}
-          <div className="px-3 py-2.5 border-t border-[#E3E6EC] dark:border-[#262934] shrink-0">
+          <div className="px-3.5 py-2.5 border-t border-[#131316]/8 dark:border-white/8 shrink-0">
             {sidebarCollapsed ? (
               <div
-                className="flex justify-center text-[#575E6B] dark:text-[#98A0AF]"
+                className="flex justify-center text-[#4A6E16] dark:text-[#B8F25C]"
                 title={t('privacyBadge')}
               >
                 <ShieldCheck className="w-4 h-4" />
               </div>
             ) : (
-              <div className="flex items-center justify-between gap-2 text-[11px] text-[#575E6B] dark:text-[#98A0AF]">
+              <div className="flex items-center justify-between gap-2 text-[11px] text-[#5F5F6A] dark:text-[#9A9AA4]">
                 <span className="inline-flex items-center gap-1.5 font-medium truncate">
-                  <ShieldCheck className="w-3.5 h-3.5 shrink-0 text-[#1D4ED8] dark:text-[#60A5FA]" />
+                  <ShieldCheck className="w-3.5 h-3.5 shrink-0 text-[#4A6E16] dark:text-[#B8F25C]" />
                   <span className="truncate">{t('zeroBytes')}</span>
                 </span>
-                <span className="font-mono text-[10px] text-[#767E8C] dark:text-[#6C7484] shrink-0">Local</span>
+                <span className="font-mono text-[10px] text-[#9A9AA4] dark:text-[#71717A] shrink-0">Local</span>
               </div>
             )}
           </div>
@@ -1403,17 +1466,17 @@ export default function App() {
 
         {/* Main Content Column */}
         <div className="flex-1 flex flex-col min-w-0">
-          {/* Compact Top Bar (48px) */}
-          <header className="sticky top-0 z-30 h-12 border-b border-[#E3E6EC] dark:border-[#262934] bg-[#FCFCFD] dark:bg-[#16181E]">
-            <div className="h-full px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
-              {/* Left Zone: Sidebar Toggle + Breadcrumbs or Category Links */}
+          {/* Frosted Luma Ring Top Bar */}
+          <header className="sticky top-0 z-30 h-13 border-b border-[#131316]/8 dark:border-white/8 bg-white/85 dark:bg-[#0E0F0E]/85 backdrop-blur-xl">
+            <div className="h-full px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-6">
+              {/* Left Zone: Sidebar Toggle + Breadcrumbs or Concise Nav Links */}
               <div className="flex items-center gap-3 min-w-0">
                 <button
                   type="button"
                   onClick={() => setSidebarCollapsed((c) => !c)}
                   aria-label={sidebarCollapsed ? t('expandSidebar') : t('collapseSidebar')}
                   title={sidebarCollapsed ? t('expandSidebar') : t('collapseSidebar')}
-                  className="hidden lg:inline-flex w-8 h-8 items-center justify-center rounded-lg text-[#575E6B] hover:text-[#14161B] dark:text-[#98A0AF] dark:hover:text-[#ECEEF2] hover:bg-[#EFF1F5] dark:hover:bg-[#1D2028] transition-colors duration-150 shrink-0"
+                  className="hidden lg:inline-flex w-8 h-8 items-center justify-center rounded-[10px] text-[#5F5F6A] hover:text-[#131316] dark:text-[#9A9AA4] dark:hover:text-[#F5F5F7] hover:bg-[#F5F5F7] dark:hover:bg-[#1F211F] transition-colors duration-150 shrink-0"
                 >
                   {sidebarCollapsed ? (
                     <PanelLeftOpen className="w-4 h-4" />
@@ -1431,10 +1494,10 @@ export default function App() {
                       selectCategory('all', false);
                     }
                   }}
-                  className="lg:hidden font-display text-sm font-bold tracking-tight text-[#14161B] dark:text-[#ECEEF2] inline-flex items-center gap-2 whitespace-nowrap shrink-0"
+                  className="lg:hidden font-display text-sm font-bold tracking-tight text-[#131316] dark:text-[#F5F5F7] inline-flex items-center gap-2 whitespace-nowrap shrink-0"
                 >
-                  <span className="w-6 h-6 rounded-md border border-[#E3E6EC] dark:border-[#262934] bg-[#EFF1F5] dark:bg-[#1D2028] flex items-center justify-center shrink-0">
-                    <OctopusMark className="w-3.5 h-3.5" />
+                  <span className="w-7 h-7 rounded-full border border-[#131316]/10 dark:border-white/12 bg-[#F5F5F7] dark:bg-[#1F211F] flex items-center justify-center shrink-0">
+                    <InTabMark className="w-4 h-4" />
                   </span>
                   <span>{t('brand')}</span>
                 </a>
@@ -1442,7 +1505,7 @@ export default function App() {
                 {activeDef ? (
                   <nav
                     aria-label="Breadcrumb"
-                    className="hidden lg:flex items-center gap-1.5 text-xs text-[#575E6B] dark:text-[#98A0AF] min-w-0"
+                    className="hidden lg:flex items-center gap-1.5 text-xs text-[#5F5F6A] dark:text-[#9A9AA4] min-w-0"
                   >
                     <a
                       href="/"
@@ -1452,7 +1515,7 @@ export default function App() {
                           selectCategory('all', false);
                         }
                       }}
-                      className="hover:text-[#14161B] dark:hover:text-[#ECEEF2] transition-colors duration-150 whitespace-nowrap shrink-0"
+                      className="hover:text-[#131316] dark:hover:text-[#F5F5F7] transition-colors duration-150 whitespace-nowrap shrink-0"
                     >
                       {t('allTools')}
                     </a>
@@ -1465,21 +1528,21 @@ export default function App() {
                           selectCategory(activeDef.category);
                         }
                       }}
-                      className="font-medium text-[#1D4ED8] dark:text-[#60A5FA] hover:underline underline-offset-4 transition-colors duration-150 whitespace-nowrap shrink-0"
+                      className="font-medium text-[#4A6E16] dark:text-[#B8F25C] hover:underline underline-offset-4 transition-colors duration-150 whitespace-nowrap shrink-0"
                     >
                       {t(activeDef.category)}
                     </a>
                     <ChevronRight className="w-3.5 h-3.5 opacity-55 shrink-0 rtl:rotate-180" />
-                    <span className="font-semibold text-[#14161B] dark:text-[#ECEEF2] truncate max-w-[260px]">
+                    <span className="font-semibold text-[#131316] dark:text-[#F5F5F7] truncate max-w-[280px]">
                       {getToolText(activeDef, lang).title}
                     </span>
                   </nav>
                 ) : (
                   <nav
                     aria-label={t('categories')}
-                    className="hidden xl:flex items-center gap-3.5 text-xs font-medium text-[#575E6B] dark:text-[#98A0AF] overflow-x-auto no-scrollbar"
+                    className="hidden md:flex items-center gap-5 text-xs font-medium text-[#5F5F6A] dark:text-[#9A9AA4]"
                   >
-                    {CATEGORY_ORDER.map((cat) => {
+                    {(['images', 'video', 'pdf', 'office', 'dev'] as const).map((cat) => {
                       const isActive = !isStatsRoute && categoryFilter === cat;
                       const shortKey = `short${cat.charAt(0).toUpperCase()}${cat.slice(1)}`;
                       return (
@@ -1492,10 +1555,10 @@ export default function App() {
                               selectCategory(isActive ? 'all' : cat);
                             }
                           }}
-                          className={`h-12 inline-flex items-center border-b-2 transition-colors duration-150 whitespace-nowrap shrink-0 ${
+                          className={`h-13 inline-flex items-center border-b-2 transition-colors duration-150 whitespace-nowrap shrink-0 ${
                             isActive
-                              ? 'border-[#1D4ED8] dark:border-[#3B82F6] text-[#14161B] dark:text-[#ECEEF2] font-semibold'
-                              : 'border-transparent hover:text-[#14161B] dark:hover:text-[#ECEEF2]'
+                              ? 'border-[#131316] dark:border-[#B8F25C] text-[#131316] dark:text-[#F5F5F7] font-semibold'
+                              : 'border-transparent hover:text-[#131316] dark:hover:text-[#F5F5F7] hover:underline hover:underline-offset-4'
                           }`}
                         >
                           <span>{t(shortKey)}</span>
@@ -1506,38 +1569,23 @@ export default function App() {
                 )}
               </div>
 
-              {/* Right Zone: Live Online Widget, ⌘K Search, Language, Theme, Donate */}
+              {/* Right Zone: Tactile ⌘K Search, Language, Theme, Primary CTA */}
               <div className="flex items-center gap-1.5 shrink-0">
-                <div
-                  title={tx('Сейчас на сайте')}
-                  aria-label={tx('Сейчас на сайте')}
-                  className="inline-flex items-center gap-1.5 px-2.5 h-8 text-xs font-mono font-medium text-[#14161B] dark:text-[#ECEEF2] bg-[#EFF1F5] dark:bg-[#1D2028] border border-[#E3E6EC] dark:border-[#262934] rounded-lg whitespace-nowrap shrink-0 tabular-nums select-none"
-                >
-                  <span className="relative flex h-1.5 w-1.5 shrink-0">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#15803D] dark:bg-[#4ADE80] opacity-65" />
-                    <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-[#15803D] dark:bg-[#4ADE80]" />
-                  </span>
-                  <span>{onlineCount !== null ? onlineCount : '—'}</span>
-                  <span className="hidden sm:inline font-sans text-[11px] text-[#575E6B] dark:text-[#98A0AF]">{tx('онлайн')}</span>
-                </div>
-
                 <button
                   type="button"
                   onClick={() => setPaletteOpen(true)}
                   aria-label={t('quickSearch')}
-                  className="inline-flex items-center justify-center gap-2 px-2.5 h-8 text-xs text-[#575E6B] dark:text-[#98A0AF] bg-[#F6F7F9] dark:bg-[#101114] hover:border-[#CFD5DF] dark:hover:border-[#353A48] hover:text-[#14161B] dark:hover:text-[#ECEEF2] border border-[#E3E6EC] dark:border-[#262934] rounded-lg transition-colors duration-150 whitespace-nowrap shrink-0"
+                  className="inline-flex items-center justify-center gap-2 px-2.5 h-8.5 text-xs text-[#5F5F6A] dark:text-[#9A9AA4] bg-[#F5F5F7] dark:bg-[#161718] hover:border-[#131316]/20 dark:hover:border-white/20 hover:text-[#131316] dark:hover:text-[#F5F5F7] border border-[#131316]/8 dark:border-white/10 rounded-[10px] transition-colors duration-150 whitespace-nowrap shrink-0"
                 >
-                  <Search className="w-3.5 h-3.5 text-[#767E8C]" />
+                  <Search className="w-3.5 h-3.5 text-[#5F5F6A] dark:text-[#9A9AA4]" />
                   <span className="hidden sm:inline">{t('quickSearch')}</span>
-                  <span className="hidden md:inline font-mono text-[10px] text-[#767E8C] bg-[#FCFCFD] dark:bg-[#16181E] px-1 py-0.5 rounded border border-[#E3E6EC] dark:border-[#262934]">
-                    ⌘K
-                  </span>
+                  <kbd className="hidden md:inline-flex luma-kbd">⌘K</kbd>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setMobileSheet((prev) => (prev === 'services' ? 'none' : 'services'))}
-                  className="hidden md:inline-flex lg:hidden items-center gap-1.5 px-2.5 h-8 text-xs font-medium text-[#575E6B] dark:text-[#98A0AF] bg-[#F6F7F9] dark:bg-[#101114] border border-[#E3E6EC] dark:border-[#262934] rounded-lg whitespace-nowrap shrink-0"
+                  className="hidden md:inline-flex lg:hidden items-center gap-1.5 px-2.5 h-8.5 text-xs font-medium text-[#5F5F6A] dark:text-[#9A9AA4] bg-[#F5F5F7] dark:bg-[#161718] border border-[#131316]/8 dark:border-white/10 rounded-[10px] whitespace-nowrap shrink-0"
                 >
                   <Menu className="w-3.5 h-3.5" />
                   <span>{t('services')}</span>
@@ -1550,17 +1598,17 @@ export default function App() {
                     onClick={() => setLangMenuOpen((v) => !v)}
                     aria-expanded={langMenuOpen}
                     aria-label={t('languageLabel')}
-                    className="inline-flex items-center gap-1 px-2 h-8 text-xs font-medium text-[#575E6B] dark:text-[#98A0AF] hover:border-[#CFD5DF] dark:hover:border-[#353A48] hover:text-[#14161B] dark:hover:text-[#ECEEF2] border border-[#E3E6EC] dark:border-[#262934] rounded-lg transition-colors duration-150 whitespace-nowrap shrink-0"
+                    className="inline-flex items-center gap-1 px-2.5 h-8.5 text-xs font-medium text-[#5F5F6A] dark:text-[#9A9AA4] hover:border-[#131316]/20 dark:hover:border-white/20 hover:text-[#131316] dark:hover:text-[#F5F5F7] border border-[#131316]/8 dark:border-white/10 bg-[#F5F5F7] dark:bg-[#161718] rounded-[10px] transition-colors duration-150 whitespace-nowrap shrink-0"
                   >
-                    <Globe className="w-3.5 h-3.5 text-[#767E8C] shrink-0" />
+                    <Globe className="w-3.5 h-3.5 text-[#5F5F6A] dark:text-[#9A9AA4] shrink-0" />
                     <span className="uppercase font-mono text-[11px]">{currentLangInfo.code}</span>
-                    <ChevronDown className="w-3 h-3 text-[#767E8C] shrink-0" />
+                    <ChevronDown className="w-3 h-3 text-[#9A9AA4] shrink-0" />
                   </button>
 
                   {langMenuOpen && (
                     <div
                       role="menu"
-                      className="animate-modal-in absolute end-0 mt-1.5 w-44 rounded-[10px] border border-[#E3E6EC] dark:border-[#262934] bg-[#FCFCFD] dark:bg-[#16181E] py-1 z-50 shadow-sm"
+                      className="animate-modal-in absolute end-0 mt-1.5 w-44 rounded-[14px] border border-[#131316]/10 dark:border-white/12 bg-white dark:bg-[#161718] py-1 z-50 shadow-[0_14px_34px_-12px_rgba(19,19,22,0.22)]"
                     >
                       {LANGUAGES.map((l) => (
                         <button
@@ -1573,8 +1621,8 @@ export default function App() {
                           }}
                           className={`w-full px-3 py-1.5 text-xs flex items-center justify-between gap-2 transition-colors duration-150 ${
                             lang === l.code
-                              ? 'bg-[#EEF3FE] dark:bg-[#17223B] text-[#1D4ED8] dark:text-[#60A5FA] font-semibold'
-                              : 'text-[#575E6B] dark:text-[#98A0AF] hover:bg-[#EFF1F5] dark:hover:bg-[#1D2028] hover:text-[#14161B] dark:hover:text-[#ECEEF2]'
+                              ? 'bg-[#B8F25C]/25 dark:bg-[#B8F25C]/15 text-[#4A6E16] dark:text-[#B8F25C] font-semibold'
+                              : 'text-[#5F5F6A] dark:text-[#9A9AA4] hover:bg-[#F5F5F7] dark:hover:bg-[#1F211F] hover:text-[#131316] dark:hover:text-[#F5F5F7]'
                           }`}
                         >
                           <span className="flex items-center gap-2 min-w-0">
@@ -1594,18 +1642,32 @@ export default function App() {
                   onClick={() => setDark((d) => !d)}
                   aria-label={dark ? t('toggleLightTheme') : t('toggleDarkTheme')}
                   title={dark ? t('toggleLightTheme') : t('toggleDarkTheme')}
-                  className="hidden md:inline-flex w-8 h-8 items-center justify-center rounded-lg border border-[#E3E6EC] dark:border-[#262934] text-[#575E6B] dark:text-[#98A0AF] hover:text-[#14161B] dark:hover:text-[#ECEEF2] hover:bg-[#EFF1F5] dark:hover:bg-[#1D2028] transition-colors duration-150 shrink-0"
+                  className="hidden md:inline-flex w-8.5 h-8.5 items-center justify-center rounded-[10px] border border-[#131316]/8 dark:border-white/10 bg-[#F5F5F7] dark:bg-[#161718] text-[#5F5F6A] dark:text-[#9A9AA4] hover:text-[#131316] dark:hover:text-[#F5F5F7] hover:bg-[#ECECEF] dark:hover:bg-[#1F211F] transition-colors duration-150 shrink-0"
                 >
                   {dark ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
                 </button>
 
-                {/* Primary Cobalt Donate CTA */}
+                {/* Desktop/Tablet Settings Modal Trigger */}
                 <button
                   type="button"
-                  onClick={() => setDonateOpen(true)}
-                  className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 h-8 text-xs font-medium text-[#FCFCFD] bg-[#1D4ED8] hover:bg-[#1E40AF] dark:bg-[#3B82F6] dark:hover:bg-[#2563EB] rounded-lg transition-colors duration-150 whitespace-nowrap shrink-0"
+                  onClick={() => setDesktopSettingsOpen(true)}
+                  aria-label={t('settings')}
+                  title={t('settings')}
+                  className="hidden md:inline-flex w-8.5 h-8.5 items-center justify-center rounded-[10px] border border-[#131316]/8 dark:border-white/10 bg-[#F5F5F7] dark:bg-[#161718] text-[#5F5F6A] dark:text-[#9A9AA4] hover:text-[#131316] dark:hover:text-[#F5F5F7] hover:bg-[#ECECEF] dark:hover:bg-[#1F211F] transition-colors duration-150 shrink-0"
                 >
-                  <Heart className="w-3.5 h-3.5 shrink-0" />
+                  <Settings className="w-3.5 h-3.5" />
+                </button>
+
+                {/* Primary Obsidian+Lime Donate CTA */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    dismissSupportPopup();
+                    setDonateOpen(true);
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 h-8.5 text-xs font-medium luma-btn-dark rounded-[10px] whitespace-nowrap shrink-0"
+                >
+                  <Heart className="w-3.5 h-3.5 shrink-0 text-[#B8F25C] dark:text-[#131316]" />
                   <span className="hidden min-[380px]:inline">{t('donateBtn')}</span>
                 </button>
               </div>
@@ -1613,11 +1675,11 @@ export default function App() {
           </header>
 
           {/* Main Viewport */}
-          <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-24 md:py-6">
+          <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-24 md:py-7">
             {isStatsRoute ? (
               <Suspense
                 fallback={
-                  <div className="p-8 text-center border border-[#E3E6EC] dark:border-[#262934] rounded-[10px] bg-[#FCFCFD] dark:bg-[#16181E] text-xs text-[#575E6B] dark:text-[#98A0AF]">
+                  <div className="p-8 text-center border border-[#131316]/8 dark:border-white/8 rounded-[20px] bg-[#F5F5F7] dark:bg-[#161718] text-xs text-[#5F5F6A] dark:text-[#9A9AA4]">
                     {t('loading')}
                   </div>
                 }
@@ -1629,54 +1691,64 @@ export default function App() {
                 />
               </Suspense>
             ) : !activeDef ? (
-              <div className="space-y-5 animate-panel-in">
-                {/* Straight-to-Work Launch Header + Unified Search & File Router */}
-                <section className="rounded-[10px] border border-[#E3E6EC] dark:border-[#262934] bg-[#FCFCFD] dark:bg-[#16181E] p-4 sm:p-5 space-y-4">
-                  <div className="flex flex-col md:flex-row md:items-end justify-between gap-2">
-                    <div className="space-y-1 min-w-0">
-                      <h1 className="font-display text-xl sm:text-2xl font-bold tracking-[-0.02em] leading-[1.2] text-balance text-[#14161B] dark:text-[#ECEEF2]">
-                        {lang === 'ru'
-                          ? 'Работайте с файлами, фото и кодом прямо в браузере'
-                          : lang === 'en'
-                          ? 'Work with files, photos & code right in your browser'
-                          : lang === 'ja'
-                          ? 'ブラウザだけでファイル・写真・コードを処理'
-                          : lang === 'ko'
-                          ? '브라우저에서 바로 파일, 사진, 코드 작업'
-                          : lang === 'ar'
-                          ? 'اعمل على الملفات والصور والبرمجة مباشرة في متصفحك'
-                          : lang === 'zh'
-                          ? '在浏览器中直接处理文件、照片与代码'
-                          : 'Travaillez avec fichiers, photos et code dans le navigateur'}
-                      </h1>
-                      <p className="text-xs sm:text-[13px] text-[#575E6B] dark:text-[#98A0AF] leading-relaxed">
-                        {t('heroDesc')}
-                      </p>
+              <div className="space-y-6 animate-panel-in">
+                {categoryFilter === 'all' && !searchQuery.trim() && (
+                  <LandingPage
+                    lang={lang}
+                    toolIcons={TOOL_ICONS}
+                    categoryCounts={categoryCounts}
+                    routedFile={routedFile}
+                    isDraggingFile={isDraggingFile}
+                    onSetDraggingFile={setIsDraggingFile}
+                    onRouteFile={handleRouteFile}
+                    onResetRoutedFile={() => setRoutedFile(null)}
+                    onOpenTool={(id, path) => openTool(id, path)}
+                    onSelectCategory={(cat) => selectCategory(cat)}
+                    onOpenPalette={() => setPaletteOpen(true)}
+                    onScrollToCatalog={() =>
+                      document.getElementById('catalog-controls')?.scrollIntoView({ behavior: 'smooth' })
+                    }
+                    onOpenFeedback={(mode) => setFeedbackModalMode(mode)}
+                  />
+                )}
+
+                {/* Always-Mounted Catalog Controls (Search + Quick Drop Bar) */}
+                <section
+                  id="catalog-controls"
+                  className="scroll-mt-16 rounded-[22px] border border-[#131316]/8 dark:border-white/8 bg-[#F5F5F7] dark:bg-[#161718] p-4 sm:p-5 space-y-3"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-baseline gap-2.5">
+                      <h2 className="font-display text-lg sm:text-xl font-bold tracking-[-0.025em] text-[#131316] dark:text-[#F5F5F7]">
+                        {t('catalogTitle')}
+                      </h2>
+                      <span className="font-mono text-xs text-[#5F5F6A] dark:text-[#9A9AA4] tabular-nums">
+                        {TOOLS.length} {t('toolsCount')}
+                      </span>
                     </div>
-                    <p className="font-mono text-[11px] text-[#767E8C] dark:text-[#6C7484] tabular-nums sm:whitespace-nowrap shrink-0">
-                      {TOOLS.length} {t('servicesCountSuffix')} · {t('freePrice')} · {t('noServer')}
+                    <p className="font-mono text-[11px] text-[#5F5F6A] dark:text-[#9A9AA4] tabular-nums hidden sm:block">
+                      {t('zeroBytes')} · {t('freePrice')} · {t('noReg')}
                     </p>
                   </div>
 
-                  {/* Unified Search + Compact File Drop Strip */}
                   <div className="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-stretch">
-                    {/* Inline Live Filter + ⌘K Trigger */}
+                    {/* Persistent Live Catalog Search */}
                     <div className="lg:col-span-6 relative flex items-center">
-                      <Search className="w-4 h-4 text-[#767E8C] dark:text-[#6C7484] absolute start-3 pointer-events-none" />
+                      <Search className="w-4 h-4 text-[#9A9AA4] dark:text-[#71717A] absolute start-3.5 pointer-events-none" />
                       <input
                         type="text"
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         placeholder={t('searchPlaceholder')}
-                        className="w-full h-10 ps-9 pe-20 text-sm sm:text-xs bg-[#F6F7F9] dark:bg-[#101114] border border-[#E3E6EC] dark:border-[#262934] rounded-lg focus:outline-none focus:border-[#1D4ED8] dark:focus:border-[#3B82F6] text-[#14161B] dark:text-[#ECEEF2] placeholder:text-[#767E8C] transition-colors duration-150"
+                        className="w-full h-10.5 ps-10 pe-20 text-sm sm:text-[13px] bg-white dark:bg-[#0E0F0E] border border-[#131316]/10 dark:border-white/10 rounded-[13px] shadow-[0_1px_2px_rgba(0,0,0,0.03)] focus:outline-none focus:border-[#131316]/35 dark:focus:border-[#B8F25C]/60 text-[#131316] dark:text-[#F5F5F7] placeholder:text-[#9A9AA4] transition-colors duration-150"
                       />
-                      <div className="absolute end-1.5 flex items-center gap-1">
+                      <div className="absolute end-2 flex items-center gap-1.5">
                         {searchQuery && (
                           <button
                             type="button"
                             onClick={() => setSearchQuery('')}
                             aria-label={t('clear')}
-                            className="p-1.5 text-[#767E8C] hover:text-[#14161B] dark:hover:text-[#ECEEF2] rounded"
+                            className="p-1.5 text-[#9A9AA4] hover:text-[#131316] dark:hover:text-[#F5F5F7] rounded-lg"
                           >
                             <X className="w-3.5 h-3.5" />
                           </button>
@@ -1684,10 +1756,10 @@ export default function App() {
                         <button
                           type="button"
                           onClick={() => setPaletteOpen(true)}
-                          className="hidden sm:inline-flex items-center px-1.5 py-0.5 font-mono text-[10px] text-[#767E8C] bg-[#FCFCFD] dark:bg-[#16181E] border border-[#E3E6EC] dark:border-[#262934] hover:border-[#CFD5DF] dark:hover:border-[#353A48] rounded transition-colors duration-150"
+                          className="hidden sm:inline-flex items-center"
                           title={t('quickSearch')}
                         >
-                          ⌘K
+                          <kbd className="luma-kbd">⌘K</kbd>
                         </button>
                       </div>
                     </div>
@@ -1705,10 +1777,10 @@ export default function App() {
                         const dropped = e.dataTransfer.files?.[0];
                         if (dropped) handleRouteFile(dropped);
                       }}
-                      className={`lg:col-span-6 rounded-lg border border-dashed transition-colors duration-150 px-3 py-2 flex flex-col justify-center ${
+                      className={`lg:col-span-6 rounded-[13px] border border-dashed transition-all duration-150 px-3.5 py-2 flex flex-col justify-center ${
                         isDraggingFile
-                          ? 'border-[#1D4ED8] bg-[#EEF3FE] dark:border-[#3B82F6] dark:bg-[#17223B]'
-                          : 'border-[#CFD5DF] dark:border-[#323746] bg-[#F6F7F9] dark:bg-[#101114]'
+                          ? 'border-[#4A6E16] bg-[#B8F25C]/20 dark:border-[#B8F25C] dark:bg-[#B8F25C]/12'
+                          : 'border-[#131316]/16 dark:border-white/14 bg-white/85 dark:bg-[#0E0F0E]/85'
                       }`}
                     >
                       <input
@@ -1724,16 +1796,16 @@ export default function App() {
 
                       {!routedFile ? (
                         <div className="flex items-center justify-between gap-2.5">
-                          <div className="flex items-center gap-2 min-w-0">
-                            <Upload className="w-3.5 h-3.5 text-[#1D4ED8] dark:text-[#60A5FA] shrink-0" />
-                            <p className="text-xs text-[#575E6B] dark:text-[#98A0AF] leading-snug">
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <Upload className="w-3.5 h-3.5 text-[#4A6E16] dark:text-[#B8F25C] shrink-0" />
+                            <p className="text-xs text-[#5F5F6A] dark:text-[#9A9AA4] leading-snug">
                               {tx('Перетащите файл сюда — подберём нужный инструмент')}
                             </p>
                           </div>
                           <button
                             type="button"
                             onClick={() => routerFileInputRef.current?.click()}
-                            className="px-2.5 h-7 text-[11px] font-medium text-[#14161B] dark:text-[#ECEEF2] bg-[#FCFCFD] dark:bg-[#16181E] border border-[#E3E6EC] dark:border-[#262934] hover:border-[#1D4ED8] dark:hover:border-[#3B82F6] rounded-md transition-colors duration-150 whitespace-nowrap shrink-0"
+                            className="px-3 h-7.5 text-[11px] font-medium text-[#131316] dark:text-[#F5F5F7] bg-[#F5F5F7] dark:bg-[#1F211F] border border-[#131316]/10 dark:border-white/12 hover:bg-[#ECECEF] dark:hover:bg-[#272A27] rounded-[9px] transition-colors duration-150 whitespace-nowrap shrink-0"
                           >
                             {tx('Выбрать файл')}
                           </button>
@@ -1742,20 +1814,20 @@ export default function App() {
                         <div className="space-y-2">
                           <div className="flex items-center justify-between gap-2 text-xs">
                             <div className="flex items-center gap-2 min-w-0">
-                              <span className="font-mono text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#1D4ED8] text-[#FCFCFD] dark:bg-[#3B82F6]">
+                              <span className="font-mono text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-[#141813] text-[#B8F25C] dark:bg-[#B8F25C] dark:text-[#131316]">
                                 {routedFile.ext}
                               </span>
-                              <span className="font-medium text-[#14161B] dark:text-[#ECEEF2] truncate">
+                              <span className="font-medium text-[#131316] dark:text-[#F5F5F7] truncate">
                                 {routedFile.name}
                               </span>
-                              <span className="font-mono text-[11px] text-[#767E8C] tabular-nums shrink-0">
+                              <span className="font-mono text-[11px] text-[#9A9AA4] tabular-nums shrink-0">
                                 {routedFile.sizeLabel}
                               </span>
                             </div>
                             <button
                               type="button"
                               onClick={() => setRoutedFile(null)}
-                              className="text-[11px] font-medium text-[#575E6B] hover:text-[#14161B] dark:text-[#98A0AF] dark:hover:text-[#ECEEF2] shrink-0"
+                              className="text-[11px] font-medium text-[#5F5F6A] hover:text-[#131316] dark:text-[#9A9AA4] dark:hover:text-[#F5F5F7] shrink-0"
                             >
                               {tx('Сбросить')}
                             </button>
@@ -1770,11 +1842,11 @@ export default function App() {
                                   key={def.id}
                                   type="button"
                                   onClick={() => openTool(def.id)}
-                                  className="px-2.5 h-7 rounded-md border border-[#E3E6EC] dark:border-[#262934] bg-[#FCFCFD] dark:bg-[#16181E] hover:border-[#1D4ED8] dark:hover:border-[#3B82F6] inline-flex items-center gap-1.5 text-[11px] font-medium text-[#14161B] dark:text-[#ECEEF2] transition-colors duration-150"
+                                  className="px-2.5 h-7 rounded-[9px] border border-[#131316]/10 dark:border-white/10 bg-white dark:bg-[#161718] hover:border-[#4A6E16]/50 dark:hover:border-[#B8F25C]/50 inline-flex items-center gap-1.5 text-[11px] font-medium text-[#131316] dark:text-[#F5F5F7] transition-colors duration-150"
                                 >
-                                  <MIcon className="w-3 h-3 text-[#1D4ED8] dark:text-[#60A5FA]" />
+                                  <MIcon className="w-3 h-3 text-[#4A6E16] dark:text-[#B8F25C]" />
                                   <span>{getToolText(def, lang).shortTitle}</span>
-                                  <ArrowUpRight className="w-3 h-3 text-[#767E8C]" />
+                                  <ArrowUpRight className="w-3 h-3 text-[#9A9AA4]" />
                                 </button>
                               );
                             })}
@@ -1790,8 +1862,8 @@ export default function App() {
                   <section className="space-y-2">
                     {favoriteTools.length > 0 && (
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#575E6B] dark:text-[#98A0AF] me-1">
-                          <Star className="w-3 h-3 fill-[#D97706] text-[#D97706]" />
+                        <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#5F5F6A] dark:text-[#9A9AA4] me-1">
+                          <Star className="w-3 h-3 fill-[#B8F25C] text-[#4A6E16] dark:text-[#B8F25C]" />
                           {t('favorites')}:
                         </span>
                         {favoriteTools.slice(0, 6).map((tool) => {
@@ -1806,9 +1878,9 @@ export default function App() {
                                   openTool(tool.id);
                                 }
                               }}
-                              className="inline-flex items-center gap-1.5 px-2.5 h-7 bg-[#FCFCFD] dark:bg-[#16181E] border border-[#E3E6EC] dark:border-[#262934] hover:border-[#1D4ED8] dark:hover:border-[#3B82F6] rounded-lg text-xs font-medium text-[#14161B] dark:text-[#ECEEF2] whitespace-nowrap shrink-0 transition-colors duration-150"
+                              className="inline-flex items-center gap-1.5 px-2.5 h-7.5 bg-[#F5F5F7] dark:bg-[#161718] border border-[#131316]/8 dark:border-white/8 hover:bg-white dark:hover:bg-[#1F211F] hover:border-[#131316]/18 dark:hover:border-white/18 rounded-[10px] text-xs font-medium text-[#131316] dark:text-[#F5F5F7] whitespace-nowrap shrink-0 transition-colors duration-150"
                             >
-                              <ToolIcon className="w-3 h-3 text-[#1D4ED8] dark:text-[#60A5FA]" />
+                              <ToolIcon className="w-3 h-3 text-[#4A6E16] dark:text-[#B8F25C]" />
                               <span>{getToolText(tool, lang).shortTitle}</span>
                             </a>
                           );
@@ -1818,7 +1890,7 @@ export default function App() {
 
                     {showRecentBar && recentTools.length > 0 && (
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#575E6B] dark:text-[#98A0AF] me-1">
+                        <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#5F5F6A] dark:text-[#9A9AA4] me-1">
                           <History className="w-3 h-3" />
                           {t('recent')}:
                         </span>
@@ -1834,9 +1906,9 @@ export default function App() {
                                   openTool(tool.id);
                                 }
                               }}
-                              className="inline-flex items-center gap-1.5 px-2.5 h-7 bg-[#FCFCFD] dark:bg-[#16181E] border border-[#E3E6EC] dark:border-[#262934] hover:border-[#CFD5DF] dark:hover:border-[#353A48] rounded-lg text-xs font-medium text-[#14161B] dark:text-[#ECEEF2] whitespace-nowrap shrink-0 transition-colors duration-150"
+                              className="inline-flex items-center gap-1.5 px-2.5 h-7.5 bg-[#F5F5F7] dark:bg-[#161718] border border-[#131316]/8 dark:border-white/8 hover:bg-white dark:hover:bg-[#1F211F] hover:border-[#131316]/18 dark:hover:border-white/18 rounded-[10px] text-xs font-medium text-[#131316] dark:text-[#F5F5F7] whitespace-nowrap shrink-0 transition-colors duration-150"
                             >
-                              <ToolIcon className="w-3 h-3 text-[#767E8C]" />
+                              <ToolIcon className="w-3 h-3 text-[#9A9AA4]" />
                               <span>{getToolText(tool, lang).shortTitle}</span>
                             </a>
                           );
@@ -1848,14 +1920,14 @@ export default function App() {
 
                 {/* Catalog Filter Bar & Grid/List Switcher */}
                 <section id="catalog" className="scroll-mt-16 flex flex-wrap items-center justify-between gap-2.5 pt-1">
-                  <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar max-w-full">
+                  <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar max-w-full py-0.5">
                     <button
                       type="button"
                       onClick={() => selectCategory('all', false)}
-                      className={`inline-flex items-center px-3 h-8 text-xs font-medium rounded-lg whitespace-nowrap shrink-0 transition-colors duration-150 ${
+                      className={`inline-flex items-center px-3 h-8.5 text-xs font-medium rounded-[11px] whitespace-nowrap shrink-0 transition-colors duration-150 ${
                         categoryFilter === 'all'
-                          ? 'bg-[#1D4ED8] text-[#FCFCFD] dark:bg-[#3B82F6]'
-                          : 'bg-[#FCFCFD] dark:bg-[#16181E] text-[#575E6B] dark:text-[#98A0AF] border border-[#E3E6EC] dark:border-[#262934] hover:text-[#14161B] dark:hover:text-[#ECEEF2]'
+                          ? 'luma-btn-dark'
+                          : 'bg-[#F5F5F7] dark:bg-[#161718] text-[#5F5F6A] dark:text-[#9A9AA4] border border-[#131316]/8 dark:border-white/8 hover:text-[#131316] dark:hover:text-[#F5F5F7]'
                       }`}
                     >
                       {t('all')}{' '}
@@ -1868,10 +1940,10 @@ export default function App() {
                         onClick={() =>
                           setCategoryFilter((prev) => (prev === 'favorites' ? 'all' : 'favorites'))
                         }
-                        className={`inline-flex items-center gap-1.5 px-3 h-8 text-xs font-medium rounded-lg whitespace-nowrap shrink-0 transition-colors duration-150 ${
+                        className={`inline-flex items-center gap-1.5 px-3 h-8.5 text-xs font-medium rounded-[11px] whitespace-nowrap shrink-0 transition-colors duration-150 ${
                           categoryFilter === 'favorites'
-                            ? 'bg-[#1D4ED8] text-[#FCFCFD] dark:bg-[#3B82F6]'
-                            : 'bg-[#FCFCFD] dark:bg-[#16181E] text-[#575E6B] dark:text-[#98A0AF] border border-[#E3E6EC] dark:border-[#262934] hover:text-[#14161B] dark:hover:text-[#ECEEF2]'
+                            ? 'luma-btn-dark'
+                            : 'bg-[#F5F5F7] dark:bg-[#161718] text-[#5F5F6A] dark:text-[#9A9AA4] border border-[#131316]/8 dark:border-white/8 hover:text-[#131316] dark:hover:text-[#F5F5F7]'
                         }`}
                       >
                         <Star className="w-3 h-3" />
@@ -1890,10 +1962,10 @@ export default function App() {
                           key={cat}
                           type="button"
                           onClick={() => selectCategory(isActive ? 'all' : cat)}
-                          className={`inline-flex items-center gap-1.5 px-3 h-8 text-xs font-medium rounded-lg whitespace-nowrap shrink-0 transition-colors duration-150 ${
+                          className={`inline-flex items-center gap-1.5 px-3 h-8.5 text-xs font-medium rounded-[11px] whitespace-nowrap shrink-0 transition-colors duration-150 ${
                             isActive
-                              ? 'bg-[#1D4ED8] text-[#FCFCFD] dark:bg-[#3B82F6]'
-                              : 'bg-[#FCFCFD] dark:bg-[#16181E] text-[#575E6B] dark:text-[#98A0AF] border border-[#E3E6EC] dark:border-[#262934] hover:text-[#14161B] dark:hover:text-[#ECEEF2]'
+                              ? 'luma-btn-dark'
+                              : 'bg-[#F5F5F7] dark:bg-[#161718] text-[#5F5F6A] dark:text-[#9A9AA4] border border-[#131316]/8 dark:border-white/8 hover:text-[#131316] dark:hover:text-[#F5F5F7]'
                           }`}
                         >
                           <span>{t(shortKey)}</span>
@@ -1906,16 +1978,16 @@ export default function App() {
                   </div>
 
                   {/* View Mode Switcher */}
-                  <div className="inline-flex items-center p-0.5 bg-[#EFF1F5] dark:bg-[#1D2028] border border-[#E3E6EC] dark:border-[#262934] rounded-lg shrink-0">
+                  <div className="inline-flex items-center p-0.5 bg-[#F5F5F7] dark:bg-[#161718] border border-[#131316]/8 dark:border-white/8 rounded-[11px] shrink-0">
                     <button
                       type="button"
                       onClick={() => setCatalogView('grid')}
                       aria-label={t('viewGrid')}
                       title={t('viewGrid')}
-                      className={`inline-flex items-center gap-1.5 px-2.5 h-7 text-xs font-medium rounded-md transition-colors duration-150 ${
+                      className={`inline-flex items-center gap-1.5 px-2.5 h-7.5 text-xs font-medium rounded-[9px] transition-colors duration-150 ${
                         catalogView === 'grid'
-                          ? 'bg-[#FCFCFD] dark:bg-[#16181E] text-[#14161B] dark:text-[#ECEEF2]'
-                          : 'text-[#575E6B] dark:text-[#98A0AF] hover:text-[#14161B] dark:hover:text-[#ECEEF2]'
+                          ? 'bg-white dark:bg-[#1F211F] text-[#131316] dark:text-[#F5F5F7] shadow-[0_1px_2px_rgba(0,0,0,0.05)]'
+                          : 'text-[#5F5F6A] dark:text-[#9A9AA4] hover:text-[#131316] dark:hover:text-[#F5F5F7]'
                       }`}
                     >
                       <LayoutGrid className="w-3.5 h-3.5" />
@@ -1926,10 +1998,10 @@ export default function App() {
                       onClick={() => setCatalogView('list')}
                       aria-label={t('viewList')}
                       title={t('viewList')}
-                      className={`inline-flex items-center gap-1.5 px-2.5 h-7 text-xs font-medium rounded-md transition-colors duration-150 ${
+                      className={`inline-flex items-center gap-1.5 px-2.5 h-7.5 text-xs font-medium rounded-[9px] transition-colors duration-150 ${
                         catalogView === 'list'
-                          ? 'bg-[#FCFCFD] dark:bg-[#16181E] text-[#14161B] dark:text-[#ECEEF2]'
-                          : 'text-[#575E6B] dark:text-[#98A0AF] hover:text-[#14161B] dark:hover:text-[#ECEEF2]'
+                          ? 'bg-white dark:bg-[#1F211F] text-[#131316] dark:text-[#F5F5F7] shadow-[0_1px_2px_rgba(0,0,0,0.05)]'
+                          : 'text-[#5F5F6A] dark:text-[#9A9AA4] hover:text-[#131316] dark:hover:text-[#F5F5F7]'
                       }`}
                     >
                       <List className="w-3.5 h-3.5" />
@@ -1940,8 +2012,8 @@ export default function App() {
 
                 {/* Directory Sections */}
                 {groupedCategories.length === 0 ? (
-                  <div className="py-12 px-4 text-center border border-[#E3E6EC] dark:border-[#262934] rounded-[10px] bg-[#FCFCFD] dark:bg-[#16181E]">
-                    <p className="text-sm text-[#575E6B] dark:text-[#98A0AF]">
+                  <div className="py-12 px-4 text-center border border-[#131316]/8 dark:border-white/8 rounded-[22px] bg-[#F5F5F7] dark:bg-[#161718]">
+                    <p className="text-sm text-[#5F5F6A] dark:text-[#9A9AA4]">
                       {t('noResults')} «{searchQuery}».
                     </p>
                     <button
@@ -1950,22 +2022,22 @@ export default function App() {
                         setSearchQuery('');
                         selectCategory('all', false);
                       }}
-                      className="mt-3 px-4 min-h-[36px] text-xs font-medium text-[#FCFCFD] bg-[#1D4ED8] hover:bg-[#1E40AF] dark:bg-[#3B82F6] dark:hover:bg-[#2563EB] rounded-lg transition-colors duration-150"
+                      className="mt-3 px-4 min-h-[38px] text-xs font-medium luma-btn-dark rounded-[12px]"
                     >
                       {t('showAllCategories')}
                     </button>
                   </div>
                 ) : (
-                  <div className="space-y-6">
+                  <div className="space-y-8">
                     {groupedCategories.map(({ category, items }) => {
                       const CatIcon = CATEGORY_META[category].icon;
 
                       return (
-                        <section key={category} className="space-y-2.5">
-                          <div className="flex flex-wrap items-baseline justify-between gap-2 pb-1 border-b border-[#E3E6EC] dark:border-[#262934]">
+                        <section key={category} className="space-y-3">
+                          <div className="flex flex-wrap items-baseline justify-between gap-2 pb-1.5 border-b border-[#131316]/8 dark:border-white/8">
                             <div className="flex items-center gap-2 min-w-0">
-                              <CatIcon className="w-3.5 h-3.5 shrink-0 text-[#575E6B] dark:text-[#98A0AF]" />
-                              <h2 className="font-display text-sm font-semibold text-[#14161B] dark:text-[#ECEEF2] truncate">
+                              <CatIcon className="w-4 h-4 shrink-0 text-[#4A6E16] dark:text-[#B8F25C]" />
+                              <h2 className="font-display text-[15px] font-bold text-[#131316] dark:text-[#F5F5F7] truncate">
                                 <a
                                   href={`/category/${category}`}
                                   onClick={(e) => {
@@ -1974,13 +2046,13 @@ export default function App() {
                                       selectCategory(category);
                                     }
                                   }}
-                                  className="hover:text-[#1D4ED8] dark:hover:text-[#60A5FA] transition-colors duration-150"
+                                  className="hover:underline underline-offset-4 transition-colors duration-150"
                                 >
                                   {t(category)}
                                 </a>
                               </h2>
                             </div>
-                            <p className="text-xs text-[#767E8C] dark:text-[#6C7484]">
+                            <p className="text-xs text-[#9A9AA4] dark:text-[#71717A]">
                               {t(`${category}Sub`)}{' '}
                               <span aria-hidden="true">·</span>{' '}
                               <span className="font-mono tabular-nums">{items.length}</span>
@@ -1988,8 +2060,8 @@ export default function App() {
                           </div>
 
                           {catalogView === 'list' ? (
-                            /* Clean Hairlined List View */
-                            <div className="border border-[#E3E6EC] dark:border-[#262934] rounded-[10px] bg-[#FCFCFD] dark:bg-[#16181E] overflow-hidden divide-y divide-[#E3E6EC] dark:divide-[#262934]">
+                            /* Clean Luma List View */
+                            <div className="border border-[#131316]/8 dark:border-white/8 rounded-[18px] bg-[#F5F5F7] dark:bg-[#161718] overflow-hidden divide-y divide-[#131316]/6 dark:divide-white/6">
                               {items.map((tool: ToolDefinition) => {
                                 const ToolIcon = TOOL_ICONS[tool.id];
                                 const isFav = favoriteIds.includes(tool.id);
@@ -1998,7 +2070,7 @@ export default function App() {
                                 return (
                                   <div
                                     key={tool.id}
-                                    className="group flex items-center justify-between gap-3 px-3.5 min-h-[44px] py-2 hover:bg-[#F2F4F7] dark:hover:bg-[#1C1F27] transition-colors duration-150"
+                                    className="group flex items-center justify-between gap-3 px-4 min-h-[46px] py-2 hover:bg-white dark:hover:bg-[#1E201E] transition-colors duration-150"
                                   >
                                     <a
                                       href={`/${tool.id}`}
@@ -2010,17 +2082,17 @@ export default function App() {
                                       }}
                                       className="flex items-center gap-3 min-w-0 flex-1"
                                     >
-                                      <ToolIcon className="w-3.5 h-3.5 shrink-0 text-[#767E8C] group-hover:text-[#1D4ED8] dark:group-hover:text-[#60A5FA] transition-colors duration-150" />
-                                      <span className="text-[13px] font-medium text-[#14161B] dark:text-[#ECEEF2] truncate sm:w-56 shrink-0">
+                                      <ToolIcon className="w-3.5 h-3.5 shrink-0 text-[#9A9AA4] group-hover:text-[#4A6E16] dark:group-hover:text-[#B8F25C] transition-colors duration-150" />
+                                      <span className="text-[13px] font-semibold text-[#131316] dark:text-[#F5F5F7] truncate sm:w-56 shrink-0">
                                         {loc.title}
                                       </span>
-                                      <span className="hidden md:block text-xs text-[#575E6B] dark:text-[#98A0AF] truncate flex-1">
+                                      <span className="hidden md:block text-xs text-[#5F5F6A] dark:text-[#9A9AA4] truncate flex-1">
                                         {loc.description}
                                       </span>
                                     </a>
 
                                     <div className="flex items-center gap-3 shrink-0">
-                                      <span className="hidden sm:inline font-mono text-[11px] text-[#767E8C] dark:text-[#6C7484] tabular-nums">
+                                      <span className="hidden sm:inline font-mono text-[11px] text-[#9A9AA4] dark:text-[#71717A] tabular-nums">
                                         {getToolFormats(tool, lang)}
                                       </span>
                                       <button
@@ -2029,11 +2101,11 @@ export default function App() {
                                         aria-label={isFav ? t('removeFavorite') : t('addFavorite')}
                                         className={`p-1 rounded transition-colors duration-150 ${
                                           isFav
-                                            ? 'text-[#D97706]'
-                                            : 'text-[#CFD5DF] dark:text-[#353A48] hover:text-[#D97706]'
+                                            ? 'text-[#4A6E16] dark:text-[#B8F25C]'
+                                            : 'text-[#D4D4DC] dark:text-[#3A3D3A] hover:text-[#4A6E16] dark:hover:text-[#B8F25C]'
                                         }`}
                                       >
-                                        <Star className={`w-3.5 h-3.5 ${isFav ? 'fill-[#D97706]' : ''}`} />
+                                        <Star className={`w-3.5 h-3.5 ${isFav ? 'fill-[#B8F25C]' : ''}`} />
                                       </button>
                                       <a
                                         href={`/${tool.id}`}
@@ -2044,7 +2116,7 @@ export default function App() {
                                             openTool(tool.id);
                                           }
                                         }}
-                                        className="text-[#767E8C] group-hover:text-[#1D4ED8] dark:group-hover:text-[#60A5FA] transition-colors duration-150"
+                                        className="text-[#9A9AA4] group-hover:text-[#131316] dark:group-hover:text-[#F5F5F7] transition-colors duration-150"
                                       >
                                         <ArrowUpRight className="w-3.5 h-3.5" />
                                       </a>
@@ -2054,8 +2126,8 @@ export default function App() {
                               })}
                             </div>
                           ) : (
-                            /* Compact Clean Tool Cards Grid (10px radius, no colored icon squares) */
-                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                            /* Luma Ring Tactile Bento Cards Grid */
+                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                               {items.map((tool: ToolDefinition) => {
                                 const isFav = favoriteIds.includes(tool.id);
                                 const loc = getToolText(tool, lang);
@@ -2063,7 +2135,7 @@ export default function App() {
                                 return (
                                   <div
                                     key={tool.id}
-                                    className="relative group rounded-[10px] border border-[#E3E6EC] dark:border-[#262934] bg-[#FCFCFD] dark:bg-[#16181E] hover:bg-[#F2F4F7] dark:hover:bg-[#1C1F27] hover:border-[#CFD5DF] dark:hover:border-[#353A48] transition-colors duration-150"
+                                    className="relative group rounded-[18px] border border-[#131316]/8 dark:border-white/8 bg-[#F5F5F7] dark:bg-[#161718] hover:bg-white dark:hover:bg-[#1E201E] hover:border-[#131316]/16 dark:hover:border-white/16 hover:shadow-[0_12px_30px_-14px_rgba(19,19,22,0.16)] transition-all duration-150"
                                   >
                                     <a
                                       href={`/${tool.id}`}
@@ -2073,20 +2145,20 @@ export default function App() {
                                           openTool(tool.id);
                                         }
                                       }}
-                                      className="p-3.5 text-start flex flex-col justify-between gap-2 h-full rounded-[10px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] dark:focus-visible:ring-[#3B82F6]"
+                                      className="p-4 text-start flex flex-col justify-between gap-2 h-full rounded-[18px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#131316] dark:focus-visible:ring-[#B8F25C]"
                                     >
-                                      <div className="space-y-1">
-                                        <div className="flex items-center justify-between gap-2 pe-6 font-mono text-[11px] text-[#767E8C] dark:text-[#6C7484]">
+                                      <div className="space-y-1.5">
+                                        <div className="flex items-center justify-between gap-2 pe-6 font-mono text-[11px] text-[#9A9AA4] dark:text-[#71717A]">
                                           <span className="truncate">
                                             {loc.categoryLabel} · {getToolFormats(tool, lang)}
                                           </span>
                                         </div>
 
-                                        <h3 className="text-[13px] font-semibold text-[#14161B] dark:text-[#ECEEF2] group-hover:text-[#1D4ED8] dark:group-hover:text-[#60A5FA] truncate transition-colors duration-150">
+                                        <h3 className="text-[14px] font-semibold text-[#131316] dark:text-[#F5F5F7] group-hover:text-[#4A6E16] dark:group-hover:text-[#B8F25C] truncate transition-colors duration-150">
                                           {loc.title}
                                         </h3>
 
-                                        <p className="text-xs text-[#575E6B] dark:text-[#98A0AF] truncate">
+                                        <p className="text-xs text-[#5F5F6A] dark:text-[#9A9AA4] truncate">
                                           {loc.description}
                                         </p>
                                       </div>
@@ -2097,13 +2169,13 @@ export default function App() {
                                       onClick={(e) => toggleFavorite(tool.id, e)}
                                       aria-label={isFav ? t('removeFavorite') : t('addFavorite')}
                                       title={isFav ? t('removeFavorite') : t('addFavorite')}
-                                      className={`absolute top-3 end-2.5 p-1 rounded-md transition-colors duration-150 ${
+                                      className={`absolute top-3.5 end-3 p-1 rounded-md transition-colors duration-150 ${
                                         isFav
-                                          ? 'text-[#D97706]'
-                                          : 'text-[#CFD5DF] dark:text-[#353A48] hover:text-[#D97706] sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100'
+                                          ? 'text-[#4A6E16] dark:text-[#B8F25C]'
+                                          : 'text-[#D4D4DC] dark:text-[#3A3D3A] hover:text-[#4A6E16] dark:hover:text-[#B8F25C] sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100'
                                       }`}
                                     >
-                                      <Star className={`w-3.5 h-3.5 ${isFav ? 'fill-[#D97706]' : ''}`} />
+                                      <Star className={`w-3.5 h-3.5 ${isFav ? 'fill-[#B8F25C]' : ''}`} />
                                     </button>
                                   </div>
                                 );
@@ -2128,7 +2200,7 @@ export default function App() {
                         selectCategory('all', false);
                       }
                     }}
-                    className="inline-flex items-center gap-1.5 text-xs font-medium text-[#575E6B] dark:text-[#98A0AF] hover:text-[#14161B] dark:hover:text-[#ECEEF2] transition-colors duration-150"
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-[#5F5F6A] dark:text-[#9A9AA4] hover:text-[#131316] dark:hover:text-[#F5F5F7] transition-colors duration-150"
                   >
                     <ArrowLeft className="w-3.5 h-3.5 rtl:rotate-180" />
                     {t('backToAll')}
@@ -2137,15 +2209,15 @@ export default function App() {
                   <button
                     type="button"
                     onClick={(e) => toggleFavorite(activeDef.id, e)}
-                    className={`inline-flex items-center gap-1.5 px-2.5 h-8 text-xs font-medium rounded-lg border transition-colors duration-150 ${
+                    className={`inline-flex items-center gap-1.5 px-3 h-8 text-xs font-medium rounded-[10px] border transition-colors duration-150 ${
                       favoriteIds.includes(activeDef.id)
-                        ? 'bg-[#FEF6E8] text-[#B45309] border-[#FDE68A] dark:bg-[#271F0E] dark:text-[#FBBF24] dark:border-[#453214]'
-                        : 'bg-[#FCFCFD] dark:bg-[#16181E] text-[#575E6B] dark:text-[#98A0AF] border-[#E3E6EC] dark:border-[#262934] hover:border-[#CFD5DF] dark:hover:border-[#353A48]'
+                        ? 'bg-[#B8F25C]/25 text-[#4A6E16] border-[#4A6E16]/30 dark:bg-[#B8F25C]/15 dark:text-[#B8F25C] dark:border-[#B8F25C]/30'
+                        : 'bg-[#F5F5F7] dark:bg-[#161718] text-[#5F5F6A] dark:text-[#9A9AA4] border-[#131316]/8 dark:border-white/10 hover:text-[#131316] dark:hover:text-[#F5F5F7]'
                     }`}
                   >
                     <Star
                       className={`w-3.5 h-3.5 ${
-                        favoriteIds.includes(activeDef.id) ? 'fill-[#D97706] text-[#D97706]' : ''
+                        favoriteIds.includes(activeDef.id) ? 'fill-[#B8F25C] text-[#4A6E16] dark:text-[#B8F25C]' : ''
                       }`}
                     />
                     <span>
@@ -2155,7 +2227,7 @@ export default function App() {
                 </div>
 
                 {/* Horizontal Sibling Quick Switcher */}
-                <div className="flex items-center gap-1 p-1 bg-[#EFF1F5] dark:bg-[#1D2028] border border-[#E3E6EC] dark:border-[#262934] rounded-[10px] overflow-x-auto no-scrollbar max-w-full">
+                <div className="flex items-center gap-1 p-1 bg-[#F5F5F7] dark:bg-[#161718] border border-[#131316]/8 dark:border-white/8 rounded-[14px] overflow-x-auto no-scrollbar max-w-full">
                   {siblingTools.map((sib) => {
                     const SiblingIcon = TOOL_ICONS[sib.id];
                     const active = sib.id === activeDef.id;
@@ -2163,16 +2235,23 @@ export default function App() {
                       <a
                         key={sib.id}
                         href={`/${sib.id}`}
+                        ref={
+                          active
+                            ? (el) => {
+                                el?.scrollIntoView({ block: 'nearest', inline: 'center' });
+                              }
+                            : undefined
+                        }
                         onClick={(e) => {
                           if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
                             e.preventDefault();
                             openTool(sib.id);
                           }
                         }}
-                        className={`inline-flex items-center gap-1.5 px-2.5 h-7 text-xs font-medium rounded-md transition-colors duration-150 whitespace-nowrap shrink-0 ${
+                        className={`inline-flex items-center gap-1.5 px-3 h-7.5 text-xs font-medium rounded-[10px] transition-colors duration-150 whitespace-nowrap shrink-0 ${
                           active
-                            ? 'bg-[#FCFCFD] dark:bg-[#16181E] text-[#1D4ED8] dark:text-[#60A5FA] border border-[#E3E6EC] dark:border-[#262934]'
-                            : 'text-[#575E6B] dark:text-[#98A0AF] hover:text-[#14161B] dark:hover:text-[#ECEEF2]'
+                            ? 'bg-white dark:bg-[#1F211F] text-[#131316] dark:text-[#B8F25C] border border-[#131316]/8 dark:border-white/12 shadow-[0_1px_2px_rgba(0,0,0,0.05)] font-semibold'
+                            : 'text-[#5F5F6A] dark:text-[#9A9AA4] hover:text-[#131316] dark:hover:text-[#F5F5F7]'
                         }`}
                       >
                         <SiblingIcon className="w-3.5 h-3.5 opacity-80" />
@@ -2186,21 +2265,21 @@ export default function App() {
                   const ActiveIcon = TOOL_ICONS[activeDef.id];
                   const loc = getToolText(activeDef, lang);
                   return (
-                    <div className="px-4 py-3.5 rounded-[10px] border border-[#E3E6EC] dark:border-[#262934] bg-[#FCFCFD] dark:bg-[#16181E] flex flex-wrap items-center justify-between gap-3">
-                      <div className="flex items-start gap-3 min-w-0">
-                        <div className="w-8 h-8 rounded-lg bg-[#EFF1F5] dark:bg-[#1D2028] border border-[#E3E6EC] dark:border-[#262934] text-[#575E6B] dark:text-[#98A0AF] flex items-center justify-center shrink-0 mt-0.5">
+                    <div className="px-5 py-4 rounded-[20px] border border-[#131316]/8 dark:border-white/8 bg-[#F5F5F7] dark:bg-[#161718] flex flex-wrap items-center justify-between gap-3">
+                      <div className="flex items-start gap-3.5 min-w-0">
+                        <div className="w-9 h-9 rounded-full bg-white dark:bg-[#1F211F] border border-[#131316]/8 dark:border-white/10 shadow-[0_1px_2px_rgba(0,0,0,0.04)] text-[#4A6E16] dark:text-[#B8F25C] flex items-center justify-center shrink-0 mt-0.5">
                           <ActiveIcon className="w-4 h-4" />
                         </div>
                         <div className="min-w-0">
-                          <p className="text-[11px] text-[#767E8C] dark:text-[#6C7484]">
-                            <span className="font-medium text-[#1D4ED8] dark:text-[#60A5FA]">{loc.categoryLabel}</span>{' '}
+                          <p className="text-[11px] text-[#9A9AA4] dark:text-[#71717A]">
+                            <span className="font-semibold text-[#4A6E16] dark:text-[#B8F25C]">{loc.categoryLabel}</span>{' '}
                             <span aria-hidden="true">·</span>{' '}
                             <span className="font-mono">{getToolFormats(activeDef, lang)}</span>
                           </p>
-                          <h1 className="font-display text-lg sm:text-xl font-bold tracking-[-0.02em] text-[#14161B] dark:text-[#ECEEF2] text-balance">
+                          <h1 className="font-display text-lg sm:text-xl font-bold tracking-[-0.03em] text-[#131316] dark:text-[#F5F5F7] text-balance">
                             {loc.title}
                           </h1>
-                          <p className="text-xs text-[#575E6B] dark:text-[#98A0AF] mt-0.5">
+                          <p className="text-xs text-[#5F5F6A] dark:text-[#9A9AA4] mt-0.5">
                             {loc.description}
                           </p>
                         </div>
@@ -2216,49 +2295,49 @@ export default function App() {
                 >
                   <Suspense
                     fallback={
-                      <div className="p-8 text-center border border-[#E3E6EC] dark:border-[#262934] rounded-[10px] bg-[#FCFCFD] dark:bg-[#16181E] text-xs text-[#575E6B] dark:text-[#98A0AF]">
+                      <div className="p-8 text-center border border-[#131316]/8 dark:border-white/8 rounded-[20px] bg-[#F5F5F7] dark:bg-[#161718] text-xs text-[#5F5F6A] dark:text-[#9A9AA4]">
                         {t('loading')}
                       </div>
                     }
                   >
-                    {renderActiveTool(activeDef.id)}
+                    <div className="luma-workspace">{renderActiveTool(activeDef.id)}</div>
                   </Suspense>
                 </ToolErrorBoundary>
 
                 {/* SEO Info & Related Links Section */}
                 <section
                   aria-label={getToolText(activeDef, lang).title}
-                  className="mt-6 pt-5 border-t border-[#E3E6EC] dark:border-[#262934] space-y-4"
+                  className="mt-6 pt-5 border-t border-[#131316]/8 dark:border-white/8 space-y-4"
                 >
-                  <div className="grid grid-cols-1 md:grid-cols-3 border border-[#E3E6EC] dark:border-[#262934] rounded-[10px] bg-[#FCFCFD] dark:bg-[#16181E] divide-y md:divide-y-0 md:divide-x divide-[#E3E6EC] dark:divide-[#262934]">
-                    <div className="p-3.5">
-                      <h2 className="text-xs font-semibold text-[#14161B] dark:text-[#ECEEF2]">
+                  <div className="grid grid-cols-1 md:grid-cols-3 border border-[#131316]/8 dark:border-white/8 rounded-[20px] bg-[#F5F5F7] dark:bg-[#161718] divide-y md:divide-y-0 md:divide-x divide-[#131316]/8 dark:divide-white/8">
+                    <div className="p-4">
+                      <h2 className="text-xs font-semibold text-[#131316] dark:text-[#F5F5F7]">
                         {t('noServer')}
                       </h2>
-                      <p className="text-xs text-[#575E6B] dark:text-[#98A0AF] mt-1 leading-relaxed">
+                      <p className="text-xs text-[#5F5F6A] dark:text-[#9A9AA4] mt-1 leading-relaxed">
                         {t('noServerDesc')}
                       </p>
                     </div>
-                    <div className="p-3.5">
-                      <h2 className="text-xs font-semibold text-[#14161B] dark:text-[#ECEEF2]">
+                    <div className="p-4">
+                      <h2 className="text-xs font-semibold text-[#131316] dark:text-[#F5F5F7]">
                         {t('free')}
                       </h2>
-                      <p className="text-xs text-[#575E6B] dark:text-[#98A0AF] mt-1 leading-relaxed">
+                      <p className="text-xs text-[#5F5F6A] dark:text-[#9A9AA4] mt-1 leading-relaxed">
                         {t('freeDesc')}
                       </p>
                     </div>
-                    <div className="p-3.5">
-                      <h2 className="text-xs font-semibold font-mono text-[#14161B] dark:text-[#ECEEF2]">
+                    <div className="p-4">
+                      <h2 className="text-xs font-semibold font-mono text-[#131316] dark:text-[#F5F5F7]">
                         {getToolFormats(activeDef, lang)}
                       </h2>
-                      <p className="text-xs text-[#575E6B] dark:text-[#98A0AF] mt-1 leading-relaxed">
+                      <p className="text-xs text-[#5F5F6A] dark:text-[#9A9AA4] mt-1 leading-relaxed">
                         {getToolText(activeDef, lang).description}
                       </p>
                     </div>
                   </div>
 
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs">
-                    <span className="text-[#575E6B] dark:text-[#98A0AF] font-medium">{t('popularTools')}:</span>
+                    <span className="text-[#5F5F6A] dark:text-[#9A9AA4] font-medium">{t('popularTools')}:</span>
                     {(
                       [
                         { id: 'pdf-to-text', path: '/pdf-to-word', label: t('aliasPdfToWord') },
@@ -2270,7 +2349,7 @@ export default function App() {
                       ] as const
                     ).map((link, idx) => (
                       <React.Fragment key={link.id}>
-                        {idx > 0 && <span className="text-[#CFD5DF] dark:text-[#353A48]" aria-hidden="true">·</span>}
+                        {idx > 0 && <span className="text-[#D4D4DC] dark:text-[#3A3D3A]" aria-hidden="true">·</span>}
                         <a
                           href={link.path}
                           onClick={(e) => {
@@ -2279,7 +2358,7 @@ export default function App() {
                               openTool(link.id, link.path);
                             }
                           }}
-                          className="text-[#14161B] dark:text-[#ECEEF2] hover:text-[#1D4ED8] dark:hover:text-[#60A5FA] hover:underline underline-offset-4 transition-colors duration-150"
+                          className="text-[#131316] dark:text-[#F5F5F7] hover:text-[#4A6E16] dark:hover:text-[#B8F25C] hover:underline underline-offset-4 transition-colors duration-150"
                         >
                           {link.label}
                         </a>
@@ -2292,11 +2371,11 @@ export default function App() {
           </main>
 
           {/* Clean Footer */}
-          <footer className="hidden md:block border-t border-[#E3E6EC] dark:border-[#262934] py-5 mt-auto bg-[#FCFCFD] dark:bg-[#16181E]">
-            <div className="max-w-6xl mx-auto px-6 lg:px-8 space-y-2.5 text-xs text-[#575E6B] dark:text-[#98A0AF]">
+          <footer className="hidden md:block border-t border-[#131316]/8 dark:border-white/8 py-6 mt-auto bg-[#F5F5F7] dark:bg-[#161718]">
+            <div className="max-w-6xl mx-auto px-6 lg:px-8 space-y-2.5 text-xs text-[#5F5F6A] dark:text-[#9A9AA4]">
               <div className="flex flex-wrap items-center justify-between gap-4">
-                <span className="inline-flex items-center gap-2 font-semibold text-[#14161B] dark:text-[#ECEEF2]">
-                  <OctopusMark className="w-4 h-4" />
+                <span className="inline-flex items-center gap-2 font-semibold text-[#131316] dark:text-[#F5F5F7]">
+                  <InTabMark className="w-4 h-4" />
                   <span>
                     {t('brand')} · {t('localFirst')}
                   </span>
@@ -2325,7 +2404,7 @@ export default function App() {
                         openTool(item.id, item.path);
                       }
                     }}
-                    className="hover:text-[#14161B] dark:hover:text-[#ECEEF2] transition-colors duration-150"
+                    className="hover:text-[#131316] dark:hover:text-[#F5F5F7] transition-colors duration-150"
                   >
                     {item.label}
                   </a>
@@ -2338,7 +2417,7 @@ export default function App() {
         {/* Mobile Fixed Bottom Navigation Bar */}
         <nav
           aria-label={t('mobileNavAria')}
-          className="fixed bottom-0 left-0 right-0 z-40 md:hidden bg-[#FCFCFD] dark:bg-[#16181E] border-t border-[#E3E6EC] dark:border-[#262934] pb-safe"
+          className="fixed bottom-0 left-0 right-0 z-40 md:hidden bg-white/90 dark:bg-[#0E0F0E]/90 backdrop-blur-xl border-t border-[#131316]/8 dark:border-white/8 pb-safe"
         >
           <div className="grid grid-cols-5 h-13 items-center">
             {(
@@ -2383,12 +2462,12 @@ export default function App() {
                   onClick={handleClick}
                   className={`relative h-full flex flex-col items-center justify-center gap-0.5 transition-colors duration-150 ${
                     active
-                      ? 'text-[#1D4ED8] dark:text-[#60A5FA]'
-                      : 'text-[#575E6B] dark:text-[#98A0AF]'
+                      ? 'text-[#4A6E16] dark:text-[#B8F25C]'
+                      : 'text-[#5F5F6A] dark:text-[#9A9AA4]'
                   }`}
                 >
                   {active && (
-                    <span className="absolute top-0 inset-x-3 h-0.5 bg-[#1D4ED8] dark:bg-[#3B82F6]" />
+                    <span className="absolute top-0 inset-x-4 h-0.5 bg-[#4A6E16] dark:bg-[#B8F25C] rounded-full" />
                   )}
                   <Icon className="w-4 h-4" />
                   <span className="text-[10px] font-medium leading-none truncate max-w-full px-1">
@@ -2441,6 +2520,31 @@ export default function App() {
             onClearHistory={clearHistory}
             lang={lang}
             onSelectLang={setLang}
+            onOpenFeedback={(mode) => setFeedbackModalMode(mode)}
+          />
+        )}
+
+        {desktopSettingsOpen && (
+          <DesktopSettingsModal
+            open={true}
+            onClose={() => setDesktopSettingsOpen(false)}
+            dark={dark}
+            onToggleDark={setDark}
+            showRecentBar={showRecentBar}
+            onToggleShowRecentBar={setShowRecentBar}
+            recentCount={recentIds.length}
+            onClearHistory={clearHistory}
+            lang={lang}
+            onSelectLang={setLang}
+            onOpenFeedback={(mode) => setFeedbackModalMode(mode)}
+          />
+        )}
+
+        {feedbackModalMode !== null && (
+          <FeedbackModal
+            open={true}
+            initialMode={feedbackModalMode}
+            onClose={() => setFeedbackModalMode(null)}
           />
         )}
 
@@ -2449,6 +2553,17 @@ export default function App() {
             open={true}
             onClose={() => setPaletteOpen(false)}
             onSelect={(id) => openTool(id)}
+          />
+        )}
+
+        {supportPopupOpen && !donateOpen && (
+          <SupportPopupModal
+            open={true}
+            onClose={dismissSupportPopup}
+            onSupport={() => {
+              dismissSupportPopup();
+              setDonateOpen(true);
+            }}
           />
         )}
 

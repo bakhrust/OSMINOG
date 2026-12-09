@@ -34,12 +34,12 @@ export const CopyButton: React.FC<CopyButtonProps> = ({
       type="button"
       onClick={handleCopy}
       disabled={disabled || !text}
-      className={`inline-flex items-center justify-center gap-1.5 px-3 min-h-[34px] text-xs font-medium rounded-lg border border-[#E3E6EC] dark:border-[#262934] bg-[#FCFCFD] dark:bg-[#16181E] text-[#14161B] dark:text-[#ECEEF2] hover:border-[#CFD5DF] dark:hover:border-[#353A48] disabled:opacity-45 disabled:cursor-not-allowed transition-colors duration-150 whitespace-nowrap ${className}`}
+      className={`inline-flex items-center justify-center gap-1.5 px-3 min-h-[34px] text-xs font-medium rounded-[10px] border border-[#131316]/10 dark:border-white/12 bg-white dark:bg-[#1F211F] text-[#131316] dark:text-[#F5F5F7] shadow-[0_1px_2px_rgba(0,0,0,0.04)] hover:bg-[#F5F5F7] dark:hover:bg-[#272A27] disabled:opacity-45 disabled:cursor-not-allowed transition-colors duration-150 whitespace-nowrap ${className}`}
     >
       {copied ? (
-        <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+        <Check className="w-3.5 h-3.5 text-[#4A6E16] dark:text-[#B8F25C] shrink-0" />
       ) : (
-        <Copy className="w-3.5 h-3.5 text-[#575E6B] dark:text-[#98A0AF] shrink-0" />
+        <Copy className="w-3.5 h-3.5 text-[#5F5F6A] dark:text-[#9A9AA4] shrink-0" />
       )}
       <span>{copied ? tx('Скопировано') : label ?? tx('Копировать')}</span>
     </button>

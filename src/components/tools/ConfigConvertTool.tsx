@@ -6,7 +6,7 @@ import { useLang } from '../../utils/langContext';
 
 type ConfigFormat = 'yaml' | 'json' | 'xml';
 
-const SAMPLE_YAML = `service: octopus-gateway
+const SAMPLE_YAML = `service: intab-gateway
 version: 2
 ports:
   - 3000
@@ -16,7 +16,7 @@ security:
   maxUploadMb: 0
 cors:
   allowedOrigins:
-    - https://octopus.app
+    - https://intab.app
     - http://localhost:3000`;
 
 function xmlNodeToObject(node: Element): unknown {

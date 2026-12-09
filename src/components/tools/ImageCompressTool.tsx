@@ -226,7 +226,7 @@ export const ImageCompressTool: React.FC<ImageCompressToolProps> = ({ initialFil
       }
     });
     const content = await zip.generateAsync({ type: 'blob' });
-    downloadBlob(content, 'octopus-compressed.zip');
+    downloadBlob(content, 'intab-compressed.zip');
   };
 
   const totalOriginal = items.reduce((sum, i) => sum + i.originalFile.size, 0);

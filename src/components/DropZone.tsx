@@ -60,14 +60,14 @@ export const DropZone: React.FC<DropZoneProps> = ({
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
-      className={`group w-full text-start border border-dashed rounded-[10px] transition-colors duration-150 ease-out active:scale-[0.998] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] dark:focus-visible:ring-[#3B82F6] ${
+      className={`group w-full text-start border border-dashed rounded-[18px] transition-all duration-150 ease-out active:scale-[0.998] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#131316] dark:focus-visible:ring-[#B8F25C] ${
         compact
-          ? 'px-4 py-3 min-h-[56px] flex items-center justify-between gap-3'
-          : 'px-5 py-8 sm:py-10 min-h-[148px] flex flex-col items-center justify-center text-center'
+          ? 'px-4 py-3 min-h-[58px] flex items-center justify-between gap-3'
+          : 'px-5 py-8 sm:py-10 min-h-[152px] flex flex-col items-center justify-center text-center'
       } ${
         isDragging
-          ? 'border-[#1D4ED8] bg-[#EEF3FE] dark:border-[#3B82F6] dark:bg-[#17223B]'
-          : 'border-[#CFD5DF] bg-[#FCFCFD] hover:border-[#1D4ED8]/60 hover:bg-[#F2F4F7] dark:border-[#323746] dark:bg-[#16181E] dark:hover:border-[#3B82F6]/60 dark:hover:bg-[#1C1F27]'
+          ? 'border-[#4A6E16] bg-[#B8F25C]/18 dark:border-[#B8F25C] dark:bg-[#B8F25C]/12 shadow-[inset_0_0_0_1px_rgba(74,110,22,0.25)]'
+          : 'border-[#131316]/16 bg-[#F5F5F7] hover:bg-[#ECECEF] hover:border-[#131316]/28 dark:border-white/14 dark:bg-[#161718] dark:hover:bg-[#1E201E] dark:hover:border-white/24'
       }`}
     >
       <input
@@ -81,25 +81,25 @@ export const DropZone: React.FC<DropZoneProps> = ({
       />
       <div className={`flex items-center min-w-0 ${compact ? 'gap-3' : 'flex-col gap-3'}`}>
         <div
-          className={`flex items-center justify-center rounded-lg border transition-colors duration-150 shrink-0 ${
-            compact ? 'w-9 h-9' : 'w-11 h-11'
+          className={`flex items-center justify-center rounded-full border transition-all duration-150 shrink-0 ${
+            compact ? 'w-9 h-9' : 'w-12 h-12'
           } ${
             isDragging
-              ? 'border-[#1D4ED8]/40 bg-[#1D4ED8]/10 text-[#1D4ED8] dark:border-[#3B82F6]/40 dark:bg-[#3B82F6]/15 dark:text-[#60A5FA]'
-              : 'border-[#E3E6EC] bg-[#EFF1F5] text-[#575E6B] group-hover:border-[#1D4ED8]/30 group-hover:bg-[#EEF3FE] group-hover:text-[#1D4ED8] dark:border-[#262934] dark:bg-[#1D2028] dark:text-[#98A0AF] dark:group-hover:border-[#3B82F6]/40 dark:group-hover:bg-[#17223B] dark:group-hover:text-[#60A5FA]'
+              ? 'border-[#4A6E16]/40 bg-[#B8F25C] text-[#131316]'
+              : 'border-[#131316]/10 bg-white text-[#131316] shadow-[0_1px_2px_rgba(0,0,0,0.05)] group-hover:shadow-[0_0_0_3px_rgba(184,242,92,0.35)] dark:border-white/12 dark:bg-[#1F211F] dark:text-[#F5F5F7] dark:group-hover:border-[#B8F25C]/50'
           }`}
         >
           <Upload className="w-4 h-4" />
         </div>
         <div className="min-w-0">
-          <p className="font-display text-sm font-semibold text-[#14161B] dark:text-[#ECEEF2] truncate sm:whitespace-normal">
+          <p className="font-display text-sm font-semibold text-[#131316] dark:text-[#F5F5F7] truncate sm:whitespace-normal">
             {tx(title)}
           </p>
-          <p className="text-xs text-[#575E6B] dark:text-[#98A0AF] mt-0.5 line-clamp-2">{tx(subtitle)}</p>
+          <p className="text-xs text-[#5F5F6A] dark:text-[#9A9AA4] mt-0.5 line-clamp-2">{tx(subtitle)}</p>
         </div>
       </div>
       {compact && (
-        <span className="text-xs font-medium text-[#14161B] dark:text-[#ECEEF2] border border-[#E3E6EC] dark:border-[#262934] bg-[#EFF1F5] dark:bg-[#1D2028] group-hover:border-[#1D4ED8]/50 dark:group-hover:border-[#3B82F6]/50 px-3 py-1.5 min-h-[36px] flex items-center rounded-lg whitespace-nowrap shrink-0 transition-colors duration-150">
+        <span className="text-xs font-medium text-[#131316] dark:text-[#F5F5F7] border border-[#131316]/12 dark:border-white/14 bg-white dark:bg-[#1F211F] shadow-[0_1px_2px_rgba(0,0,0,0.04)] px-3.5 py-1.5 min-h-[36px] flex items-center rounded-[10px] whitespace-nowrap shrink-0 transition-colors duration-150">
           {t('dropzoneSelect')}
         </span>
       )}

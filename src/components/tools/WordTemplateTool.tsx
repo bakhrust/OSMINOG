@@ -235,7 +235,7 @@ export const WordTemplateTool: React.FC = () => {
       ],
     });
     const blob = await Packer.toBlob(doc);
-    downloadBlob(blob, 'template-sample-octopus.docx');
+    downloadBlob(blob, 'template-sample-intab.docx');
   };
 
   const generateFilledDocx = async () => {

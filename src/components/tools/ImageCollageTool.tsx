@@ -119,7 +119,7 @@ export const ImageCollageTool: React.FC = () => {
   const downloadCollage = () => {
     if (!canvasRef.current) return;
     canvasRef.current.toBlob((blob) => {
-      if (blob) downloadBlob(blob, `collage-${layout}-octopus.png`);
+      if (blob) downloadBlob(blob, `collage-${layout}-intab.png`);
     }, 'image/png');
   };
 

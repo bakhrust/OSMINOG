@@ -111,7 +111,7 @@ export const ExcelMergeTool: React.FC = () => {
         new Blob([out], {
           type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
         }),
-        'merged-octopus.xlsx'
+        'merged-intab.xlsx'
       );
     } catch {
       setError('Ошибка при склейке таблиц.');
