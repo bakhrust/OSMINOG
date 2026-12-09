@@ -776,17 +776,24 @@ export function injectSeoIntoHtml(
   html = html.replace(/\s*<meta\s+property="og:url"[^>]*\/?>/gi, '');
   html = html.replace(/\s*<meta\s+property="og:locale"[^>]*\/?>/gi, '');
   html = html.replace(/\s*<meta\s+property="og:image"[^>]*\/?>/gi, '');
+  html = html.replace(/\s*<meta\s+property="og:image:secure_url"[^>]*\/?>/gi, '');
+  html = html.replace(/\s*<meta\s+property="og:image:type"[^>]*\/?>/gi, '');
+  html = html.replace(/\s*<meta\s+property="og:image:width"[^>]*\/?>/gi, '');
+  html = html.replace(/\s*<meta\s+property="og:image:height"[^>]*\/?>/gi, '');
+  html = html.replace(/\s*<meta\s+property="og:image:alt"[^>]*\/?>/gi, '');
   html = html.replace(/\s*<meta\s+name="twitter:image"[^>]*\/?>/gi, '');
-  let ogImageUrl = '/og-image.jpg';
+  html = html.replace(/\s*<meta\s+name="twitter:image:alt"[^>]*\/?>/gi, '');
+  let ogImageUrl = 'https://osminog.vercel.app/og-image.jpg';
   try {
     const u = new URL(meta.canonicalUrl);
     ogImageUrl = `${u.origin}/og-image.jpg`;
   } catch {
-    ogImageUrl = '/og-image.jpg';
+    ogImageUrl = 'https://osminog.vercel.app/og-image.jpg';
   }
+  const safeImgAlt = escapeHtml(meta.title);
   html = html.replace(
     /(<meta\s+property="og:site_name"[^>]*\/?>)/i,
-    `$1\n    <meta property="og:url" content="${safeUrl}" />\n    <meta property="og:locale" content="${safeLocale}" />\n    <meta property="og:image" content="${ogImageUrl}" />\n    <meta name="twitter:image" content="${ogImageUrl}" />`
+    `$1\n    <meta property="og:url" content="${safeUrl}" />\n    <meta property="og:locale" content="${safeLocale}" />\n    <meta property="og:image" content="${ogImageUrl}" />\n    <meta property="og:image:secure_url" content="${ogImageUrl}" />\n    <meta property="og:image:type" content="image/jpeg" />\n    <meta property="og:image:width" content="1200" />\n    <meta property="og:image:height" content="630" />\n    <meta property="og:image:alt" content="${safeImgAlt}" />\n    <meta name="twitter:image" content="${ogImageUrl}" />\n    <meta name="twitter:image:alt" content="${safeImgAlt}" />`
   );
 
   if (safeLd) {
