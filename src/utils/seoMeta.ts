@@ -10,7 +10,7 @@ import {
 import { isSupportedLang, Lang, SUPPORTED_LANGS, T } from './i18n.ts';
 import { SEO_TOOL_ALIASES } from './seoRoutes.ts';
 
-export const DEFAULT_APP_URL = 'https://intab.app';
+export const DEFAULT_APP_URL = 'https://osminog.vercel.app';
 
 export const CATEGORY_SET = new Set<string>([
   'images',
