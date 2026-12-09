@@ -1,70 +1,12 @@
-import { CATEGORY_LABELS, getToolText, ToolCategory, ToolDefinition, ToolId, TOOLS } from '../types/tools';
-import { SEO_TOOL_ALIASES } from './seoRoutes';
-import { Lang, T } from './i18n';
+import { ToolCategory, ToolDefinition } from '../types/tools';
+import { Lang } from './i18n';
+import {
+  HreflangEntry,
+  resolvePageSeoMeta,
+  resolveRouteFromLocation,
+} from './seoMeta';
 
-const CATEGORY_SET = new Set<string>([
-  'images',
-  'video',
-  'audio',
-  'pdf',
-  'office',
-  'business',
-  'text',
-  'security',
-  'dev',
-  'design',
-]);
-const TOOL_SET = new Set<string>(TOOLS.map((t) => t.id));
-
-export function resolveRouteFromLocation(
-  pathname: string,
-  search: string
-): { toolId: ToolId | null; category: 'all' | ToolCategory; aliasPath: string | null; isStats: boolean } {
-  const cleanPath = pathname.replace(/^\/+|\/+$/g, '').toLowerCase();
-  if (cleanPath === 'stats') {
-    return { toolId: null, category: 'all', aliasPath: null, isStats: true };
-  }
-
-  const params = new URLSearchParams(search);
-  const queryTool = params.get('tool');
-  if (queryTool && TOOL_SET.has(queryTool)) {
-    return { toolId: queryTool as ToolId, category: 'all', aliasPath: null, isStats: false };
-  }
-
-  if (!cleanPath) {
-    const queryCat = params.get('category');
-    if (queryCat && CATEGORY_SET.has(queryCat)) {
-      return { toolId: null, category: queryCat as ToolCategory, aliasPath: null, isStats: false };
-    }
-    return { toolId: null, category: 'all', aliasPath: null, isStats: false };
-  }
-
-  if (cleanPath.startsWith('category/')) {
-    const cat = cleanPath.slice('category/'.length);
-    if (CATEGORY_SET.has(cat)) {
-      return { toolId: null, category: cat as ToolCategory, aliasPath: null, isStats: false };
-    }
-  }
-
-  if (CATEGORY_SET.has(cleanPath)) {
-    return { toolId: null, category: cleanPath as ToolCategory, aliasPath: null, isStats: false };
-  }
-
-  const alias = SEO_TOOL_ALIASES.find((a) => a.path === cleanPath);
-  if (alias && TOOL_SET.has(alias.toolId)) {
-    return { toolId: alias.toolId as ToolId, category: 'all', aliasPath: alias.path, isStats: false };
-  }
-
-  const cleanToolSlug = cleanPath.startsWith('tools/')
-    ? cleanPath.slice('tools/'.length)
-    : cleanPath;
-
-  if (TOOL_SET.has(cleanToolSlug)) {
-    return { toolId: cleanToolSlug as ToolId, category: 'all', aliasPath: null, isStats: false };
-  }
-
-  return { toolId: null, category: 'all', aliasPath: null, isStats: false };
-}
+export { resolveRouteFromLocation };
 
 function upsertMeta(attrName: 'name' | 'property', attrValue: string, content: string) {
   let el = document.head.querySelector(`meta[${attrName}="${attrValue}"]`) as HTMLMetaElement | null;
@@ -86,6 +28,19 @@ function upsertCanonical(href: string) {
   el.setAttribute('href', href);
 }
 
+function syncHreflangLinks(entries: HreflangEntry[]) {
+  const existing = document.head.querySelectorAll('link[rel="alternate"][hreflang]');
+  existing.forEach((node) => node.remove());
+
+  for (const entry of entries) {
+    const link = document.createElement('link');
+    link.setAttribute('rel', 'alternate');
+    link.setAttribute('hreflang', entry.hreflang);
+    link.setAttribute('href', entry.href);
+    document.head.appendChild(link);
+  }
+}
+
 export function applyPageSeo({
   activeDef,
   categoryFilter,
@@ -100,139 +55,46 @@ export function applyPageSeo({
   isStats?: boolean;
 }) {
   const origin = window.location.origin;
-  const cleanCurrent = currentPath.replace(/^\/+|\/+$/g, '').toLowerCase();
-  const alias = SEO_TOOL_ALIASES.find((a) => a.path === cleanCurrent);
 
-  let title = '';
-  let description = '';
-  let canonicalUrl = `${origin}/`;
-  let jsonLd: Record<string, unknown>;
-
+  // Preserve path prefix language if present, otherwise resolve based on active route & currentPath
+  let targetPath = currentPath || '/';
   if (isStats) {
-    title = `${T[lang]?.brand || 'InTab'} — Stats`;
-    description = '';
-    canonicalUrl = `${origin}/stats`;
-    upsertMeta('name', 'robots', 'noindex, nofollow');
-    document.title = title;
-    upsertMeta('name', 'description', description);
-    upsertMeta('property', 'og:title', title);
-    upsertMeta('property', 'og:description', description);
-    upsertCanonical(canonicalUrl);
-    return;
+    targetPath = '/stats';
+  } else if (!activeDef && categoryFilter !== 'all' && !targetPath.includes('category/')) {
+    targetPath = `/category/${categoryFilter}`;
   }
 
-  upsertMeta('name', 'robots', 'index, follow');
+  const meta = resolvePageSeoMeta({
+    pathname: targetPath,
+    search: window.location.search,
+    baseUrl: origin,
+    langOverride: lang,
+  });
 
-  if (activeDef) {
-    const localized = getToolText(activeDef, lang);
-    if (alias && alias.toolId === activeDef.id && lang === 'ru') {
-      title = alias.title;
-      description = alias.description;
-      canonicalUrl = `${origin}/${alias.path}`;
-    } else {
-      const freeSuffix = T[lang]?.seoToolFreeSuffix || 'Online Free';
-      title = `${localized.title} — ${freeSuffix} | InTab`;
-      description = `${localized.description} ${T[lang]?.footerNotice || ''}`;
-      canonicalUrl = `${origin}/${activeDef.id}`;
-    }
-
-    jsonLd = {
-      '@context': 'https://schema.org',
-      '@graph': [
-        {
-          '@type': 'WebApplication',
-          name: `${localized.title} — InTab`,
-          applicationCategory: 'UtilitiesApplication',
-          operatingSystem: 'All',
-          browserRequirements: 'Requires JavaScript. Modern HTML5 browser.',
-          url: canonicalUrl,
-          description,
-          offers: {
-            '@type': 'Offer',
-            price: '0',
-            priceCurrency: lang === 'ru' ? 'RUB' : 'USD',
-          },
-        },
-        {
-          '@type': 'BreadcrumbList',
-          itemListElement: [
-            {
-              '@type': 'ListItem',
-              position: 1,
-              name: 'InTab',
-              item: `${origin}/`,
-            },
-            {
-              '@type': 'ListItem',
-              position: 2,
-              name: localized.categoryLabel,
-              item: `${origin}/category/${activeDef.category}`,
-            },
-            {
-              '@type': 'ListItem',
-              position: 3,
-              name: localized.title,
-              item: canonicalUrl,
-            },
-          ],
-        },
-      ],
-    };
-  } else if (categoryFilter !== 'all') {
-    const catLabel = T[lang]?.[categoryFilter] || CATEGORY_LABELS[categoryFilter];
-    const catTitleSuffix = T[lang]?.seoCatTitleSuffix || 'Free Online Tools';
-    const catDescSuffix = T[lang]?.seoCatDescSuffix || '';
-    title = `${catLabel} — ${catTitleSuffix} | InTab`;
-    description = `${catLabel}: ${catDescSuffix}`;
-    canonicalUrl = `${origin}/category/${categoryFilter}`;
-
-    jsonLd = {
-      '@context': 'https://schema.org',
-      '@type': 'CollectionPage',
-      name: `${catLabel} — InTab`,
-      url: canonicalUrl,
-      description,
-    };
-  } else {
-    title =
-      lang === 'ru'
-        ? `InTab — ${TOOLS.length} бесплатных онлайн-инструментов для PDF, Word, фото и кода`
-        : `${T[lang]?.brand || 'InTab'} — ${TOOLS.length} ${T[lang]?.toolsCount || 'tools'} | ${T[lang]?.free || 'Free'}`;
-    description = T[lang]?.heroDesc || '';
-    canonicalUrl = `${origin}/`;
-
-    jsonLd = {
-      '@context': 'https://schema.org',
-      '@type': 'WebApplication',
-      name: 'InTab',
-      applicationCategory: 'UtilitiesApplication',
-      operatingSystem: 'All',
-      url: canonicalUrl,
-      description,
-      offers: {
-        '@type': 'Offer',
-        price: '0',
-        priceCurrency: lang === 'ru' ? 'RUB' : 'USD',
-      },
-    };
-  }
-
-  document.title = title;
-  upsertMeta('name', 'description', description);
-  upsertMeta('property', 'og:title', title);
-  upsertMeta('property', 'og:description', description);
-  upsertMeta('property', 'og:url', canonicalUrl);
+  upsertMeta('name', 'robots', meta.robots);
+  document.title = meta.title;
+  upsertMeta('name', 'description', meta.description);
+  upsertMeta('property', 'og:title', meta.title);
+  upsertMeta('property', 'og:description', meta.description);
+  upsertMeta('property', 'og:url', meta.canonicalUrl);
+  upsertMeta('property', 'og:locale', meta.ogLocale);
   upsertMeta('property', 'og:site_name', 'InTab');
-  upsertMeta('name', 'twitter:title', title);
-  upsertMeta('name', 'twitter:description', description);
-  upsertCanonical(canonicalUrl);
+  upsertMeta('name', 'twitter:title', meta.title);
+  upsertMeta('name', 'twitter:description', meta.description);
+  upsertCanonical(meta.canonicalUrl);
+  syncHreflangLinks(meta.hreflangLinks);
 
-  let script = document.getElementById('intab-ld-json') as HTMLScriptElement | null;
-  if (!script) {
-    script = document.createElement('script');
-    script.id = 'intab-ld-json';
-    script.type = 'application/ld+json';
-    document.head.appendChild(script);
+  const existingScript = document.getElementById('intab-ld-json') as HTMLScriptElement | null;
+  if (meta.jsonLd) {
+    let script = existingScript;
+    if (!script) {
+      script = document.createElement('script');
+      script.id = 'intab-ld-json';
+      script.type = 'application/ld+json';
+      document.head.appendChild(script);
+    }
+    script.textContent = JSON.stringify(meta.jsonLd);
+  } else if (existingScript) {
+    existingScript.remove();
   }
-  script.textContent = JSON.stringify(jsonLd);
 }

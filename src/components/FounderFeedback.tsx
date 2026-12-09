@@ -19,12 +19,20 @@ import { useLang } from '../utils/langContext';
 export const FOUNDER_EMAIL = 'bakhrust@gmail.com';
 export const FOUNDER_X_HANDLE = '@BakhRustamov';
 export const FOUNDER_X_URL = 'https://x.com/BakhRustamov';
+export const FOUNDER_TG_HANDLE = '@bakhrust';
+export const FOUNDER_TG_URL = 'https://t.me/bakhrust';
 
 export type FeedbackMode = 'suggest' | 'feedback';
 
 export const XLogoIcon: React.FC<{ className?: string }> = ({ className = 'w-4 h-4' }) => (
   <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
     <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+  </svg>
+);
+
+export const TelegramIcon: React.FC<{ className?: string }> = ({ className = 'w-4 h-4' }) => (
+  <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+    <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z" />
   </svg>
 );
 
@@ -91,7 +99,7 @@ export const FounderSpotlightCard: React.FC<{ compact?: boolean }> = ({ compact 
           href={FOUNDER_X_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="group py-3 flex items-center justify-between gap-3 transition-colors duration-150 hover:bg-white/[0.03] -mx-2 px-2 rounded-[10px]"
+          className="group py-2.5 flex items-center justify-between gap-3 transition-colors duration-150 hover:bg-white/[0.03] -mx-2 px-2 rounded-[10px]"
         >
           <div className="flex items-center gap-3 min-w-0">
             <span className="w-8 h-8 rounded-[10px] bg-white/[0.08] border border-white/12 flex items-center justify-center text-white group-hover:border-[#B8F25C]/50 group-hover:text-[#B8F25C] transition-colors duration-150 shrink-0">
@@ -107,7 +115,28 @@ export const FounderSpotlightCard: React.FC<{ compact?: boolean }> = ({ compact 
           <ArrowUpRight className="w-4 h-4 text-[#71717A] group-hover:text-[#B8F25C] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all duration-150 shrink-0" />
         </a>
 
-        {/* Direct Founder Email */}
+        {/* Featured Telegram Link */}
+        <a
+          href={FOUNDER_TG_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="group py-2.5 flex items-center justify-between gap-3 transition-colors duration-150 hover:bg-white/[0.03] -mx-2 px-2 rounded-[10px]"
+        >
+          <div className="flex items-center gap-3 min-w-0">
+            <span className="w-8 h-8 rounded-[10px] bg-white/[0.08] border border-white/12 flex items-center justify-center text-white group-hover:border-[#B8F25C]/50 group-hover:text-[#B8F25C] transition-colors duration-150 shrink-0">
+              <TelegramIcon className="w-3.5 h-3.5" />
+            </span>
+            <div className="min-w-0">
+              <p className="text-[11px] text-[#9A9AA4] leading-none">Telegram</p>
+              <p className="font-mono text-xs sm:text-[13px] font-semibold text-white group-hover:text-[#B8F25C] truncate mt-1 transition-colors duration-150">
+                {FOUNDER_TG_HANDLE}
+              </p>
+            </div>
+          </div>
+          <ArrowUpRight className="w-4 h-4 text-[#71717A] group-hover:text-[#B8F25C] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all duration-150 shrink-0" />
+        </a>
+
+        {/* Direct Developer Email */}
         <div className="pt-3 flex items-center justify-between gap-2">
           <a
             href={`mailto:${FOUNDER_EMAIL}`}
@@ -308,10 +337,10 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
             </div>
           )}
 
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 pt-1">
+          <div className="flex flex-wrap sm:flex-nowrap items-stretch sm:items-center gap-2 pt-1">
             <button
               type="submit"
-              className="flex-1 inline-flex items-center justify-center gap-2 px-5 min-h-[42px] text-xs font-semibold luma-btn-dark rounded-[12px] whitespace-nowrap"
+              className="w-full sm:w-auto sm:flex-1 inline-flex items-center justify-center gap-2 px-4 min-h-[42px] text-xs font-semibold luma-btn-dark rounded-[12px] whitespace-nowrap"
             >
               <Send className="w-3.5 h-3.5 text-[#B8F25C] dark:text-[#131316]" />
               <span>{t('feedbackSendEmail')}</span>
@@ -321,10 +350,20 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
               href={FOUNDER_X_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 px-4 min-h-[42px] text-xs font-medium text-[#131316] dark:text-[#F5F5F7] bg-[#F5F5F7] dark:bg-[#1F211F] hover:bg-[#ECECEF] dark:hover:bg-[#272A27] border border-[#131316]/10 dark:border-white/10 rounded-[12px] transition-colors duration-150 whitespace-nowrap"
+              className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 min-h-[42px] text-xs font-medium text-[#131316] dark:text-[#F5F5F7] bg-[#F5F5F7] dark:bg-[#1F211F] hover:bg-[#ECECEF] dark:hover:bg-[#272A27] border border-[#131316]/10 dark:border-white/10 rounded-[12px] transition-colors duration-150 whitespace-nowrap"
             >
               <XLogoIcon className="w-3.5 h-3.5" />
               <span>{t('feedbackWriteX')}</span>
+            </a>
+
+            <a
+              href={FOUNDER_TG_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 min-h-[42px] text-xs font-medium text-[#131316] dark:text-[#F5F5F7] bg-[#F5F5F7] dark:bg-[#1F211F] hover:bg-[#ECECEF] dark:hover:bg-[#272A27] border border-[#131316]/10 dark:border-white/10 rounded-[12px] transition-colors duration-150 whitespace-nowrap"
+            >
+              <TelegramIcon className="w-3.5 h-3.5" />
+              <span>{t('feedbackWriteTg')}</span>
             </a>
           </div>
         </form>

@@ -11,7 +11,7 @@ export const LANGUAGES: { code: Lang; label: string; flag: string }[] = [
 ];
 
 export const LANG_STORAGE_KEY = '5par_lang';
-const SUPPORTED_LANGS: readonly Lang[] = ['ru', 'en', 'ja', 'ko', 'ar', 'zh', 'fr'];
+export const SUPPORTED_LANGS: readonly Lang[] = ['ru', 'en', 'ja', 'ko', 'ar', 'zh', 'fr'];
 
 export function isSupportedLang(value: string | null | undefined): value is Lang {
   return Boolean(value && (SUPPORTED_LANGS as readonly string[]).includes(value));
@@ -19,6 +19,13 @@ export function isSupportedLang(value: string | null | undefined): value is Lang
 
 export function detectInitialLang(): Lang {
   if (typeof window === 'undefined') return 'en';
+
+  try {
+    const firstSeg = window.location.pathname.replace(/^\/+|\/+$/g, '').split('/')[0]?.toLowerCase();
+    if (isSupportedLang(firstSeg)) return firstSeg;
+  } catch {
+    // ignore pathname errors
+  }
 
   try {
     const queryLang = new URLSearchParams(window.location.search).get('lang')?.toLowerCase();
@@ -185,15 +192,15 @@ export const T: Record<Lang, Record<string, string>> = {
     addFavorite: 'Добавить в избранное',
     removeFavorite: 'Убрать из избранного',
     founderName: 'Bakh Rustamov',
-    founderRole: 'Фаундер · InTab',
+    founderRole: 'Разработчик · InTab',
     suggestToolBtn: 'Предложить инструмент',
     feedbackBtn: 'Фидбек',
     founderSectionKicker: 'Обратная связь и идеи',
-    founderSectionTitle: 'Не нашли нужный инструмент? Напишите напрямую фаундеру.',
+    founderSectionTitle: 'Не нашли нужный инструмент? Напишите напрямую разработчику.',
     founderSectionDesc: 'InTab развивается по реальным запросам пользователей. Предложите новую утилиту, сообщите об ошибке или поделитесь впечатлением.',
     feedbackModalTitleSuggest: 'Предложить инструмент',
     feedbackModalTitleFeedback: 'Оставить фидбек',
-    feedbackModalDesc: 'Сообщение отправится напрямую фаундеру InTab на bakhrust@gmail.com.',
+    feedbackModalDesc: 'Сообщение отправится напрямую разработчику InTab на bakhrust@gmail.com.',
     feedbackTabSuggest: 'Идея инструмента',
     feedbackTabFeedback: 'Фидбек / Баг',
     feedbackSubjectSuggest: 'Название или суть инструмента',
@@ -205,6 +212,7 @@ export const T: Record<Lang, Record<string, string>> = {
     feedbackSendEmail: 'Отправить на почту',
     feedbackSentNote: 'Открыли черновик письма и скопировали текст в буфер обмена.',
     feedbackWriteX: 'Написать в X',
+    feedbackWriteTg: 'Telegram',
     settingsFeedbackLabel: 'Идеи и фидбек',
   },
   en: {
@@ -339,15 +347,15 @@ export const T: Record<Lang, Record<string, string>> = {
     addFavorite: 'Add to favorites',
     removeFavorite: 'Remove from favorites',
     founderName: 'Bakh Rustamov',
-    founderRole: 'Founder · InTab',
+    founderRole: 'Developer · InTab',
     suggestToolBtn: 'Suggest a tool',
     feedbackBtn: 'Feedback',
     founderSectionKicker: 'Feedback & ideas',
-    founderSectionTitle: 'Missing a tool? Reach out directly to the founder.',
+    founderSectionTitle: 'Missing a tool? Reach out directly to the developer.',
     founderSectionDesc: 'InTab grows from real user requests. Suggest a new browser utility, report an issue, or share feedback directly.',
     feedbackModalTitleSuggest: 'Suggest a tool',
     feedbackModalTitleFeedback: 'Send feedback',
-    feedbackModalDesc: 'Your message goes directly to the InTab founder at bakhrust@gmail.com.',
+    feedbackModalDesc: 'Your message goes directly to the InTab developer at bakhrust@gmail.com.',
     feedbackTabSuggest: 'Tool idea',
     feedbackTabFeedback: 'Feedback / Bug',
     feedbackSubjectSuggest: 'Tool name or idea',
@@ -359,6 +367,7 @@ export const T: Record<Lang, Record<string, string>> = {
     feedbackSendEmail: 'Send via email',
     feedbackSentNote: 'Email draft opened and message copied to your clipboard.',
     feedbackWriteX: 'Message on X',
+    feedbackWriteTg: 'Telegram',
     settingsFeedbackLabel: 'Ideas & feedback',
   },
   ja: {
@@ -493,15 +502,15 @@ export const T: Record<Lang, Record<string, string>> = {
     addFavorite: 'お気に入りに追加',
     removeFavorite: 'お気に入りから削除',
     founderName: 'Bakh Rustamov',
-    founderRole: 'ファウンダー · InTab',
+    founderRole: '開発者 · InTab',
     suggestToolBtn: 'ツールを提案',
     feedbackBtn: 'フィードバック',
     founderSectionKicker: 'アイデアとご意見',
-    founderSectionTitle: '必要なツールがありませんか？ファウンダーへ直接ご連絡ください。',
+    founderSectionTitle: '必要なツールがありませんか？開発者へ直接ご連絡ください。',
     founderSectionDesc: 'InTab はユーザーの声をもとに進化しています。新しいツールの提案や不具合の報告をお気軽にお送りください。',
     feedbackModalTitleSuggest: 'ツールを提案する',
     feedbackModalTitleFeedback: 'フィードバックを送る',
-    feedbackModalDesc: 'メッセージは InTab ファウンダー宛（bakhrust@gmail.com）に直接届きます。',
+    feedbackModalDesc: 'メッセージは InTab 開発者宛（bakhrust@gmail.com）に直接届きます。',
     feedbackTabSuggest: 'ツールの提案',
     feedbackTabFeedback: 'ご意見・バグ報告',
     feedbackSubjectSuggest: 'ツール名または概要',
@@ -513,6 +522,7 @@ export const T: Record<Lang, Record<string, string>> = {
     feedbackSendEmail: 'メールで送信',
     feedbackSentNote: 'メール下書きを開き、本文をクリップボードにコピーしました。',
     feedbackWriteX: 'X で連絡する',
+    feedbackWriteTg: 'Telegram',
     settingsFeedbackLabel: 'ご提案・フィードバック',
   },
   ko: {
@@ -647,15 +657,15 @@ export const T: Record<Lang, Record<string, string>> = {
     addFavorite: '즐겨찾기 추가',
     removeFavorite: '즐겨찾기 해제',
     founderName: 'Bakh Rustamov',
-    founderRole: '파운더 · InTab',
+    founderRole: '개발자 · InTab',
     suggestToolBtn: '도구 제안하기',
     feedbackBtn: '피드백',
     founderSectionKicker: '아이디어 및 피드백',
-    founderSectionTitle: '원하는 도구가 없나요? 파운더에게 직접 알려주세요.',
+    founderSectionTitle: '원하는 도구가 없나요? 개발자에게 직접 알려주세요.',
     founderSectionDesc: 'InTab은 실제 사용자 요청을 바탕으로 성장합니다. 새 유틸리티를 제안하거나 오류 제보 및 의견을 보내주세요.',
     feedbackModalTitleSuggest: '새 도구 제안하기',
     feedbackModalTitleFeedback: '피드백 보내기',
-    feedbackModalDesc: '메시지는 InTab 파운더 이메일(bakhrust@gmail.com)로 바로 전달됩니다.',
+    feedbackModalDesc: '메시지는 InTab 개발자 이메일(bakhrust@gmail.com)로 바로 전달됩니다.',
     feedbackTabSuggest: '도구 아이디어',
     feedbackTabFeedback: '피드백 / 버그',
     feedbackSubjectSuggest: '도구 이름 또는 아이디어',
@@ -667,6 +677,7 @@ export const T: Record<Lang, Record<string, string>> = {
     feedbackSendEmail: '이메일로 보내기',
     feedbackSentNote: '이메일 작성 창을 열고 내용을 클립보드에 복사했습니다.',
     feedbackWriteX: 'X에서 메시지 보내기',
+    feedbackWriteTg: 'Telegram',
     settingsFeedbackLabel: '제안 및 피드백',
   },
   ar: {
@@ -801,15 +812,15 @@ export const T: Record<Lang, Record<string, string>> = {
     addFavorite: 'إضافة إلى المفضلة',
     removeFavorite: 'إزالة من المفضلة',
     founderName: 'Bakh Rustamov',
-    founderRole: 'المؤسس · InTab',
+    founderRole: 'المطوّر · InTab',
     suggestToolBtn: 'اقتراح أداة',
     feedbackBtn: 'ملاحظات',
     founderSectionKicker: 'الأفكار والملاحظات',
-    founderSectionTitle: 'لم تجد الأداة المطلوبة؟ تواصل مع المؤسس مباشرة.',
+    founderSectionTitle: 'لم تجد الأداة المطلوبة؟ تواصل مع المطوّر مباشرة.',
     founderSectionDesc: 'يتطور InTab بفضل طلبات المستخدمين. اقترح أداة جديدة أو أبلغ عن مشكلة أو شاركنا رأيك.',
     feedbackModalTitleSuggest: 'اقتراح أداة جديدة',
     feedbackModalTitleFeedback: 'إرسال ملاحظات',
-    feedbackModalDesc: 'تصل رسالتك مباشرة إلى مؤسس InTab عبر bakhrust@gmail.com.',
+    feedbackModalDesc: 'تصل رسالتك مباشرة إلى مطوّر InTab عبر bakhrust@gmail.com.',
     feedbackTabSuggest: 'فكرة أداة',
     feedbackTabFeedback: 'ملاحظات / خطأ',
     feedbackSubjectSuggest: 'اسم الأداة أو الفكرة',
@@ -821,6 +832,7 @@ export const T: Record<Lang, Record<string, string>> = {
     feedbackSendEmail: 'إرسال عبر البريد',
     feedbackSentNote: 'تم فتح مسودة البريد ونسخ النص إلى الحافظة.',
     feedbackWriteX: 'راسلني على X',
+    feedbackWriteTg: 'تيليجرام',
     settingsFeedbackLabel: 'الأفكار والملاحظات',
   },
   zh: {
@@ -955,15 +967,15 @@ export const T: Record<Lang, Record<string, string>> = {
     addFavorite: '加入收藏',
     removeFavorite: '取消收藏',
     founderName: 'Bakh Rustamov',
-    founderRole: '创始人 · InTab',
+    founderRole: '开发者 · InTab',
     suggestToolBtn: '建议新工具',
     feedbackBtn: '意见反馈',
     founderSectionKicker: '反馈与建议',
-    founderSectionTitle: '没找到需要的工具？直接联系创始人。',
+    founderSectionTitle: '没找到需要的工具？直接联系开发者。',
     founderSectionDesc: 'InTab 根据真实用户需求不断进化。欢迎提交新工具创意、问题反馈或使用建议。',
     feedbackModalTitleSuggest: '建议新工具',
     feedbackModalTitleFeedback: '发送反馈',
-    feedbackModalDesc: '您的消息将直接发送给 InTab 创始人（bakhrust@gmail.com）。',
+    feedbackModalDesc: '您的消息将直接发送给 InTab 开发者（bakhrust@gmail.com）。',
     feedbackTabSuggest: '工具创意',
     feedbackTabFeedback: '反馈 / Bug',
     feedbackSubjectSuggest: '工具名称或想法',
@@ -975,6 +987,7 @@ export const T: Record<Lang, Record<string, string>> = {
     feedbackSendEmail: '通过邮件发送',
     feedbackSentNote: '已打开邮件草稿，并将内容复制到剪贴板。',
     feedbackWriteX: '在 X 上联系',
+    feedbackWriteTg: 'Telegram',
     settingsFeedbackLabel: '建议与反馈',
   },
   fr: {
@@ -1109,15 +1122,15 @@ export const T: Record<Lang, Record<string, string>> = {
     addFavorite: 'Ajouter aux favoris',
     removeFavorite: 'Retirer des favoris',
     founderName: 'Bakh Rustamov',
-    founderRole: 'Fondateur · InTab',
+    founderRole: 'Développeur · InTab',
     suggestToolBtn: 'Proposer un outil',
     feedbackBtn: 'Feedback',
     founderSectionKicker: 'Idées & retours',
-    founderSectionTitle: 'Un outil manque ? Écrivez directement au fondateur.',
+    founderSectionTitle: 'Un outil manque ? Écrivez directement au développeur.',
     founderSectionDesc: 'InTab évolue grâce à vos demandes. Proposez un nouvel utilitaire, signalez un bug ou partagez votre avis.',
     feedbackModalTitleSuggest: 'Proposer un outil',
     feedbackModalTitleFeedback: 'Envoyer un feedback',
-    feedbackModalDesc: 'Votre message arrive directement chez le fondateur d’InTab sur bakhrust@gmail.com.',
+    feedbackModalDesc: 'Votre message arrive directement chez le développeur d’InTab sur bakhrust@gmail.com.',
     feedbackTabSuggest: 'Idée d’outil',
     feedbackTabFeedback: 'Feedback / Bug',
     feedbackSubjectSuggest: 'Nom ou idée de l’outil',
@@ -1129,6 +1142,7 @@ export const T: Record<Lang, Record<string, string>> = {
     feedbackSendEmail: 'Envoyer par e-mail',
     feedbackSentNote: 'Brouillon ouvert dans votre messagerie et texte copié dans le presse-papiers.',
     feedbackWriteX: 'Écrire sur X',
+    feedbackWriteTg: 'Telegram',
     settingsFeedbackLabel: 'Idées & feedback',
   },
 };

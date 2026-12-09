@@ -4,66 +4,15 @@ import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
 import {CATEGORY_LABELS, TOOLS, ToolCategory} from './src/types/tools.ts';
+import {SUPPORTED_LANGS} from './src/utils/i18n.ts';
+import {
+  buildSitemapXml,
+  DEFAULT_APP_URL,
+  injectSeoIntoHtml,
+  normalizeBaseUrl,
+  resolvePageSeoMeta,
+} from './src/utils/seoMeta.ts';
 import {SEO_TOOL_ALIASES} from './src/utils/seoRoutes.ts';
-
-function escapeHtml(str: string): string {
-  return str
-    .replace(/&/g, '&amp;')
-    .replace(/"/g, '&quot;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
-}
-
-function buildRouteHtml(
-  templateHtml: string,
-  {
-    title,
-    description,
-    canonicalUrl,
-    jsonLd,
-  }: {
-    title: string;
-    description: string;
-    canonicalUrl: string;
-    jsonLd: Record<string, unknown>;
-  }
-): string {
-  const safeTitle = escapeHtml(title);
-  const safeDesc = escapeHtml(description);
-  const safeUrl = escapeHtml(canonicalUrl);
-  const safeLd = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
-
-  return templateHtml
-    .replace(/<title>[\s\S]*?<\/title>/, `<title>${safeTitle}</title>`)
-    .replace(
-      /<meta\s+name="description"[\s\S]*?\/>/,
-      `<meta name="description" content="${safeDesc}" />`
-    )
-    .replace(
-      /<link\s+rel="canonical"[\s\S]*?\/>/,
-      `<link rel="canonical" href="${safeUrl}" />`
-    )
-    .replace(
-      /<meta\s+property="og:title"[\s\S]*?\/>/,
-      `<meta property="og:title" content="${safeTitle}" />`
-    )
-    .replace(
-      /<meta\s+property="og:description"[\s\S]*?\/>/,
-      `<meta property="og:description" content="${safeDesc}" />`
-    )
-    .replace(
-      /<meta\s+name="twitter:title"[\s\S]*?\/>/,
-      `<meta name="twitter:title" content="${safeTitle}" />`
-    )
-    .replace(
-      /<meta\s+name="twitter:description"[\s\S]*?\/>/,
-      `<meta name="twitter:description" content="${safeDesc}" />`
-    )
-    .replace(
-      /<script id="octopus-ld-json" type="application\/ld\+json">[\s\S]*?<\/script>/,
-      `<script id="octopus-ld-json" type="application/ld+json">${safeLd}</script>`
-    );
-}
 
 export default defineConfig(() => {
   return {
@@ -92,98 +41,55 @@ export default defineConfig(() => {
             return;
           }
           const templateHtml = fs.readFileSync(indexHtmlPath, 'utf-8');
-          const baseUrl = (process.env.APP_URL || 'https://octopus.app').replace(/\/+$/, '');
-          const makeUrl = (route: string) => (route ? `${baseUrl}/${route}` : `${baseUrl}/`);
+          const baseUrl = normalizeBaseUrl(process.env.APP_URL || DEFAULT_APP_URL);
 
-          const emitRoute = (
-            route: string,
-            meta: {title: string; description: string; jsonLd: Record<string, unknown>}
-          ) => {
-            const cleanRoute = route.replace(/^\/+|\/+$/g, '');
-            if (!cleanRoute) return;
-            const outDir = path.resolve(distDir, cleanRoute);
-            fs.mkdirSync(outDir, {recursive: true});
-            const html = buildRouteHtml(templateHtml, {
-              ...meta,
-              canonicalUrl: makeUrl(cleanRoute),
+          const emitRoute = (routePath: string) => {
+            const cleanRoute = routePath.replace(/^\/+|\/+$/g, '');
+            const meta = resolvePageSeoMeta({
+              pathname: cleanRoute ? `/${cleanRoute}` : '/',
+              baseUrl,
             });
+            const html = injectSeoIntoHtml(templateHtml, meta, {includeRootFallback: true});
+            const outDir = cleanRoute ? path.resolve(distDir, cleanRoute) : distDir;
+            fs.mkdirSync(outDir, {recursive: true});
             fs.writeFileSync(path.resolve(outDir, 'index.html'), html, 'utf-8');
           };
 
-          for (const tool of TOOLS) {
-            const title = `${tool.title} — онлайн бесплатно без регистрации | Octopus`;
-            const description = `${tool.description} 100% локально в браузере, без отправки файлов на сервер в Octopus.`;
-            emitRoute(tool.id, {
-              title,
-              description,
-              jsonLd: {
-                '@context': 'https://schema.org',
-                '@type': 'WebApplication',
-                name: `${tool.title} — Octopus`,
-                applicationCategory: 'UtilitiesApplication',
-                operatingSystem: 'All',
-                url: makeUrl(tool.id),
-                description,
-                offers: {'@type': 'Offer', price: '0', priceCurrency: 'RUB'},
-              },
-            });
-          }
+          const categories = Object.keys(CATEGORY_LABELS).filter((k) => k !== 'all') as ToolCategory[];
+          const localizedLangs = SUPPORTED_LANGS.filter((l) => l !== 'en');
 
-          for (const alias of SEO_TOOL_ALIASES) {
-            emitRoute(alias.path, {
-              title: alias.title,
-              description: alias.description,
-              jsonLd: {
-                '@context': 'https://schema.org',
-                '@type': 'WebApplication',
-                name: alias.title,
-                applicationCategory: 'UtilitiesApplication',
-                operatingSystem: 'All',
-                url: makeUrl(alias.path),
-                description: alias.description,
-                offers: {'@type': 'Offer', price: '0', priceCurrency: 'RUB'},
-              },
-            });
-          }
-
-          const categories = Object.keys(CATEGORY_LABELS) as ToolCategory[];
+          // Emit English canonical root + routes
+          emitRoute('');
           for (const cat of categories) {
-            const label = CATEGORY_LABELS[cat];
-            const title = `${label} — онлайн-инструменты бесплатно | Octopus`;
-            const description = `${label}: бесплатные локальные инструменты Octopus прямо в браузере без отправки файлов на сервер.`;
-            emitRoute(`category/${cat}`, {
-              title,
-              description,
-              jsonLd: {
-                '@context': 'https://schema.org',
-                '@type': 'CollectionPage',
-                name: `${label} — Octopus`,
-                url: makeUrl(`category/${cat}`),
-                description,
-              },
-            });
+            emitRoute(`category/${cat}`);
+          }
+          for (const tool of TOOLS) {
+            emitRoute(tool.id);
+          }
+          for (const alias of SEO_TOOL_ALIASES) {
+            emitRoute(alias.path);
           }
 
-          if (baseUrl) {
-            const sitemapEntries = [
-              makeUrl(''),
-              ...categories.map((c) => makeUrl(`category/${c}`)),
-              ...SEO_TOOL_ALIASES.map((a) => makeUrl(a.path)),
-              ...TOOLS.map((t) => makeUrl(t.id)),
-            ];
-            const xml = [
-              '<?xml version="1.0" encoding="UTF-8"?>',
-              '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-              ...sitemapEntries.map((loc) => `  <url><loc>${escapeHtml(loc)}</loc></url>`),
-              '</urlset>',
-            ].join('\n');
-            fs.writeFileSync(path.resolve(distDir, 'sitemap.xml'), xml, 'utf-8');
-            fs.writeFileSync(
-              path.resolve(distDir, 'robots.txt'),
-              `User-agent: *\nAllow: /\n\nSitemap: ${baseUrl}/sitemap.xml\n`,
-              'utf-8'
-            );
+          // Emit localized routes for all non-English languages
+          for (const lang of localizedLangs) {
+            emitRoute(lang);
+            for (const cat of categories) {
+              emitRoute(`${lang}/category/${cat}`);
+            }
+            for (const tool of TOOLS) {
+              emitRoute(`${lang}/${tool.id}`);
+            }
+            for (const alias of SEO_TOOL_ALIASES) {
+              emitRoute(`${lang}/${alias.path}`);
+            }
           }
+
+          fs.writeFileSync(path.resolve(distDir, 'sitemap.xml'), buildSitemapXml(baseUrl), 'utf-8');
+          fs.writeFileSync(
+            path.resolve(distDir, 'robots.txt'),
+            `User-agent: *\nAllow: /\nDisallow: /stats\nDisallow: /api/\n\nSitemap: ${baseUrl}/sitemap.xml\n`,
+            'utf-8'
+          );
         },
       },
     ],

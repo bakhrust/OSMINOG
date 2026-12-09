@@ -1,5 +1,5 @@
 import 'dotenv/config';
-import express from 'express';
+import express, { type Request } from 'express';
 import fs from 'node:fs';
 import path from 'node:path';
 import {
@@ -10,6 +10,46 @@ import {
   handleStatsUnlock,
   handleTrack,
 } from './server/analyticsHandlers.ts';
+import {
+  buildSitemapXml,
+  DEFAULT_APP_URL,
+  injectSeoIntoHtml,
+  normalizeBaseUrl,
+  resolvePageSeoMeta,
+} from './src/utils/seoMeta.ts';
+
+function resolveRequestBaseUrl(req: Request): string {
+  if (process.env.APP_URL) {
+    return normalizeBaseUrl(process.env.APP_URL);
+  }
+  const forwardedProto = req.get('x-forwarded-proto')?.split(',')[0]?.trim();
+  const host = req.get('x-forwarded-host')?.split(',')[0]?.trim() || req.get('host');
+  if (host) {
+    const proto = forwardedProto || req.protocol || 'https';
+    return normalizeBaseUrl(`${proto}://${host}`);
+  }
+  return DEFAULT_APP_URL;
+}
+
+function isHtmlPageRequest(req: Request): boolean {
+  if (req.method !== 'GET') return false;
+  const reqPath = req.path || '/';
+  if (
+    reqPath.startsWith('/api/') ||
+    reqPath.startsWith('/src/') ||
+    reqPath.startsWith('/assets/') ||
+    reqPath.startsWith('/@') ||
+    reqPath.startsWith('/node_modules/')
+  ) {
+    return false;
+  }
+  const lastSegment = reqPath.split('/').pop() || '';
+  if (lastSegment.includes('.')) {
+    return false;
+  }
+  const accept = req.headers.accept || '';
+  return !accept || accept.includes('text/html') || accept.includes('*/*');
+}
 
 async function startServer() {
   const app = express();
@@ -73,28 +113,76 @@ async function startServer() {
     }
   });
 
+  app.get('/robots.txt', (req, res) => {
+    const baseUrl = resolveRequestBaseUrl(req);
+    res
+      .type('text/plain; charset=utf-8')
+      .send(`User-agent: *\nAllow: /\nDisallow: /stats\nDisallow: /api/\n\nSitemap: ${baseUrl}/sitemap.xml\n`);
+  });
+
+  app.get('/sitemap.xml', (req, res) => {
+    const baseUrl = resolveRequestBaseUrl(req);
+    const xml = buildSitemapXml(baseUrl);
+    res.type('application/xml; charset=utf-8').send(xml);
+  });
+
   if (!isProd) {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: 'spa',
     });
+
+    app.use(async (req, res, next) => {
+      if (!isHtmlPageRequest(req)) {
+        return next();
+      }
+      try {
+        const indexPath = path.resolve(process.cwd(), 'index.html');
+        const rawHtml = fs.readFileSync(indexPath, 'utf-8');
+        const transformedHtml = await vite.transformIndexHtml(req.originalUrl, rawHtml);
+        const search = req.originalUrl.includes('?') ? req.originalUrl.slice(req.originalUrl.indexOf('?')) : '';
+        const meta = resolvePageSeoMeta({
+          pathname: req.path,
+          search,
+          baseUrl: resolveRequestBaseUrl(req),
+        });
+        const finalHtml = injectSeoIntoHtml(transformedHtml, meta, { includeRootFallback: true });
+        res.status(meta.route.isNotFound ? 404 : 200).type('text/html; charset=utf-8').send(finalHtml);
+      } catch (err) {
+        vite.ssrFixStacktrace(err as Error);
+        next(err);
+      }
+    });
+
     app.use(vite.middlewares);
   } else {
     const distDir = path.resolve(process.cwd(), 'dist');
-    app.use(express.static(distDir));
-    app.get('*', (_req, res) => {
-      const indexFile = path.resolve(distDir, 'index.html');
-      if (fs.existsSync(indexFile)) {
-        res.sendFile(indexFile);
-      } else {
+    const indexFile = path.resolve(distDir, 'index.html');
+    const cachedTemplate = fs.existsSync(indexFile) ? fs.readFileSync(indexFile, 'utf-8') : '';
+
+    app.use(express.static(distDir, { index: false }));
+
+    app.get('*', (req, res) => {
+      const template =
+        cachedTemplate || (fs.existsSync(indexFile) ? fs.readFileSync(indexFile, 'utf-8') : '');
+      if (!template) {
         res.status(404).send('Not found');
+        return;
       }
+      const search = req.originalUrl.includes('?') ? req.originalUrl.slice(req.originalUrl.indexOf('?')) : '';
+      const meta = resolvePageSeoMeta({
+        pathname: req.path,
+        search,
+        baseUrl: resolveRequestBaseUrl(req),
+      });
+      const finalHtml = injectSeoIntoHtml(template, meta, { includeRootFallback: true });
+      res.status(meta.route.isNotFound ? 404 : 200).type('text/html; charset=utf-8').send(finalHtml);
     });
   }
 
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`Octopus server listening on http://0.0.0.0:${PORT}`);
+    console.log(`InTab server listening on http://0.0.0.0:${PORT}`);
   });
 }
 

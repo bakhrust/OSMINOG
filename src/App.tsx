@@ -2,6 +2,7 @@ import React, { Component, Suspense, lazy, useEffect, useMemo, useRef, useState 
 import { detectInitialLang, LANG_STORAGE_KEY, Lang, LANGUAGES, T } from './utils/i18n';
 import { LangContext, translateUiText, useLang } from './utils/langContext';
 import { applyPageSeo, resolveRouteFromLocation } from './utils/seo';
+import { extractLangAndPath } from './utils/seoMeta';
 import {
   trackHeartbeat,
   trackPageView,
@@ -531,6 +532,19 @@ export default function App() {
     } catch {
       // ignore storage errors
     }
+    const { pathLang, barePath } = extractLangAndPath(window.location.pathname);
+    if (pathLang && pathLang !== nextLang) {
+      const nextUrl =
+        nextLang === 'en'
+          ? barePath
+            ? `/${barePath}`
+            : '/'
+          : barePath
+            ? `/${nextLang}/${barePath}`
+            : `/${nextLang}`;
+      window.history.replaceState({}, '', nextUrl);
+      setCurrentPath(nextUrl);
+    }
   };
 
   useEffect(() => {
@@ -738,12 +752,24 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const formatLocalizedRoute = (bareTarget: string) => {
+    const cleanBare = bareTarget.replace(/^\/+|\/+$/g, '');
+    const { pathLang } = extractLangAndPath(window.location.pathname);
+    if (pathLang && pathLang !== 'en') {
+      return cleanBare ? `/${pathLang}/${cleanBare}` : `/${pathLang}`;
+    }
+    return cleanBare ? `/${cleanBare}` : '/';
+  };
+
   useEffect(() => {
     const onPopState = () => {
       const resolved = resolveRouteFromLocation(window.location.pathname, window.location.search);
       setActiveTool(resolved.toolId);
       setIsStatsRoute(resolved.isStats);
       setCategoryFilter(resolved.category);
+      if (resolved.urlLang) {
+        setLangState(resolved.urlLang);
+      }
       setCurrentPath(window.location.pathname || '/');
     };
     window.addEventListener('popstate', onPopState);
@@ -758,7 +784,7 @@ export default function App() {
     setIsStatsRoute(false);
     setActiveTool(id);
     setMobileSheet('none');
-    navigateTo(explicitPath || `/${id}`);
+    navigateTo(formatLocalizedRoute(explicitPath || id));
     trackToolUsage(id, lang);
     setRecentIds((prev) => {
       const next = [id, ...prev.filter((item) => item !== id)].slice(0, 6);
@@ -780,7 +806,7 @@ export default function App() {
     if (cat !== 'all' && cat !== 'favorites') {
       setExpandedCats((prev) => ({ ...prev, [cat]: true }));
     }
-    navigateTo(cat === 'all' || cat === 'favorites' ? '/' : `/category/${cat}`);
+    navigateTo(formatLocalizedRoute(cat === 'all' || cat === 'favorites' ? '' : `category/${cat}`));
     if (cat === 'all' && !scrollCatalog) {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else if (cat === 'all') {

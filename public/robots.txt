@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /stats
+Disallow: /api/
 
-Sitemap: /sitemap.xml
+Sitemap: https://intab.app/sitemap.xml
