@@ -218,6 +218,7 @@ export const T: Record<Lang, Record<string, string>> = {
     termsOfUse: 'Условия использования',
     privacyMetaDesc: 'Политика конфиденциальности InTab: 100% локальная обработка файлов в браузере, без отправки документов на сервер и с минимальной анонимной аналитикой.',
     termsMetaDesc: 'Условия использования InTab: бесплатные локальные браузерные инструменты без гарантий, ответственность пользователя и добровольные пожертвования.',
+    footerLegalTitle: 'Информация и документы',
   },
   en: {
     brand: 'InTab',
@@ -377,6 +378,7 @@ export const T: Record<Lang, Record<string, string>> = {
     termsOfUse: 'Terms of Use',
     privacyMetaDesc: 'InTab Privacy Policy: 100% browser-local file processing with zero server uploads, local preferences, and minimal anonymous usage analytics.',
     termsMetaDesc: 'InTab Terms of Use: free local browser utilities provided as is, user content responsibility, and voluntary non-refundable donations.',
+    footerLegalTitle: 'Project & Legal',
   },
   ja: {
     brand: 'InTab',
@@ -536,6 +538,7 @@ export const T: Record<Lang, Record<string, string>> = {
     termsOfUse: '利用規約',
     privacyMetaDesc: 'InTab プライバシーポリシー：ブラウザ内で100%ローカル処理し、ファイルをサーバーに送信しません。最小限の匿名利用統計とローカル設定について。',
     termsMetaDesc: 'InTab 利用規約：無料ブラウザツールの「現状有姿」での提供、ユーザーのファイル管理責任、および任意の寄付について。',
+    footerLegalTitle: '情報・規約',
   },
   ko: {
     brand: 'InTab',
@@ -695,6 +698,7 @@ export const T: Record<Lang, Record<string, string>> = {
     termsOfUse: '이용약관',
     privacyMetaDesc: 'InTab 개인정보처리방침: 모든 파일은 서버 업로드 없이 브라우저 내에서 100% 로컬로 처리되며 최소한의 익명 통계만 수집됩니다.',
     termsMetaDesc: 'InTab 이용약관: 무료 로컬 브라우저 도구 제공, 사용자 콘텐츠 책임, 무보증 원칙 및 자발적 후원에 대한 안내입니다.',
+    footerLegalTitle: '정보 및 약관',
   },
   ar: {
     brand: 'InTab',
@@ -854,6 +858,7 @@ export const T: Record<Lang, Record<string, string>> = {
     termsOfUse: 'شروط الاستخدام',
     privacyMetaDesc: 'سياسة الخصوصية لـ InTab: معالجة الملفات محلياً بنسبة 100% داخل المتصفح دون رفعها للخادم، مع إحصائيات استخدام مجهولة الهوية.',
     termsMetaDesc: 'شروط استخدام InTab: أدوات متصفح محلية مجانية كما هي، مسؤولية المستخدم عن الملفات، والتبرعات الطوعية.',
+    footerLegalTitle: 'معلومات وقانوني',
   },
   zh: {
     brand: 'InTab',
@@ -1013,6 +1018,7 @@ export const T: Record<Lang, Record<string, string>> = {
     termsOfUse: '使用条款',
     privacyMetaDesc: 'InTab 隐私政策：所有文件 100% 在浏览器本地处理，绝不上传至服务器，仅保存本地偏好并使用最简匿名统计。',
     termsMetaDesc: 'InTab 使用条款：按“现状”免费提供本地浏览器工具、用户对文件内容的责任及自愿捐赠说明。',
+    footerLegalTitle: '信息与条款',
   },
   fr: {
     brand: 'InTab',
@@ -1172,5 +1178,6 @@ export const T: Record<Lang, Record<string, string>> = {
     termsOfUse: 'Conditions d’utilisation',
     privacyMetaDesc: 'Politique de confidentialité InTab : traitement 100 % local dans le navigateur sans envoi de fichiers, préférences locales et statistiques anonymes minimales.',
     termsMetaDesc: 'Conditions d’utilisation InTab : outils gratuits fournis en l’état, responsabilité de l’utilisateur et dons volontaires non remboursables.',
+    footerLegalTitle: 'Projet & Légal',
   },
 };

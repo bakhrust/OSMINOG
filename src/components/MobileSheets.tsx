@@ -319,7 +319,7 @@ export const MobileSettingsSheet: React.FC<MobileSettingsSheetProps> = ({
 
           <FounderSpotlightCard compact={true} />
 
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-2 border-t border-[#131316]/8 dark:border-white/8 text-xs text-[#5F5F6A] dark:text-[#9A9AA4]">
+          <div className="grid grid-cols-2 gap-2 pt-3 border-t border-[#131316]/8 dark:border-white/8">
             <a
               href="/privacy"
               onClick={(e) => {
@@ -329,11 +329,10 @@ export const MobileSettingsSheet: React.FC<MobileSettingsSheetProps> = ({
                   onOpenLegal('privacy');
                 }
               }}
-              className="py-1 hover:text-[#131316] dark:hover:text-[#F5F5F7] hover:underline underline-offset-4 transition-colors"
+              className="min-h-[40px] px-3 flex items-center justify-center text-center text-xs font-medium text-[#5F5F6A] dark:text-[#9A9AA4] hover:text-[#131316] dark:hover:text-[#F5F5F7] bg-[#F5F5F7] dark:bg-[#1F211F] border border-[#131316]/8 dark:border-white/10 rounded-[12px] transition-colors truncate"
             >
               {t('privacyPolicy')}
             </a>
-            <span aria-hidden="true">·</span>
             <a
               href="/terms"
               onClick={(e) => {
@@ -343,14 +342,14 @@ export const MobileSettingsSheet: React.FC<MobileSettingsSheetProps> = ({
                   onOpenLegal('terms');
                 }
               }}
-              className="py-1 hover:text-[#131316] dark:hover:text-[#F5F5F7] hover:underline underline-offset-4 transition-colors"
+              className="min-h-[40px] px-3 flex items-center justify-center text-center text-xs font-medium text-[#5F5F6A] dark:text-[#9A9AA4] hover:text-[#131316] dark:hover:text-[#F5F5F7] bg-[#F5F5F7] dark:bg-[#1F211F] border border-[#131316]/8 dark:border-white/10 rounded-[12px] transition-colors truncate"
             >
               {t('termsOfUse')}
             </a>
           </div>
 
-          <p className="text-[11px] font-mono text-[#9A9AA4] dark:text-[#71717A] pt-1">
-            {t('brand')} · {TOOLS.length} {t('toolsCount')} · {t('footerNotice')}
+          <p className="text-[11px] font-mono text-center text-[#9A9AA4] dark:text-[#71717A] pt-1">
+            {t('brand')} · {TOOLS.length} {t('toolsCount')} · {t('localFirst')}
           </p>
         </div>
       </div>

@@ -41,7 +41,10 @@ export default defineConfig(() => {
             return;
           }
           const templateHtml = fs.readFileSync(indexHtmlPath, 'utf-8');
-          const baseUrl = normalizeBaseUrl(process.env.APP_URL || DEFAULT_APP_URL);
+          const envAppUrl = process.env.APP_URL && !process.env.APP_URL.includes('ais-dev-')
+            ? process.env.APP_URL
+            : '';
+          const baseUrl = normalizeBaseUrl(envAppUrl || DEFAULT_APP_URL);
 
           const emitRoute = (routePath: string) => {
             const cleanRoute = routePath.replace(/^\/+|\/+$/g, '');

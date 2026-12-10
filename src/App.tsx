@@ -65,6 +65,7 @@ import {
   Link2,
   List,
   Lock,
+  Mail,
   Maximize2,
   Menu,
   Mic,
@@ -118,7 +119,18 @@ import { LandingPage } from './components/LandingPage';
 import { MobileServicesMenu } from './components/MobileServicesMenu';
 import { MobileRecentSheet, MobileSettingsSheet } from './components/MobileSheets';
 import { SupportPopupModal } from './components/SupportPopupModal';
-import { DesktopSettingsModal, FeedbackModal, FeedbackMode } from './components/FounderFeedback';
+import {
+  DesktopSettingsModal,
+  FeedbackModal,
+  FeedbackMode,
+  FOUNDER_EMAIL,
+  FOUNDER_TG_HANDLE,
+  FOUNDER_TG_URL,
+  FOUNDER_X_HANDLE,
+  FOUNDER_X_URL,
+  TelegramIcon,
+  XLogoIcon,
+} from './components/FounderFeedback';
 import { LegalPage } from './components/LegalPage';
 
 function lazyTool<K extends string>(
@@ -2418,73 +2430,149 @@ export default function App() {
             )}
           </main>
 
-          {/* Clean Footer */}
-          <footer className="hidden md:block border-t border-[#131316]/8 dark:border-white/8 py-6 mt-auto bg-[#F5F5F7] dark:bg-[#161718]">
-            <div className="max-w-6xl mx-auto px-6 lg:px-8 space-y-2.5 text-xs text-[#5F5F6A] dark:text-[#9A9AA4]">
-              <div className="flex flex-wrap items-center justify-between gap-4">
-                <span className="inline-flex items-center gap-2 font-semibold text-[#131316] dark:text-[#F5F5F7]">
-                  <InTabMark className="w-4 h-4" />
-                  <span>
-                    {t('brand')} · {t('localFirst')}
-                  </span>
-                </span>
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                  <span>{t('footerNotice')}</span>
-                  <span className="text-[#D4D4DC] dark:text-[#3A3D3A]" aria-hidden="true">·</span>
-                  <a
-                    href="/privacy"
-                    onClick={(e) => {
-                      if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
-                        e.preventDefault();
-                        openLegalPage('privacy');
-                      }
-                    }}
-                    className="hover:text-[#131316] dark:hover:text-[#F5F5F7] hover:underline underline-offset-4 transition-colors duration-150"
-                  >
-                    {t('privacyPolicy')}
-                  </a>
-                  <span className="text-[#D4D4DC] dark:text-[#3A3D3A]" aria-hidden="true">·</span>
-                  <a
-                    href="/terms"
-                    onClick={(e) => {
-                      if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
-                        e.preventDefault();
-                        openLegalPage('terms');
-                      }
-                    }}
-                    className="hover:text-[#131316] dark:hover:text-[#F5F5F7] hover:underline underline-offset-4 transition-colors duration-150"
-                  >
-                    {t('termsOfUse')}
-                  </a>
+          {/* Clean Structured Footer */}
+          <footer className="border-t border-[#131316]/8 dark:border-white/8 bg-[#F5F5F7] dark:bg-[#161718] pt-10 pb-24 md:pb-8 mt-auto">
+            <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 text-xs text-[#5F5F6A] dark:text-[#9A9AA4]">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8">
+                {/* Brand & Contacts */}
+                <div className="sm:col-span-2 lg:col-span-5 space-y-3">
+                  <div className="flex items-center gap-2.5">
+                    <InTabMark className="w-5 h-5" />
+                    <span className="font-display text-sm font-bold text-[#131316] dark:text-[#F5F5F7]">
+                      {t('brand')}
+                    </span>
+                    <span className="font-mono text-[11px] px-2 py-0.5 rounded-md bg-white dark:bg-[#1F211F] border border-[#131316]/8 dark:border-white/10 text-[#4A6E16] dark:text-[#B8F25C]">
+                      {TOOLS.length} {t('toolsCount')}
+                    </span>
+                  </div>
+                  <p className="text-xs leading-relaxed text-[#5F5F6A] dark:text-[#9A9AA4] max-w-sm">
+                    {t('footerNotice')}
+                  </p>
+                  <div className="flex flex-wrap items-center gap-2 pt-1">
+                    <a
+                      href={`mailto:${FOUNDER_EMAIL}`}
+                      className="inline-flex items-center gap-1.5 px-2.5 h-8 rounded-[9px] bg-white dark:bg-[#1F211F] border border-[#131316]/8 dark:border-white/10 text-[11px] font-mono text-[#131316] dark:text-[#F5F5F7] hover:border-[#131316]/24 dark:hover:border-white/24 transition-colors"
+                    >
+                      <Mail className="w-3 h-3 text-[#4A6E16] dark:text-[#B8F25C]" />
+                      <span>{FOUNDER_EMAIL}</span>
+                    </a>
+                    <a
+                      href={FOUNDER_TG_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 px-2.5 h-8 rounded-[9px] bg-white dark:bg-[#1F211F] border border-[#131316]/8 dark:border-white/10 text-[11px] font-mono text-[#131316] dark:text-[#F5F5F7] hover:border-[#131316]/24 dark:hover:border-white/24 transition-colors"
+                    >
+                      <TelegramIcon className="w-3 h-3 text-[#4A6E16] dark:text-[#B8F25C]" />
+                      <span>{FOUNDER_TG_HANDLE}</span>
+                    </a>
+                    <a
+                      href={FOUNDER_X_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 px-2.5 h-8 rounded-[9px] bg-white dark:bg-[#1F211F] border border-[#131316]/8 dark:border-white/10 text-[11px] font-mono text-[#131316] dark:text-[#F5F5F7] hover:border-[#131316]/24 dark:hover:border-white/24 transition-colors"
+                    >
+                      <XLogoIcon className="w-3 h-3 text-[#4A6E16] dark:text-[#B8F25C]" />
+                      <span>{FOUNDER_X_HANDLE}</span>
+                    </a>
+                  </div>
+                </div>
+
+                {/* Popular Tools */}
+                <div className="lg:col-span-4 space-y-3">
+                  <h3 className="font-mono text-[11px] uppercase tracking-[0.08em] text-[#7A7A86] dark:text-[#8E8E98]">
+                    {t('popularTools')}
+                  </h3>
+                  <div className="grid grid-cols-2 gap-x-4 gap-y-2">
+                    {(
+                      [
+                        { id: 'pdf-to-text', path: '/pdf-to-word', label: t('aliasPdfToWord') },
+                        { id: 'pdf-to-images', path: '/pdf-to-jpg', label: t('aliasPdfToJpg') },
+                        { id: 'images-to-pdf', path: '/jpg-to-pdf', label: t('aliasJpgToPdf') },
+                        { id: 'pdf-merge', path: '/merge-pdf', label: t('aliasMergePdf') },
+                        { id: 'pdf-compress', path: '/compress-pdf', label: t('aliasCompressPdf') },
+                        { id: 'image-bg-remove', path: '/remove-background', label: t('aliasRemoveBg') },
+                        { id: 'image-compress', path: '/compress-image', label: t('aliasCompressImg') },
+                        { id: 'qr-studio', path: '/qr-generator', label: t('aliasQrGen') },
+                      ] as const
+                    ).map((item) => (
+                      <a
+                        key={item.id}
+                        href={item.path}
+                        onClick={(e) => {
+                          if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+                            e.preventDefault();
+                            openTool(item.id, item.path);
+                          }
+                        }}
+                        className="text-xs text-[#5F5F6A] dark:text-[#9A9AA4] hover:text-[#131316] dark:hover:text-[#F5F5F7] hover:underline underline-offset-4 transition-colors truncate"
+                      >
+                        {item.label}
+                      </a>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Legal & Project */}
+                <div className="lg:col-span-3 space-y-3">
+                  <h3 className="font-mono text-[11px] uppercase tracking-[0.08em] text-[#7A7A86] dark:text-[#8E8E98]">
+                    {t('footerLegalTitle')}
+                  </h3>
+                  <ul className="space-y-2">
+                    <li>
+                      <a
+                        href="/privacy"
+                        onClick={(e) => {
+                          if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+                            e.preventDefault();
+                            openLegalPage('privacy');
+                          }
+                        }}
+                        className="text-xs text-[#5F5F6A] dark:text-[#9A9AA4] hover:text-[#131316] dark:hover:text-[#F5F5F7] hover:underline underline-offset-4 transition-colors"
+                      >
+                        {t('privacyPolicy')}
+                      </a>
+                    </li>
+                    <li>
+                      <a
+                        href="/terms"
+                        onClick={(e) => {
+                          if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+                            e.preventDefault();
+                            openLegalPage('terms');
+                          }
+                        }}
+                        className="text-xs text-[#5F5F6A] dark:text-[#9A9AA4] hover:text-[#131316] dark:hover:text-[#F5F5F7] hover:underline underline-offset-4 transition-colors"
+                      >
+                        {t('termsOfUse')}
+                      </a>
+                    </li>
+                    <li>
+                      <button
+                        type="button"
+                        onClick={() => setFeedbackModalMode('suggest')}
+                        className="text-xs text-start text-[#5F5F6A] dark:text-[#9A9AA4] hover:text-[#131316] dark:hover:text-[#F5F5F7] hover:underline underline-offset-4 transition-colors"
+                      >
+                        {t('suggestToolBtn')}
+                      </button>
+                    </li>
+                    <li>
+                      <button
+                        type="button"
+                        onClick={() => setDonateOpen(true)}
+                        className="text-xs text-start text-[#5F5F6A] dark:text-[#9A9AA4] hover:text-[#131316] dark:hover:text-[#F5F5F7] hover:underline underline-offset-4 transition-colors"
+                      >
+                        {t('donateBtn')}
+                      </button>
+                    </li>
+                  </ul>
                 </div>
               </div>
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px]">
-                {(
-                  [
-                    { id: 'pdf-to-text', path: '/pdf-to-word', label: t('aliasPdfToWord') },
-                    { id: 'pdf-to-images', path: '/pdf-to-jpg', label: t('aliasPdfToJpg') },
-                    { id: 'images-to-pdf', path: '/jpg-to-pdf', label: t('aliasJpgToPdf') },
-                    { id: 'pdf-merge', path: '/merge-pdf', label: t('aliasMergePdf') },
-                    { id: 'pdf-compress', path: '/compress-pdf', label: t('aliasCompressPdf') },
-                    { id: 'image-bg-remove', path: '/remove-background', label: t('aliasRemoveBg') },
-                    { id: 'image-compress', path: '/compress-image', label: t('aliasCompressImg') },
-                    { id: 'qr-studio', path: '/qr-generator', label: t('aliasQrGen') },
-                  ] as const
-                ).map((item) => (
-                  <a
-                    key={item.id}
-                    href={item.path}
-                    onClick={(e) => {
-                      if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
-                        e.preventDefault();
-                        openTool(item.id, item.path);
-                      }
-                    }}
-                    className="hover:text-[#131316] dark:hover:text-[#F5F5F7] transition-colors duration-150"
-                  >
-                    {item.label}
-                  </a>
-                ))}
+
+              <div className="pt-5 border-t border-[#131316]/8 dark:border-white/8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-[11px] text-[#7A7A86] dark:text-[#8E8E98]">
+                <span>
+                  © {new Date().getFullYear()} {t('brand')} · {t('founderRole')}
+                </span>
+                <span className="font-mono">{t('localFirst')}</span>
               </div>
             </div>
           </footer>

@@ -721,7 +721,7 @@ export function injectSeoIntoHtml(
 
   let html = templateHtml.replace(
     /<html\b[^>]*>/i,
-    `<html lang="${escapeHtml(meta.lang)}" dir="${escapeHtml(meta.dir)}">`
+    `<html lang="${escapeHtml(meta.lang)}" dir="${escapeHtml(meta.dir)}" prefix="og: https://ogp.me/ns#">`
   );
 
   html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${safeTitle}</title>`);
@@ -783,12 +783,18 @@ export function injectSeoIntoHtml(
   html = html.replace(/\s*<meta\s+property="og:image:alt"[^>]*\/?>/gi, '');
   html = html.replace(/\s*<meta\s+name="twitter:image"[^>]*\/?>/gi, '');
   html = html.replace(/\s*<meta\s+name="twitter:image:alt"[^>]*\/?>/gi, '');
-  let ogImageUrl = 'https://osminog.vercel.app/og-image.jpg';
+  let ogImageUrl = `${DEFAULT_APP_URL}/og-banner.jpg`;
   try {
     const u = new URL(meta.canonicalUrl);
-    ogImageUrl = `${u.origin}/og-image.jpg`;
+    const isPrivateHost =
+      u.hostname === 'localhost' ||
+      u.hostname === '127.0.0.1' ||
+      u.hostname.startsWith('ais-dev-');
+    if (!isPrivateHost && u.protocol === 'https:') {
+      ogImageUrl = `${u.origin}/og-banner.jpg`;
+    }
   } catch {
-    ogImageUrl = 'https://osminog.vercel.app/og-image.jpg';
+    ogImageUrl = `${DEFAULT_APP_URL}/og-banner.jpg`;
   }
   const safeImgAlt = escapeHtml(meta.title);
   html = html.replace(

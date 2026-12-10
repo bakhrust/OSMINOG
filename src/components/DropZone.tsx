@@ -60,9 +60,9 @@ export const DropZone: React.FC<DropZoneProps> = ({
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
-      className={`group w-full text-start border border-dashed rounded-[18px] transition-all duration-150 ease-out active:scale-[0.998] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#131316] dark:focus-visible:ring-[#B8F25C] ${
+      className={`group w-full border border-dashed rounded-[18px] transition-all duration-150 ease-out active:scale-[0.998] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#131316] dark:focus-visible:ring-[#B8F25C] ${
         compact
-          ? 'px-4 py-3 min-h-[58px] flex items-center justify-between gap-3'
+          ? 'px-4 py-3 min-h-[58px] flex items-center justify-between gap-3 text-start'
           : 'px-5 py-8 sm:py-10 min-h-[152px] flex flex-col items-center justify-center text-center'
       } ${
         isDragging
@@ -79,7 +79,7 @@ export const DropZone: React.FC<DropZoneProps> = ({
         className="hidden"
         tabIndex={-1}
       />
-      <div className={`flex items-center min-w-0 ${compact ? 'gap-3' : 'flex-col gap-3'}`}>
+      <div className={`flex items-center min-w-0 ${compact ? 'gap-3' : 'w-full flex-col justify-center gap-3 text-center'}`}>
         <div
           className={`flex items-center justify-center rounded-full border transition-all duration-150 shrink-0 ${
             compact ? 'w-9 h-9' : 'w-12 h-12'
@@ -91,11 +91,21 @@ export const DropZone: React.FC<DropZoneProps> = ({
         >
           <Upload className="w-4 h-4" />
         </div>
-        <div className="min-w-0">
-          <p className="font-display text-sm font-semibold text-[#131316] dark:text-[#F5F5F7] truncate sm:whitespace-normal">
+        <div className={`min-w-0 ${compact ? '' : 'w-full max-w-md mx-auto text-center'}`}>
+          <p
+            className={`font-display text-sm font-semibold text-[#131316] dark:text-[#F5F5F7] ${
+              compact ? 'truncate sm:whitespace-normal' : 'whitespace-normal text-center'
+            }`}
+          >
             {tx(title)}
           </p>
-          <p className="text-xs text-[#5F5F6A] dark:text-[#9A9AA4] mt-0.5 line-clamp-2">{tx(subtitle)}</p>
+          <p
+            className={`text-xs text-[#5F5F6A] dark:text-[#9A9AA4] mt-0.5 line-clamp-2 ${
+              compact ? '' : 'text-center'
+            }`}
+          >
+            {tx(subtitle)}
+          </p>
         </div>
       </div>
       {compact && (

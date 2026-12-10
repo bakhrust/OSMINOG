@@ -569,7 +569,7 @@ export const DesktopSettingsModal: React.FC<DesktopSettingsModalProps> = ({
             </button>
           </div>
 
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-2 border-t border-[#131316]/8 dark:border-white/8 text-[11px] text-[#5F5F6A] dark:text-[#9A9AA4]">
+          <div className="grid grid-cols-2 gap-2 pt-3 border-t border-[#131316]/8 dark:border-white/8">
             <a
               href="/privacy"
               onClick={(e) => {
@@ -579,11 +579,10 @@ export const DesktopSettingsModal: React.FC<DesktopSettingsModalProps> = ({
                   onOpenLegal('privacy');
                 }
               }}
-              className="hover:text-[#131316] dark:hover:text-[#F5F5F7] hover:underline underline-offset-4 transition-colors"
+              className="h-9 px-3 flex items-center justify-center text-center text-[11px] font-medium text-[#5F5F6A] dark:text-[#9A9AA4] hover:text-[#131316] dark:hover:text-[#F5F5F7] bg-[#F5F5F7] dark:bg-[#1F211F] border border-[#131316]/8 dark:border-white/10 rounded-[11px] transition-colors truncate"
             >
               {t('privacyPolicy')}
             </a>
-            <span aria-hidden="true">·</span>
             <a
               href="/terms"
               onClick={(e) => {
@@ -593,7 +592,7 @@ export const DesktopSettingsModal: React.FC<DesktopSettingsModalProps> = ({
                   onOpenLegal('terms');
                 }
               }}
-              className="hover:text-[#131316] dark:hover:text-[#F5F5F7] hover:underline underline-offset-4 transition-colors"
+              className="h-9 px-3 flex items-center justify-center text-center text-[11px] font-medium text-[#5F5F6A] dark:text-[#9A9AA4] hover:text-[#131316] dark:hover:text-[#F5F5F7] bg-[#F5F5F7] dark:bg-[#1F211F] border border-[#131316]/8 dark:border-white/10 rounded-[11px] transition-colors truncate"
             >
               {t('termsOfUse')}
             </a>
