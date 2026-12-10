@@ -5,6 +5,7 @@ import { Lang, LANGUAGES } from '../utils/i18n';
 import { useLang } from '../utils/langContext';
 import { LegalPageKind } from '../utils/seoMeta';
 import { FeedbackMode, FounderSpotlightCard } from './FounderFeedback';
+import { PWAInstallButton } from './PWAInstallButton';
 
 interface MobileRecentSheetProps {
   open: boolean;
@@ -315,6 +316,7 @@ export const MobileSettingsSheet: React.FC<MobileSettingsSheetProps> = ({
                 <span className="truncate">{t('feedbackBtn')}</span>
               </button>
             </div>
+            <PWAInstallButton variant="menu" />
           </div>
 
           <FounderSpotlightCard compact={true} />

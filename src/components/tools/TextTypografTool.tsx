@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Check, Copy, Download, Sparkles } from 'lucide-react';
 import { copyToClipboard, downloadText } from '../../utils/format';
+import { consumePendingHandoffText } from '../../utils/fileHandoff';
 import { useLang } from '../../utils/langContext';
 import type { Lang } from '../../utils/i18n';
 
@@ -34,8 +35,9 @@ des endroits aléatoires   avec des espaces en trop .`,
 
 export const TextTypografTool: React.FC = () => {
   const { lang, tx } = useLang();
-  const [input, setInput] = useState(() => SAMPLE_TYPOGRAF_BY_LANG[lang]);
-  const [edited, setEdited] = useState(false);
+  const [initialHandoff] = useState(() => consumePendingHandoffText());
+  const [input, setInput] = useState(() => initialHandoff ?? SAMPLE_TYPOGRAF_BY_LANG[lang]);
+  const [edited, setEdited] = useState(() => initialHandoff !== null);
   const [useGuillemets, setUseGuillemets] = useState(true);
   const [useDashes, setUseDashes] = useState(true);
   const [useNbsp, setUseNbsp] = useState(true);

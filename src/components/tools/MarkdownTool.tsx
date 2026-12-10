@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Check, Copy, Download } from 'lucide-react';
 import { copyToClipboard, downloadText } from '../../utils/format';
+import { consumePendingHandoffText } from '../../utils/fileHandoff';
 import { useLang } from '../../utils/langContext';
 import type { Lang } from '../../utils/i18n';
 
@@ -149,8 +150,9 @@ function escapeHtml(s: string): string {
 
 export const MarkdownTool: React.FC = () => {
   const { lang, tx } = useLang();
-  const [md, setMd] = useState(() => SAMPLE_MD_BY_LANG[lang]);
-  const [edited, setEdited] = useState(false);
+  const [initialHandoff] = useState(() => consumePendingHandoffText());
+  const [md, setMd] = useState(() => initialHandoff ?? SAMPLE_MD_BY_LANG[lang]);
+  const [edited, setEdited] = useState(() => initialHandoff !== null);
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {

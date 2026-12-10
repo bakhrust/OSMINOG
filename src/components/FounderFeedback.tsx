@@ -13,6 +13,7 @@ import {
   X,
 } from 'lucide-react';
 import { copyToClipboard } from '../utils/format';
+import { PWAInstallButton } from './PWAInstallButton';
 import { Lang, LANGUAGES } from '../utils/i18n';
 import { useLang } from '../utils/langContext';
 import { LegalPageKind } from '../utils/seoMeta';
@@ -481,6 +482,7 @@ export const DesktopSettingsModal: React.FC<DesktopSettingsModalProps> = ({
                 <span className="truncate">{t('feedbackBtn')}</span>
               </button>
             </div>
+            <PWAInstallButton variant="menu" />
           </div>
 
           {/* Founder Spotlight Card */}

@@ -28,7 +28,18 @@ export function formatSavingPercent(original: number, compressed: number): strin
   return `+${Math.abs(diff).toFixed(1)}%`;
 }
 
+import { recordToolOutput } from './fileHandoff';
+
 export function downloadBlob(blob: Blob, filename: string): void {
+  try {
+    const outFile = new File([blob], filename, {
+      type: blob.type || 'application/octet-stream',
+      lastModified: Date.now(),
+    });
+    recordToolOutput(outFile);
+  } catch {
+    // ignore File constructor errors in restricted environments
+  }
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;

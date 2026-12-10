@@ -4,6 +4,7 @@ import { Download, Archive, Trash2, Eye } from 'lucide-react';
 import { DropZone } from '../DropZone';
 import { downloadBlob, formatBytes, formatSavingPercent, replaceFileExtension } from '../../utils/format';
 import { useLang } from '../../utils/langContext';
+import { useToolPreset } from '../../utils/useToolPreset';
 
 interface CompressedItem {
   id: string;
@@ -27,9 +28,14 @@ interface ImageCompressToolProps {
 export const ImageCompressTool: React.FC<ImageCompressToolProps> = ({ initialFiles }) => {
   const { tx } = useLang();
   const [items, setItems] = useState<CompressedItem[]>([]);
-  const [quality, setQuality] = useState(80);
-  const [maxWidth, setMaxWidth] = useState<number>(0); // 0 = original
-  const [format, setFormat] = useState<OutputFormat>('image/webp');
+  const [preset, setPreset] = useToolPreset<{ quality: number; maxWidth: number; format: OutputFormat }>(
+    'image_compress',
+    { quality: 80, maxWidth: 0, format: 'image/webp' }
+  );
+  const { quality, maxWidth, format } = preset;
+  const setQuality = (q: number) => setPreset((prev) => ({ ...prev, quality: q }));
+  const setMaxWidth = (w: number) => setPreset((prev) => ({ ...prev, maxWidth: w }));
+  const setFormat = (f: OutputFormat) => setPreset((prev) => ({ ...prev, format: f }));
   const [previewId, setPreviewId] = useState<string | null>(null);
   const [splitPos, setSplitPos] = useState(50);
   const itemsRef = useRef<CompressedItem[]>([]);

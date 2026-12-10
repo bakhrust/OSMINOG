@@ -4,6 +4,7 @@ import { Download, Trash2 } from 'lucide-react';
 import { DropZone } from '../DropZone';
 import { downloadBlob, formatBytes, replaceFileExtension } from '../../utils/format';
 import { useLang } from '../../utils/langContext';
+import { useToolPreset } from '../../utils/useToolPreset';
 
 interface ResizePreset {
   id: string;
@@ -101,12 +102,29 @@ async function renderResized(
 export const ImageResizeTool: React.FC = () => {
   const { tx } = useLang();
   const [items, setItems] = useState<LoadedImg[]>([]);
-  const [presetId, setPresetId] = useState('wb');
-  const [width, setWidth] = useState(900);
-  const [height, setHeight] = useState(1200);
-  const [fit, setFit] = useState<'cover' | 'contain' | 'width'>('cover');
-  const [bgColor, setBgColor] = useState('#FFFFFF');
-  const [mime, setMime] = useState<'image/jpeg' | 'image/png' | 'image/webp'>('image/jpeg');
+  const [presetState, setPresetState] = useToolPreset<{
+    presetId: string;
+    width: number;
+    height: number;
+    fit: 'cover' | 'contain' | 'width';
+    bgColor: string;
+    mime: 'image/jpeg' | 'image/png' | 'image/webp';
+  }>('image_resize', {
+    presetId: 'wb',
+    width: 900,
+    height: 1200,
+    fit: 'cover',
+    bgColor: '#FFFFFF',
+    mime: 'image/jpeg',
+  });
+  const { presetId, width, height, fit, bgColor, mime } = presetState;
+  const setPresetId = (id: string) => setPresetState((prev) => ({ ...prev, presetId: id }));
+  const setWidth = (w: number) => setPresetState((prev) => ({ ...prev, width: w }));
+  const setHeight = (h: number) => setPresetState((prev) => ({ ...prev, height: h }));
+  const setFit = (f: 'cover' | 'contain' | 'width') => setPresetState((prev) => ({ ...prev, fit: f }));
+  const setBgColor = (c: string) => setPresetState((prev) => ({ ...prev, bgColor: c }));
+  const setMime = (m: 'image/jpeg' | 'image/png' | 'image/webp') =>
+    setPresetState((prev) => ({ ...prev, mime: m }));
   const [busy, setBusy] = useState(false);
 
   const addFiles = async (files: File[]) => {

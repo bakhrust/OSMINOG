@@ -1,6 +1,7 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Upload } from 'lucide-react';
 import { useLang } from '../utils/langContext';
+import { consumePendingHandoffFiles, registerDropZoneHandler } from '../utils/fileHandoff';
 
 interface DropZoneProps {
   accept?: string;
@@ -21,7 +22,19 @@ export const DropZone: React.FC<DropZoneProps> = ({
 }) => {
   const { t, tx } = useLang();
   const inputRef = useRef<HTMLInputElement>(null);
+  const onFilesRef = useRef(onFiles);
+  onFilesRef.current = onFiles;
   const [isDragging, setIsDragging] = useState(false);
+
+  useEffect(() => {
+    const pending = consumePendingHandoffFiles();
+    if (pending && pending.length > 0) {
+      onFilesRef.current(multiple ? pending : [pending[0]]);
+    }
+    return registerDropZoneHandler((pasted) => {
+      onFilesRef.current(multiple ? pasted : [pasted[0]]);
+    });
+  }, [multiple]);
 
   const handleDragOver = (e: React.DragEvent) => {
     e.preventDefault();

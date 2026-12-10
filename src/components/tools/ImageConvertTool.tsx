@@ -4,6 +4,7 @@ import { Archive, Download, Trash2 } from 'lucide-react';
 import { DropZone } from '../DropZone';
 import { downloadBlob, formatBytes, replaceFileExtension } from '../../utils/format';
 import { useLang } from '../../utils/langContext';
+import { useToolPreset } from '../../utils/useToolPreset';
 
 type TargetFormat = 'image/webp' | 'image/png' | 'image/jpeg';
 
@@ -23,8 +24,13 @@ interface ImageConvertToolProps {
 export const ImageConvertTool: React.FC<ImageConvertToolProps> = ({ initialFiles }) => {
   const { tx } = useLang();
   const [items, setItems] = useState<ConvertItem[]>([]);
-  const [targetFormat, setTargetFormat] = useState<TargetFormat>('image/png');
-  const [jpegQuality, setJpegQuality] = useState(92);
+  const [preset, setPreset] = useToolPreset<{ targetFormat: TargetFormat; jpegQuality: number }>(
+    'image_convert',
+    { targetFormat: 'image/png', jpegQuality: 92 }
+  );
+  const { targetFormat, jpegQuality } = preset;
+  const setTargetFormat = (f: TargetFormat) => setPreset((prev) => ({ ...prev, targetFormat: f }));
+  const setJpegQuality = (q: number) => setPreset((prev) => ({ ...prev, jpegQuality: q }));
   const itemsRef = useRef<ConvertItem[]>([]);
 
   useEffect(() => {

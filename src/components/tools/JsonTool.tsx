@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Check, Copy, Download, Trash2 } from 'lucide-react';
 import { copyToClipboard, downloadText } from '../../utils/format';
+import { consumePendingHandoffText } from '../../utils/fileHandoff';
 import { useLang } from '../../utils/langContext';
 
 const SAMPLE_JSON = `{
@@ -71,7 +72,7 @@ function sortKeysDeep(val: unknown): unknown {
 
 export const JsonTool: React.FC = () => {
   const { tx } = useLang();
-  const [input, setInput] = useState(SAMPLE_JSON);
+  const [input, setInput] = useState(() => consumePendingHandoffText() ?? SAMPLE_JSON);
   const [indent, setIndent] = useState<2 | 4>(2);
   const [mode, setMode] = useState<'formatted' | 'minified' | 'typescript'>('formatted');
   const [copied, setCopied] = useState(false);

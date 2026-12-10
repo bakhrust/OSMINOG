@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, Search, X } from 'lucide-react';
 import { getToolFormats, getToolText, ToolDefinition, ToolId, TOOLS } from '../types/tools';
 import { useLang } from '../utils/langContext';
+import { preloadTool } from '../utils/toolLoaders';
 
 interface CommandPaletteProps {
   open: boolean;
@@ -43,6 +44,12 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose, o
   useEffect(() => {
     setActiveIndex(0);
   }, [query]);
+
+  useEffect(() => {
+    if (open && filtered[activeIndex]) {
+      preloadTool(filtered[activeIndex].id);
+    }
+  }, [open, activeIndex, filtered]);
 
   if (!open) return null;
 
@@ -119,7 +126,11 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose, o
                 <button
                   key={tool.id}
                   type="button"
-                  onMouseEnter={() => setActiveIndex(idx)}
+                  onMouseEnter={() => {
+                    setActiveIndex(idx);
+                    preloadTool(tool.id);
+                  }}
+                  onFocus={() => preloadTool(tool.id)}
                   onClick={() => {
                     onSelect(tool.id);
                     onClose();

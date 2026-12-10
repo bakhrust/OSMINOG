@@ -1,10 +1,11 @@
 import React, { useMemo, useState } from 'react';
 import { CopyButton } from '../CopyButton';
 import { useLang } from '../../utils/langContext';
+import { consumePendingHandoffText } from '../../utils/fileHandoff';
 
 export const TextCounterTool: React.FC = () => {
   const { tx } = useLang();
-  const [text, setText] = useState('');
+  const [text, setText] = useState(() => consumePendingHandoffText() ?? '');
   const [includeShort, setIncludeShort] = useState(false);
 
   const stats = useMemo(() => {

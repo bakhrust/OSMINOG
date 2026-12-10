@@ -6,6 +6,7 @@ import { Download, FileText, Minimize2, RotateCcw } from 'lucide-react';
 import { DropZone } from '../DropZone';
 import { downloadBlob, formatBytes, formatSavingPercent } from '../../utils/format';
 import { useLang } from '../../utils/langContext';
+import { useToolPreset } from '../../utils/useToolPreset';
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
 
@@ -20,9 +21,18 @@ const PRESETS: Record<PresetId, { label: string; desc: string; scale: number; qu
 export const PdfCompressTool: React.FC = () => {
   const { tx } = useLang();
   const [file, setFile] = useState<File | null>(null);
-  const [preset, setPreset] = useState<PresetId>('balanced');
-  const [jpegQuality, setJpegQuality] = useState(0.65);
-  const [renderScale, setRenderScale] = useState(1.4);
+  const [savedPreset, setSavedPreset] = useToolPreset<{
+    preset: PresetId;
+    jpegQuality: number;
+    renderScale: number;
+  }>('pdf_compress', {
+    preset: 'balanced',
+    jpegQuality: 0.65,
+    renderScale: 1.4,
+  });
+  const { preset, jpegQuality, renderScale } = savedPreset;
+  const setJpegQuality = (q: number) => setSavedPreset((prev) => ({ ...prev, jpegQuality: q }));
+  const setRenderScale = (s: number) => setSavedPreset((prev) => ({ ...prev, renderScale: s }));
   const [progress, setProgress] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -30,9 +40,11 @@ export const PdfCompressTool: React.FC = () => {
   const [error, setError] = useState('');
 
   const applyPreset = (id: PresetId) => {
-    setPreset(id);
-    setRenderScale(PRESETS[id].scale);
-    setJpegQuality(PRESETS[id].quality);
+    setSavedPreset({
+      preset: id,
+      renderScale: PRESETS[id].scale,
+      jpegQuality: PRESETS[id].quality,
+    });
     setResultBlob(null);
   };
 

@@ -4,6 +4,7 @@ import { Download, FileText } from 'lucide-react';
 import { DropZone } from '../DropZone';
 import { downloadBlob, formatBytes, replaceFileExtension } from '../../utils/format';
 import { useLang } from '../../utils/langContext';
+import { useToolPreset } from '../../utils/useToolPreset';
 
 type NumPosition = 'bottom-center' | 'bottom-right' | 'bottom-left' | 'top-center' | 'top-right';
 type NumFormat = 'n' | 'n-of-total' | 'page-n' | 'dash-n';
@@ -12,12 +13,28 @@ export const PdfPageNumbersTool: React.FC = () => {
   const { tx } = useLang();
   const [file, setFile] = useState<File | null>(null);
   const [pageCount, setPageCount] = useState(0);
-  const [position, setPosition] = useState<NumPosition>('bottom-center');
-  const [format, setFormat] = useState<NumFormat>('n-of-total');
-  const [startAt, setStartAt] = useState(1);
-  const [fontSize, setFontSize] = useState(11);
-  const [margin, setMargin] = useState(24);
-  const [skipFirst, setSkipFirst] = useState(false);
+  const [preset, setPreset] = useToolPreset<{
+    position: NumPosition;
+    format: NumFormat;
+    startAt: number;
+    fontSize: number;
+    margin: number;
+    skipFirst: boolean;
+  }>('pdf_numbers', {
+    position: 'bottom-center',
+    format: 'n-of-total',
+    startAt: 1,
+    fontSize: 11,
+    margin: 24,
+    skipFirst: false,
+  });
+  const { position, format, startAt, fontSize, margin, skipFirst } = preset;
+  const setPosition = (v: NumPosition) => setPreset((prev) => ({ ...prev, position: v }));
+  const setFormat = (v: NumFormat) => setPreset((prev) => ({ ...prev, format: v }));
+  const setStartAt = (v: number) => setPreset((prev) => ({ ...prev, startAt: v }));
+  const setFontSize = (v: number) => setPreset((prev) => ({ ...prev, fontSize: v }));
+  const setMargin = (v: number) => setPreset((prev) => ({ ...prev, margin: v }));
+  const setSkipFirst = (v: boolean) => setPreset((prev) => ({ ...prev, skipFirst: v }));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 

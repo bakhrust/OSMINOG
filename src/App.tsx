@@ -139,11 +139,27 @@ import {
   XLogoIcon,
 } from './components/FounderFeedback';
 import { LegalPage } from './components/LegalPage';
+import {
+  OfflineIndicator,
+  PWAInstallButton,
+  PWAInstallNotification,
+} from './components/PWAInstallButton';
+import {
+  clearLastOutput,
+  dispatchPasteFiles,
+  setPendingHandoffFiles,
+  setPendingHandoffText,
+  subscribeLastOutput,
+  ToolOutputRecord,
+} from './utils/fileHandoff';
+import { inferTextFileFromClipboard, matchToolsForFile } from './utils/fileMatch';
+import { preloadTool, TOOL_IMPORTERS } from './utils/toolLoaders';
 
 function lazyTool<K extends string>(
-  loader: () => Promise<Record<K, React.ComponentType>>,
+  id: ToolId,
   name: K
 ): React.LazyExoticComponent<React.ComponentType> {
+  const loader = TOOL_IMPORTERS[id] as () => Promise<Record<K, React.ComponentType>>;
   return lazy(async () => {
     try {
       const mod = await loader();
@@ -165,117 +181,117 @@ const StatsPage = lazy(async () => {
   }
 });
 
-const BarcodeGenTool = lazyTool(() => import('./components/tools/BarcodeGenTool'), 'BarcodeGenTool');
-const Base64Tool = lazyTool(() => import('./components/tools/Base64Tool'), 'Base64Tool');
-const ColorWcagTool = lazyTool(() => import('./components/tools/ColorWcagTool'), 'ColorWcagTool');
-const ConfigConvertTool = lazyTool(() => import('./components/tools/ConfigConvertTool'), 'ConfigConvertTool');
-const CronBuilderTool = lazyTool(() => import('./components/tools/CronBuilderTool'), 'CronBuilderTool');
-const CssGradientTool = lazyTool(() => import('./components/tools/CssGradientTool'), 'CssGradientTool');
-const CsvJsonTool = lazyTool(() => import('./components/tools/CsvJsonTool'), 'CsvJsonTool');
-const DateCalcTool = lazyTool(() => import('./components/tools/DateCalcTool'), 'DateCalcTool');
-const ExcelConvertTool = lazyTool(() => import('./components/tools/ExcelConvertTool'), 'ExcelConvertTool');
-const ExcelMergeTool = lazyTool(() => import('./components/tools/ExcelMergeTool'), 'ExcelMergeTool');
-const ExcelSplitTool = lazyTool(() => import('./components/tools/ExcelSplitTool'), 'ExcelSplitTool');
-const ExcelViewerTool = lazyTool(() => import('./components/tools/ExcelViewerTool'), 'ExcelViewerTool');
-const FaviconGenTool = lazyTool(() => import('./components/tools/FaviconGenTool'), 'FaviconGenTool');
-const FinanceCalcTool = lazyTool(() => import('./components/tools/FinanceCalcTool'), 'FinanceCalcTool');
-const ImageAnnotateTool = lazyTool(() => import('./components/tools/ImageAnnotateTool'), 'ImageAnnotateTool');
-const ImageBgRemoveTool = lazyTool(() => import('./components/tools/ImageBgRemoveTool'), 'ImageBgRemoveTool');
-const ImageBlurTool = lazyTool(() => import('./components/tools/ImageBlurTool'), 'ImageBlurTool');
-const ImageCollageTool = lazyTool(() => import('./components/tools/ImageCollageTool'), 'ImageCollageTool');
-const ImageCompressTool = lazyTool(() => import('./components/tools/ImageCompressTool'), 'ImageCompressTool');
-const ImageConvertTool = lazyTool(() => import('./components/tools/ImageConvertTool'), 'ImageConvertTool');
-const ImageEditTool = lazyTool(() => import('./components/tools/ImageEditTool'), 'ImageEditTool');
-const ImageExifCleanTool = lazyTool(() => import('./components/tools/ImageExifCleanTool'), 'ImageExifCleanTool');
-const ImagePaletteTool = lazyTool(() => import('./components/tools/ImagePaletteTool'), 'ImagePaletteTool');
-const ImageResizeTool = lazyTool(() => import('./components/tools/ImageResizeTool'), 'ImageResizeTool');
-const ImageSplitTool = lazyTool(() => import('./components/tools/ImageSplitTool'), 'ImageSplitTool');
-const ImageWatermarkTool = lazyTool(() => import('./components/tools/ImageWatermarkTool'), 'ImageWatermarkTool');
-const ImagesToPdfTool = lazyTool(() => import('./components/tools/ImagesToPdfTool'), 'ImagesToPdfTool');
-const InvoiceGenTool = lazyTool(() => import('./components/tools/InvoiceGenTool'), 'InvoiceGenTool');
-const JsonTool = lazyTool(() => import('./components/tools/JsonTool'), 'JsonTool');
-const JwtTimestampTool = lazyTool(() => import('./components/tools/JwtTimestampTool'), 'JwtTimestampTool');
-const MarkdownTool = lazyTool(() => import('./components/tools/MarkdownTool'), 'MarkdownTool');
-const MockDataTool = lazyTool(() => import('./components/tools/MockDataTool'), 'MockDataTool');
-const OfficeDiffTool = lazyTool(() => import('./components/tools/OfficeDiffTool'), 'OfficeDiffTool');
-const PdfCompressTool = lazyTool(() => import('./components/tools/PdfCompressTool'), 'PdfCompressTool');
-const PdfMergeTool = lazyTool(() => import('./components/tools/PdfMergeTool'), 'PdfMergeTool');
-const PdfOrganizeTool = lazyTool(() => import('./components/tools/PdfOrganizeTool'), 'PdfOrganizeTool');
-const PdfPageNumbersTool = lazyTool(() => import('./components/tools/PdfPageNumbersTool'), 'PdfPageNumbersTool');
-const PdfSignTool = lazyTool(() => import('./components/tools/PdfSignTool'), 'PdfSignTool');
-const PdfSplitTool = lazyTool(() => import('./components/tools/PdfSplitTool'), 'PdfSplitTool');
-const PdfToImagesTool = lazyTool(() => import('./components/tools/PdfToImagesTool'), 'PdfToImagesTool');
-const PdfToTextTool = lazyTool(() => import('./components/tools/PdfToTextTool'), 'PdfToTextTool');
-const PdfWatermarkTool = lazyTool(() => import('./components/tools/PdfWatermarkTool'), 'PdfWatermarkTool');
-const PixelStudioTool = lazyTool(() => import('./components/tools/PixelStudioTool'), 'PixelStudioTool');
-const QrScannerTool = lazyTool(() => import('./components/tools/QrScannerTool'), 'QrScannerTool');
-const QrTool = lazyTool(() => import('./components/tools/QrTool'), 'QrTool');
-const RegexTool = lazyTool(() => import('./components/tools/RegexTool'), 'RegexTool');
-const ScreenshotFrameTool = lazyTool(() => import('./components/tools/ScreenshotFrameTool'), 'ScreenshotFrameTool');
-const SecurityGenTool = lazyTool(() => import('./components/tools/SecurityGenTool'), 'SecurityGenTool');
-const SqlFormatterTool = lazyTool(() => import('./components/tools/SqlFormatterTool'), 'SqlFormatterTool');
-const SvgToPngTool = lazyTool(() => import('./components/tools/SvgToPngTool'), 'SvgToPngTool');
-const TextCaseSlugTool = lazyTool(() => import('./components/tools/TextCaseSlugTool'), 'TextCaseSlugTool');
-const TextDiffTool = lazyTool(() => import('./components/tools/TextDiffTool'), 'TextDiffTool');
-const TextToPdfTool = lazyTool(() => import('./components/tools/TextToPdfTool'), 'TextToPdfTool');
-const TextToWordTool = lazyTool(() => import('./components/tools/TextToWordTool'), 'TextToWordTool');
-const TextTypografTool = lazyTool(() => import('./components/tools/TextTypografTool'), 'TextTypografTool');
-const TokenCounterTool = lazyTool(() => import('./components/tools/TokenCounterTool'), 'TokenCounterTool');
-const UnitConverterTool = lazyTool(() => import('./components/tools/UnitConverterTool'), 'UnitConverterTool');
-const UrlUtmTool = lazyTool(() => import('./components/tools/UrlUtmTool'), 'UrlUtmTool');
-const WordBatchReplaceTool = lazyTool(() => import('./components/tools/WordBatchReplaceTool'), 'WordBatchReplaceTool');
-const WordMergeTool = lazyTool(() => import('./components/tools/WordMergeTool'), 'WordMergeTool');
-const WordReaderTool = lazyTool(() => import('./components/tools/WordReaderTool'), 'WordReaderTool');
-const WordTablesToExcelTool = lazyTool(() => import('./components/tools/WordTablesToExcelTool'), 'WordTablesToExcelTool');
-const WordTemplateTool = lazyTool(() => import('./components/tools/WordTemplateTool'), 'WordTemplateTool');
-const WordToPdfTool = lazyTool(() => import('./components/tools/WordToPdfTool'), 'WordToPdfTool');
-const ZipStudioTool = lazyTool(() => import('./components/tools/ZipStudioTool'), 'ZipStudioTool');
-const HeicConverterTool = lazyTool(() => import('./components/tools/HeicConverterTool'), 'HeicConverterTool');
-const SvgMinifierTool = lazyTool(() => import('./components/tools/SvgMinifierTool'), 'SvgMinifierTool');
-const AudioStudioTool = lazyTool(() => import('./components/tools/AudioStudioTool'), 'AudioStudioTool');
-const VideoStudioTool = lazyTool(() => import('./components/tools/VideoStudioTool'), 'VideoStudioTool');
-const VideoTrimTool = lazyTool(() => import('./components/tools/VideoTrimTool'), 'VideoTrimTool');
-const VideoFramesTool = lazyTool(() => import('./components/tools/VideoFramesTool'), 'VideoFramesTool');
-const VideoToAudioTool = lazyTool(() => import('./components/tools/VideoToAudioTool'), 'VideoToAudioTool');
-const VideoTransformTool = lazyTool(() => import('./components/tools/VideoTransformTool'), 'VideoTransformTool');
-const PdfDiffTool = lazyTool(() => import('./components/tools/PdfDiffTool'), 'PdfDiffTool');
-const PdfCensorTool = lazyTool(() => import('./components/tools/PdfCensorTool'), 'PdfCensorTool');
-const CodeMinifierTool = lazyTool(() => import('./components/tools/CodeMinifierTool'), 'CodeMinifierTool');
-const ResumeBuilderTool = lazyTool(() => import('./components/tools/ResumeBuilderTool'), 'ResumeBuilderTool');
-const HashCheckerTool = lazyTool(() => import('./components/tools/HashCheckerTool'), 'HashCheckerTool');
-const OcrStudioTool = lazyTool(() => import('./components/tools/OcrStudioTool'), 'OcrStudioTool');
-const IdPhotoTool = lazyTool(() => import('./components/tools/IdPhotoTool'), 'IdPhotoTool');
-const GifStudioTool = lazyTool(() => import('./components/tools/GifStudioTool'), 'GifStudioTool');
-const ScreenRecorderTool = lazyTool(() => import('./components/tools/ScreenRecorderTool'), 'ScreenRecorderTool');
-const PdfProtectTool = lazyTool(() => import('./components/tools/PdfProtectTool'), 'PdfProtectTool');
-const DeviceTestTool = lazyTool(() => import('./components/tools/DeviceTestTool'), 'DeviceTestTool');
-const SubtitleEditorTool = lazyTool(() => import('./components/tools/SubtitleEditorTool'), 'SubtitleEditorTool');
-const RandomWheelTool = lazyTool(() => import('./components/tools/RandomWheelTool'), 'RandomWheelTool');
-const FocusStudioTool = lazyTool(() => import('./components/tools/FocusStudioTool'), 'FocusStudioTool');
-const LifeCalculatorsTool = lazyTool(() => import('./components/tools/LifeCalculatorsTool'), 'LifeCalculatorsTool');
-const AudioTrimTool = lazyTool(() => import('./components/tools/AudioTrimTool'), 'AudioTrimTool');
-const VoiceRecorderTool = lazyTool(() => import('./components/tools/VoiceRecorderTool'), 'VoiceRecorderTool');
-const TextCounterTool = lazyTool(() => import('./components/tools/TextCounterTool'), 'TextCounterTool');
-const ListCleanerTool = lazyTool(() => import('./components/tools/ListCleanerTool'), 'ListCleanerTool');
-const LoremGenTool = lazyTool(() => import('./components/tools/LoremGenTool'), 'LoremGenTool');
-const FileCryptoTool = lazyTool(() => import('./components/tools/FileCryptoTool'), 'FileCryptoTool');
-const FileInspectorTool = lazyTool(() => import('./components/tools/FileInspectorTool'), 'FileInspectorTool');
-const CssEffectsTool = lazyTool(() => import('./components/tools/CssEffectsTool'), 'CssEffectsTool');
-const CurlConverterTool = lazyTool(() => import('./components/tools/CurlConverterTool'), 'CurlConverterTool');
-const HttpSeoGenTool = lazyTool(() => import('./components/tools/HttpSeoGenTool'), 'HttpSeoGenTool');
-const ReceiptGenTool = lazyTool(() => import('./components/tools/ReceiptGenTool'), 'ReceiptGenTool');
-const UnitEconomicsTool = lazyTool(() => import('./components/tools/UnitEconomicsTool'), 'UnitEconomicsTool');
-const PptxViewerTool = lazyTool(() => import('./components/tools/PptxViewerTool'), 'PptxViewerTool');
-const PdfToExcelTool = lazyTool(() => import('./components/tools/PdfToExcelTool'), 'PdfToExcelTool');
-const PdfFormFillTool = lazyTool(() => import('./components/tools/PdfFormFillTool'), 'PdfFormFillTool');
-const AudioConvertTool = lazyTool(() => import('./components/tools/AudioConvertTool'), 'AudioConvertTool');
-const ImageToSvgTool = lazyTool(() => import('./components/tools/ImageToSvgTool'), 'ImageToSvgTool');
-const SshKeyGenTool = lazyTool(() => import('./components/tools/SshKeyGenTool'), 'SshKeyGenTool');
-const OgPreviewerTool = lazyTool(() => import('./components/tools/OgPreviewerTool'), 'OgPreviewerTool');
-const EbookReaderTool = lazyTool(() => import('./components/tools/EbookReaderTool'), 'EbookReaderTool');
-const ChartMakerTool = lazyTool(() => import('./components/tools/ChartMakerTool'), 'ChartMakerTool');
-const BatchRenameTool = lazyTool(() => import('./components/tools/BatchRenameTool'), 'BatchRenameTool');
-const FontInspectorTool = lazyTool(() => import('./components/tools/FontInspectorTool'), 'FontInspectorTool');
+const BarcodeGenTool = lazyTool('barcode-gen', 'BarcodeGenTool');
+const Base64Tool = lazyTool('base64-url', 'Base64Tool');
+const ColorWcagTool = lazyTool('color-wcag', 'ColorWcagTool');
+const ConfigConvertTool = lazyTool('config-convert', 'ConfigConvertTool');
+const CronBuilderTool = lazyTool('cron-builder', 'CronBuilderTool');
+const CssGradientTool = lazyTool('css-gradient', 'CssGradientTool');
+const CsvJsonTool = lazyTool('csv-json', 'CsvJsonTool');
+const DateCalcTool = lazyTool('date-calc', 'DateCalcTool');
+const ExcelConvertTool = lazyTool('excel-convert', 'ExcelConvertTool');
+const ExcelMergeTool = lazyTool('excel-merge', 'ExcelMergeTool');
+const ExcelSplitTool = lazyTool('excel-split', 'ExcelSplitTool');
+const ExcelViewerTool = lazyTool('excel-viewer', 'ExcelViewerTool');
+const FaviconGenTool = lazyTool('favicon-gen', 'FaviconGenTool');
+const FinanceCalcTool = lazyTool('finance-calc', 'FinanceCalcTool');
+const ImageAnnotateTool = lazyTool('image-annotate', 'ImageAnnotateTool');
+const ImageBgRemoveTool = lazyTool('image-bg-remove', 'ImageBgRemoveTool');
+const ImageBlurTool = lazyTool('image-blur', 'ImageBlurTool');
+const ImageCollageTool = lazyTool('image-collage', 'ImageCollageTool');
+const ImageCompressTool = lazyTool('image-compress', 'ImageCompressTool');
+const ImageConvertTool = lazyTool('image-convert', 'ImageConvertTool');
+const ImageEditTool = lazyTool('image-edit', 'ImageEditTool');
+const ImageExifCleanTool = lazyTool('image-exif', 'ImageExifCleanTool');
+const ImagePaletteTool = lazyTool('image-palette', 'ImagePaletteTool');
+const ImageResizeTool = lazyTool('image-resize', 'ImageResizeTool');
+const ImageSplitTool = lazyTool('image-split', 'ImageSplitTool');
+const ImageWatermarkTool = lazyTool('image-watermark', 'ImageWatermarkTool');
+const ImagesToPdfTool = lazyTool('images-to-pdf', 'ImagesToPdfTool');
+const InvoiceGenTool = lazyTool('invoice-gen', 'InvoiceGenTool');
+const JsonTool = lazyTool('json-studio', 'JsonTool');
+const JwtTimestampTool = lazyTool('jwt-timestamp', 'JwtTimestampTool');
+const MarkdownTool = lazyTool('markdown-editor', 'MarkdownTool');
+const MockDataTool = lazyTool('mock-data', 'MockDataTool');
+const OfficeDiffTool = lazyTool('office-diff', 'OfficeDiffTool');
+const PdfCompressTool = lazyTool('pdf-compress', 'PdfCompressTool');
+const PdfMergeTool = lazyTool('pdf-merge', 'PdfMergeTool');
+const PdfOrganizeTool = lazyTool('pdf-organize', 'PdfOrganizeTool');
+const PdfPageNumbersTool = lazyTool('pdf-numbers', 'PdfPageNumbersTool');
+const PdfSignTool = lazyTool('pdf-sign', 'PdfSignTool');
+const PdfSplitTool = lazyTool('pdf-split', 'PdfSplitTool');
+const PdfToImagesTool = lazyTool('pdf-to-images', 'PdfToImagesTool');
+const PdfToTextTool = lazyTool('pdf-to-text', 'PdfToTextTool');
+const PdfWatermarkTool = lazyTool('pdf-watermark', 'PdfWatermarkTool');
+const PixelStudioTool = lazyTool('pixel-studio', 'PixelStudioTool');
+const QrScannerTool = lazyTool('qr-scanner', 'QrScannerTool');
+const QrTool = lazyTool('qr-studio', 'QrTool');
+const RegexTool = lazyTool('regex-tester', 'RegexTool');
+const ScreenshotFrameTool = lazyTool('screenshot-frame', 'ScreenshotFrameTool');
+const SecurityGenTool = lazyTool('security-gen', 'SecurityGenTool');
+const SqlFormatterTool = lazyTool('sql-formatter', 'SqlFormatterTool');
+const SvgToPngTool = lazyTool('svg-to-png', 'SvgToPngTool');
+const TextCaseSlugTool = lazyTool('text-slug', 'TextCaseSlugTool');
+const TextDiffTool = lazyTool('text-diff', 'TextDiffTool');
+const TextToPdfTool = lazyTool('text-to-pdf', 'TextToPdfTool');
+const TextToWordTool = lazyTool('text-to-word', 'TextToWordTool');
+const TextTypografTool = lazyTool('text-typograf', 'TextTypografTool');
+const TokenCounterTool = lazyTool('token-counter', 'TokenCounterTool');
+const UnitConverterTool = lazyTool('unit-converter', 'UnitConverterTool');
+const UrlUtmTool = lazyTool('url-utm', 'UrlUtmTool');
+const WordBatchReplaceTool = lazyTool('word-batch-replace', 'WordBatchReplaceTool');
+const WordMergeTool = lazyTool('word-merge', 'WordMergeTool');
+const WordReaderTool = lazyTool('word-reader', 'WordReaderTool');
+const WordTablesToExcelTool = lazyTool('word-tables-to-excel', 'WordTablesToExcelTool');
+const WordTemplateTool = lazyTool('word-template', 'WordTemplateTool');
+const WordToPdfTool = lazyTool('word-to-pdf', 'WordToPdfTool');
+const ZipStudioTool = lazyTool('zip-studio', 'ZipStudioTool');
+const HeicConverterTool = lazyTool('heic-converter', 'HeicConverterTool');
+const SvgMinifierTool = lazyTool('svg-minifier', 'SvgMinifierTool');
+const AudioStudioTool = lazyTool('audio-studio', 'AudioStudioTool');
+const VideoStudioTool = lazyTool('video-studio', 'VideoStudioTool');
+const VideoTrimTool = lazyTool('video-trim', 'VideoTrimTool');
+const VideoFramesTool = lazyTool('video-frames', 'VideoFramesTool');
+const VideoToAudioTool = lazyTool('video-to-audio', 'VideoToAudioTool');
+const VideoTransformTool = lazyTool('video-transform', 'VideoTransformTool');
+const PdfDiffTool = lazyTool('pdf-diff', 'PdfDiffTool');
+const PdfCensorTool = lazyTool('pdf-censor', 'PdfCensorTool');
+const CodeMinifierTool = lazyTool('code-minifier', 'CodeMinifierTool');
+const ResumeBuilderTool = lazyTool('resume-builder', 'ResumeBuilderTool');
+const HashCheckerTool = lazyTool('hash-checker', 'HashCheckerTool');
+const OcrStudioTool = lazyTool('ocr-studio', 'OcrStudioTool');
+const IdPhotoTool = lazyTool('id-photo', 'IdPhotoTool');
+const GifStudioTool = lazyTool('gif-studio', 'GifStudioTool');
+const ScreenRecorderTool = lazyTool('screen-recorder', 'ScreenRecorderTool');
+const PdfProtectTool = lazyTool('pdf-protect', 'PdfProtectTool');
+const DeviceTestTool = lazyTool('device-test', 'DeviceTestTool');
+const SubtitleEditorTool = lazyTool('subtitle-editor', 'SubtitleEditorTool');
+const RandomWheelTool = lazyTool('random-wheel', 'RandomWheelTool');
+const FocusStudioTool = lazyTool('focus-studio', 'FocusStudioTool');
+const LifeCalculatorsTool = lazyTool('life-calculators', 'LifeCalculatorsTool');
+const AudioTrimTool = lazyTool('audio-trim', 'AudioTrimTool');
+const VoiceRecorderTool = lazyTool('voice-recorder', 'VoiceRecorderTool');
+const TextCounterTool = lazyTool('text-counter', 'TextCounterTool');
+const ListCleanerTool = lazyTool('list-cleaner', 'ListCleanerTool');
+const LoremGenTool = lazyTool('lorem-gen', 'LoremGenTool');
+const FileCryptoTool = lazyTool('file-crypto', 'FileCryptoTool');
+const FileInspectorTool = lazyTool('file-inspector', 'FileInspectorTool');
+const CssEffectsTool = lazyTool('css-effects', 'CssEffectsTool');
+const CurlConverterTool = lazyTool('curl-converter', 'CurlConverterTool');
+const HttpSeoGenTool = lazyTool('http-seo-gen', 'HttpSeoGenTool');
+const ReceiptGenTool = lazyTool('receipt-gen', 'ReceiptGenTool');
+const UnitEconomicsTool = lazyTool('unit-economics', 'UnitEconomicsTool');
+const PptxViewerTool = lazyTool('pptx-viewer', 'PptxViewerTool');
+const PdfToExcelTool = lazyTool('pdf-to-excel', 'PdfToExcelTool');
+const PdfFormFillTool = lazyTool('pdf-form-fill', 'PdfFormFillTool');
+const AudioConvertTool = lazyTool('audio-convert', 'AudioConvertTool');
+const ImageToSvgTool = lazyTool('image-to-svg', 'ImageToSvgTool');
+const SshKeyGenTool = lazyTool('ssh-key-gen', 'SshKeyGenTool');
+const OgPreviewerTool = lazyTool('og-previewer', 'OgPreviewerTool');
+const EbookReaderTool = lazyTool('ebook-reader', 'EbookReaderTool');
+const ChartMakerTool = lazyTool('chart-maker', 'ChartMakerTool');
+const BatchRenameTool = lazyTool('batch-rename', 'BatchRenameTool');
+const FontInspectorTool = lazyTool('font-inspector', 'FontInspectorTool');
 
 class ToolErrorBoundary extends Component<
   { resetKey: string; errorText: string; retryText: string; children: React.ReactNode },
@@ -526,6 +542,13 @@ export default function App() {
     sizeLabel: string;
     ext: string;
     matchedIds: ToolId[];
+    file?: File;
+  } | null>(null);
+  const [lastOutput, setLastOutput] = useState<ToolOutputRecord | null>(null);
+  const [pasteToast, setPasteToast] = useState<{
+    title: string;
+    file?: File;
+    matchedIds?: ToolId[];
   } | null>(null);
   const routerFileInputRef = useRef<HTMLInputElement>(null);
   const langMenuRef = useRef<HTMLDivElement>(null);
@@ -707,6 +730,8 @@ export default function App() {
     }
   }, [catalogView]);
 
+  useEffect(() => subscribeLastOutput(setLastOutput), []);
+
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
@@ -831,6 +856,7 @@ export default function App() {
   };
 
   const openTool = (id: ToolId, explicitPath?: string) => {
+    clearLastOutput();
     const found = TOOLS.find((tool) => tool.id === id);
     if (found) {
       setExpandedCats((prev) => ({ ...prev, [found.category]: true }));
@@ -853,7 +879,30 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const openToolWithFiles = async (id: ToolId, handoffFiles?: File[], explicitPath?: string) => {
+    setPendingHandoffFiles(handoffFiles || []);
+    setPendingHandoffText(null);
+    if (handoffFiles && handoffFiles.length === 1) {
+      const f = handoffFiles[0];
+      const isTextLike =
+        f.type.startsWith('text/') ||
+        f.type === 'application/json' ||
+        f.type === 'image/svg+xml' ||
+        /\.(txt|json|csv|tsv|md|markdown|sql|yaml|yml|xml|toml|svg)$/i.test(f.name);
+      if (isTextLike && f.size <= 2 * 1024 * 1024) {
+        try {
+          setPendingHandoffText(await f.text());
+        } catch {
+          // ignore read error
+        }
+      }
+    }
+    setPasteToast(null);
+    openTool(id, explicitPath);
+  };
+
   const selectCategory = (cat: CatalogFilter, scrollCatalog = true) => {
+    clearLastOutput();
     setIsStatsRoute(false);
     setLegalPage(null);
     setActiveTool(null);
@@ -883,65 +932,7 @@ export default function App() {
     }
   };
 
-  const matchToolsForFile = (fileName: string, mimeType = ''): ToolId[] => {
-    const ext = fileName.split('.').pop()?.toLowerCase() || '';
-    if (ext === 'pdf' || mimeType === 'application/pdf') {
-      return ['pdf-compress', 'pdf-merge', 'pdf-split', 'pdf-to-text', 'pdf-to-excel', 'pdf-form-fill', 'pdf-to-images', 'pdf-sign'];
-    }
-    if (ext === 'pptx') {
-      return ['pptx-viewer', 'file-inspector', 'zip-studio', 'batch-rename'];
-    }
-    if (ext === 'epub' || ext === 'fb2') {
-      return ['ebook-reader', 'file-inspector'];
-    }
-    if (['ttf', 'otf', 'woff', 'woff2'].includes(ext)) {
-      return ['font-inspector', 'file-inspector'];
-    }
-    if (ext === 'heic' || ext === 'heif') {
-      return ['heic-converter', 'image-compress', 'image-resize', 'image-exif'];
-    }
-    if (ext === 'svg' || mimeType === 'image/svg+xml') {
-      return ['svg-minifier', 'svg-to-png', 'favicon-gen', 'image-palette'];
-    }
-    if (['png', 'jpg', 'jpeg', 'webp', 'avif', 'bmp'].includes(ext) || mimeType.startsWith('image/')) {
-      return ['image-compress', 'image-bg-remove', 'image-convert', 'image-to-svg', 'image-resize', 'image-exif', 'ocr-studio', 'batch-rename'];
-    }
-    if (['xlsx', 'xls', 'ods', 'csv', 'tsv'].includes(ext)) {
-      return ['excel-viewer', 'excel-convert', 'excel-merge', 'csv-json', 'excel-split', 'chart-maker'];
-    }
-    if (['docx', 'doc', 'rtf'].includes(ext)) {
-      return ['word-reader', 'word-to-pdf', 'word-tables-to-excel', 'word-template', 'office-diff'];
-    }
-    if (['json', 'yaml', 'yml', 'xml', 'toml', 'sql', 'js', 'ts', 'css', 'html', 'md'].includes(ext)) {
-      return ['json-studio', 'config-convert', 'code-minifier', 'sql-formatter', 'text-diff', 'markdown-editor'];
-    }
-    if (['mp3', 'wav', 'ogg', 'm4a', 'flac', 'aac'].includes(ext) || mimeType.startsWith('audio/')) {
-      return ['audio-convert', 'audio-trim', 'audio-studio', 'subtitle-editor', 'file-crypto'];
-    }
-    if (['mp4', 'mov', 'webm', 'mkv', 'avi'].includes(ext) || mimeType.startsWith('video/')) {
-      return [
-        'video-studio',
-        'video-trim',
-        'video-frames',
-        'video-to-audio',
-        'video-transform',
-        'gif-studio',
-        'subtitle-editor',
-      ];
-    }
-    if (ext === 'gif') {
-      return ['gif-studio', 'image-compress', 'image-resize'];
-    }
-    if (ext === 'oct') {
-      return ['file-crypto', 'file-inspector'];
-    }
-    if (ext === 'zip') {
-      return ['zip-studio', 'hash-checker', 'file-crypto', 'file-inspector'];
-    }
-    return ['file-inspector', 'hash-checker', 'file-crypto', 'zip-studio', 'base64-url', 'text-diff'];
-  };
-
-  const handleRouteFile = (file: File) => {
+  const handleRouteFile = (file: File, customMatchedIds?: ToolId[]) => {
     const ext = (file.name.split('.').pop() || 'FILE').toUpperCase();
     const kb = file.size / 1024;
     const sizeLabel = kb >= 1024 ? `${(kb / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(kb))} KB`;
@@ -949,9 +940,68 @@ export default function App() {
       name: file.name,
       sizeLabel,
       ext,
-      matchedIds: matchToolsForFile(file.name, file.type),
+      matchedIds: customMatchedIds || matchToolsForFile(file.name, file.type),
+      file,
     });
   };
+
+  useEffect(() => {
+    const onPaste = (e: ClipboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const tag = target?.tagName;
+      const isEditable =
+        tag === 'INPUT' ||
+        tag === 'TEXTAREA' ||
+        tag === 'SELECT' ||
+        Boolean(target?.isContentEditable);
+
+      const pastedFiles = Array.from(e.clipboardData?.files || []);
+      if (pastedFiles.length > 0) {
+        if (isEditable && !pastedFiles[0].type.startsWith('image/')) return;
+        e.preventDefault();
+        if (activeTool) {
+          const handled = dispatchPasteFiles(pastedFiles);
+          if (handled) {
+            setPasteToast({ title: tx('Файлы вставлены из буфера обмена') });
+            return;
+          }
+        }
+        const matched = matchToolsForFile(pastedFiles[0].name, pastedFiles[0].type);
+        handleRouteFile(pastedFiles[0], matched);
+        setPasteToast({
+          title: `${pastedFiles[0].name || tx('Файл из буфера обмена')}`,
+          file: pastedFiles[0],
+          matchedIds: matched,
+        });
+        return;
+      }
+
+      if (isEditable || activeTool) return;
+      const text = e.clipboardData?.getData('text') || '';
+      if (text.trim().length > 0) {
+        const { file, matchedIds } = inferTextFileFromClipboard(text);
+        handleRouteFile(file, matchedIds);
+        setPasteToast({
+          title: tx('Текст из буфера распознан'),
+          file,
+          matchedIds,
+        });
+      }
+    };
+
+    window.addEventListener('paste', onPaste);
+    return () => window.removeEventListener('paste', onPaste);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeTool, lang]);
+
+  useEffect(() => {
+    if (!pasteToast) return;
+    const timeout = window.setTimeout(
+      () => setPasteToast(null),
+      pasteToast.matchedIds ? 7000 : 2800
+    );
+    return () => window.clearTimeout(timeout);
+  }, [pasteToast]);
 
   const categoryCounts = useMemo(() => {
     const counts: Record<ToolCategory, number> = {
@@ -1443,6 +1493,8 @@ export default function App() {
                           <a
                             key={tool.id}
                             href={`/${tool.id}`}
+                            onMouseEnter={() => preloadTool(tool.id)}
+                            onFocus={() => preloadTool(tool.id)}
                             onClick={(e) => {
                               if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
                                 e.preventDefault();
@@ -1530,6 +1582,8 @@ export default function App() {
                                 <a
                                   key={tool.id}
                                   href={`/${tool.id}`}
+                                  onMouseEnter={() => preloadTool(tool.id)}
+                                  onFocus={() => preloadTool(tool.id)}
                                   onClick={(e) => {
                                     if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
                                       e.preventDefault();
@@ -1772,6 +1826,9 @@ export default function App() {
                   <Settings className="w-3.5 h-3.5" />
                 </button>
 
+                {/* PWA Install CTA */}
+                <PWAInstallButton />
+
                 {/* Primary Obsidian+Lime Donate CTA */}
                 <button
                   type="button"
@@ -1822,7 +1879,7 @@ export default function App() {
                     onSetDraggingFile={setIsDraggingFile}
                     onRouteFile={handleRouteFile}
                     onResetRoutedFile={() => setRoutedFile(null)}
-                    onOpenTool={(id, path) => openTool(id, path)}
+                    onOpenTool={(id, path, files) => void openToolWithFiles(id, files, path)}
                     onSelectCategory={(cat) => selectCategory(cat)}
                     onOpenPalette={() => setPaletteOpen(true)}
                     onScrollToCatalog={() =>
@@ -1961,7 +2018,14 @@ export default function App() {
                                 <button
                                   key={def.id}
                                   type="button"
-                                  onClick={() => openTool(def.id)}
+                                  onMouseEnter={() => preloadTool(def.id)}
+                                  onFocus={() => preloadTool(def.id)}
+                                  onClick={() =>
+                                    void openToolWithFiles(
+                                      def.id,
+                                      routedFile.file ? [routedFile.file] : undefined
+                                    )
+                                  }
                                   className="px-2.5 h-7 rounded-[9px] border border-[#131316]/10 dark:border-white/10 bg-white dark:bg-[#161718] hover:border-[#4A6E16]/50 dark:hover:border-[#B8F25C]/50 inline-flex items-center gap-1.5 text-[11px] font-medium text-[#131316] dark:text-[#F5F5F7] transition-colors duration-150"
                                 >
                                   <MIcon className="w-3 h-3 text-[#4A6E16] dark:text-[#B8F25C]" />
@@ -1992,6 +2056,8 @@ export default function App() {
                             <a
                               key={tool.id}
                               href={`/${tool.id}`}
+                              onMouseEnter={() => preloadTool(tool.id)}
+                              onFocus={() => preloadTool(tool.id)}
                               onClick={(e) => {
                                 if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
                                   e.preventDefault();
@@ -2020,6 +2086,8 @@ export default function App() {
                             <a
                               key={tool.id}
                               href={`/${tool.id}`}
+                              onMouseEnter={() => preloadTool(tool.id)}
+                              onFocus={() => preloadTool(tool.id)}
                               onClick={(e) => {
                                 if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
                                   e.preventDefault();
@@ -2194,6 +2262,8 @@ export default function App() {
                                   >
                                     <a
                                       href={`/${tool.id}`}
+                                      onMouseEnter={() => preloadTool(tool.id)}
+                                      onFocus={() => preloadTool(tool.id)}
                                       onClick={(e) => {
                                         if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
                                           e.preventDefault();
@@ -2259,6 +2329,8 @@ export default function App() {
                                   >
                                     <a
                                       href={`/${tool.id}`}
+                                      onMouseEnter={() => preloadTool(tool.id)}
+                                      onFocus={() => preloadTool(tool.id)}
                                       onClick={(e) => {
                                         if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
                                           e.preventDefault();
@@ -2362,6 +2434,8 @@ export default function App() {
                               }
                             : undefined
                         }
+                        onMouseEnter={() => preloadTool(sib.id)}
+                        onFocus={() => preloadTool(sib.id)}
                         onClick={(e) => {
                           if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
                             e.preventDefault();
@@ -2423,6 +2497,56 @@ export default function App() {
                     <div className="luma-workspace">{renderActiveTool(activeDef.id)}</div>
                   </Suspense>
                 </ToolErrorBoundary>
+
+                {lastOutput && (
+                  <div className="rounded-[18px] border border-[#4A6E16]/25 dark:border-[#B8F25C]/25 bg-[#F5F5F7] dark:bg-[#161718] p-3.5 sm:p-4 flex flex-col gap-2.5 animate-panel-in">
+                    <div className="flex items-center justify-between gap-2 text-xs">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="font-mono text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-[#4A6E16] text-white dark:bg-[#B8F25C] dark:text-[#131316] shrink-0">
+                          {lastOutput.ext}
+                        </span>
+                        <span className="font-semibold text-[#131316] dark:text-[#F5F5F7] truncate">
+                          {tx('Результат готов — открыть в другом инструменте:')}
+                        </span>
+                        <span className="hidden sm:inline font-mono text-[11px] text-[#3A3A44] dark:text-[#9A9AA4] truncate">
+                          {lastOutput.name} ({lastOutput.sizeLabel})
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => clearLastOutput()}
+                        aria-label={t('close')}
+                        className="p-1 text-[#52525E] hover:text-[#131316] dark:text-[#9A9AA4] dark:hover:text-[#F5F5F7] shrink-0"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {lastOutput.matchedIds
+                        .filter((mId) => mId !== activeDef.id)
+                        .slice(0, 5)
+                        .map((mId) => {
+                          const def = TOOLS.find((item) => item.id === mId);
+                          if (!def) return null;
+                          const MIcon = TOOL_ICONS[def.id];
+                          return (
+                            <button
+                              key={def.id}
+                              type="button"
+                              onMouseEnter={() => preloadTool(def.id)}
+                              onFocus={() => preloadTool(def.id)}
+                              onClick={() => void openToolWithFiles(def.id, [lastOutput.file])}
+                              className="px-2.5 h-8 rounded-[10px] border border-[#131316]/10 dark:border-white/12 bg-white dark:bg-[#1F211F] hover:border-[#4A6E16]/50 dark:hover:border-[#B8F25C]/50 inline-flex items-center gap-1.5 text-xs font-medium text-[#131316] dark:text-[#F5F5F7] transition-colors duration-150"
+                            >
+                              <MIcon className="w-3.5 h-3.5 text-[#4A6E16] dark:text-[#B8F25C]" />
+                              <span>{getToolText(def, lang).shortTitle}</span>
+                              <ArrowUpRight className="w-3 h-3 text-[#52525E]" />
+                            </button>
+                          );
+                        })}
+                    </div>
+                  </div>
+                )}
 
                 {/* SEO Info & Related Links Section */}
                 <section
@@ -2799,6 +2923,58 @@ export default function App() {
             onClose={() => setDonateOpen(false)}
           />
         )}
+
+        {pasteToast && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="animate-modal-in fixed bottom-16 md:bottom-5 end-4 z-50 max-w-sm w-[calc(100vw-2rem)] rounded-[16px] bg-white dark:bg-[#161718] border border-[#131316]/12 dark:border-[#B8F25C]/30 p-3.5 shadow-[0_18px_48px_-12px_rgba(19,19,22,0.3)] space-y-2.5"
+          >
+            <div className="flex items-center justify-between gap-2 text-xs">
+              <span className="font-semibold text-[#131316] dark:text-[#F5F5F7] truncate">
+                {pasteToast.title}
+              </span>
+              <button
+                type="button"
+                onClick={() => setPasteToast(null)}
+                aria-label={t('close')}
+                className="p-0.5 text-[#52525E] hover:text-[#131316] dark:text-[#9A9AA4] dark:hover:text-[#F5F5F7] shrink-0"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+            {pasteToast.matchedIds && pasteToast.matchedIds.length > 0 && (
+              <div className="flex flex-wrap gap-1.5">
+                {pasteToast.matchedIds.slice(0, 4).map((mId) => {
+                  const def = TOOLS.find((item) => item.id === mId);
+                  if (!def) return null;
+                  const MIcon = TOOL_ICONS[def.id];
+                  return (
+                    <button
+                      key={def.id}
+                      type="button"
+                      onMouseEnter={() => preloadTool(def.id)}
+                      onFocus={() => preloadTool(def.id)}
+                      onClick={() =>
+                        void openToolWithFiles(
+                          def.id,
+                          pasteToast.file ? [pasteToast.file] : undefined
+                        )
+                      }
+                      className="px-2.5 h-7 rounded-[9px] border border-[#131316]/10 dark:border-white/12 bg-[#F5F5F7] dark:bg-[#1F211F] hover:border-[#4A6E16]/50 dark:hover:border-[#B8F25C]/50 inline-flex items-center gap-1.5 text-[11px] font-medium text-[#131316] dark:text-[#F5F5F7] transition-colors"
+                    >
+                      <MIcon className="w-3 h-3 text-[#4A6E16] dark:text-[#B8F25C]" />
+                      <span>{getToolText(def, lang).shortTitle}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
+
+        <PWAInstallNotification />
+        <OfflineIndicator />
       </div>
     </LangContext.Provider>
   );

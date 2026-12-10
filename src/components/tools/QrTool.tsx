@@ -2,12 +2,13 @@ import React, { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
 import { Download } from 'lucide-react';
 import { downloadBlob, downloadText } from '../../utils/format';
+import { consumePendingHandoffText } from '../../utils/fileHandoff';
 import { useLang } from '../../utils/langContext';
 
 export const QrTool: React.FC = () => {
   const { tx } = useLang();
   const [mode, setMode] = useState<'text' | 'wifi'>('text');
-  const [text, setText] = useState('https://intab.app');
+  const [text, setText] = useState(() => consumePendingHandoffText() ?? 'https://intab.app');
   const [ssid, setSsid] = useState('Studio_5G');
   const [wifiPass, setWifiPass] = useState('minimalism2026');
   const [wifiEnc, setWifiEnc] = useState<'WPA' | 'WEP' | 'nopass'>('WPA');

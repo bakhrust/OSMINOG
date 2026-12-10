@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Check, Copy, Download } from 'lucide-react';
 import { copyToClipboard, downloadText } from '../../utils/format';
+import { consumePendingHandoffText } from '../../utils/fileHandoff';
 import type { Lang } from '../../utils/i18n';
 import { useLang } from '../../utils/langContext';
 
@@ -61,10 +62,15 @@ function parseCsvLine(line: string, delim: string): string[] {
 
 export const CsvJsonTool: React.FC = () => {
   const { lang, tx } = useLang();
-  const [direction, setDirection] = useState<'csv2json' | 'json2csv'>('csv2json');
+  const [initialHandoff] = useState(() => consumePendingHandoffText());
+  const [direction, setDirection] = useState<'csv2json' | 'json2csv'>(() =>
+    initialHandoff && (initialHandoff.trim().startsWith('[') || initialHandoff.trim().startsWith('{'))
+      ? 'json2csv'
+      : 'csv2json'
+  );
   const [delimiter, setDelimiter] = useState<',' | ';' | '\t'>(',');
-  const [input, setInput] = useState(SAMPLE_CSV_BY_LANG[lang]);
-  const [edited, setEdited] = useState(false);
+  const [input, setInput] = useState(() => initialHandoff ?? SAMPLE_CSV_BY_LANG[lang]);
+  const [edited, setEdited] = useState(() => initialHandoff !== null);
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {

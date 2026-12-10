@@ -3,6 +3,7 @@ import {
   ArrowUpRight,
   Check,
   Code2,
+  Download,
   FileSpreadsheet,
   FileText,
   Film,
@@ -13,12 +14,17 @@ import {
   MessageSquare,
   Search,
   ShieldCheck,
+  Smartphone,
   Upload,
+  WifiOff,
 } from 'lucide-react';
 import { ToolCategory, ToolDefinition, ToolId, TOOLS, getToolFormats, getToolText } from '../types/tools';
 import { Lang } from '../utils/i18n';
 import { useLang } from '../utils/langContext';
+import { preloadTool } from '../utils/toolLoaders';
+import { usePWAInstall } from '../utils/usePWAInstall';
 import { FeedbackMode, FounderSpotlightCard } from './FounderFeedback';
+import { InstallGuideModal } from './PWAInstallButton';
 
 type IconComponent = React.FC<{ className?: string }>;
 
@@ -27,6 +33,7 @@ interface RoutedFileState {
   sizeLabel: string;
   ext: string;
   matchedIds: ToolId[];
+  file?: File;
 }
 
 interface LandingPageProps {
@@ -38,7 +45,7 @@ interface LandingPageProps {
   onSetDraggingFile: (v: boolean) => void;
   onRouteFile: (file: File) => void;
   onResetRoutedFile: () => void;
-  onOpenTool: (id: ToolId, explicitPath?: string) => void;
+  onOpenTool: (id: ToolId, explicitPath?: string, handoffFiles?: File[]) => void;
   onSelectCategory: (cat: ToolCategory) => void;
   onOpenPalette: () => void;
   onScrollToCatalog: () => void;
@@ -72,11 +79,18 @@ interface LandingCopy {
   bandTitle: string;
   bandMuted: string;
   bandCta: string;
+  pwaBadge: string;
+  pwaTitle: string;
+  pwaDesc: string;
+  pwaPoints: [string, string, string];
+  pwaCta: string;
+  pwaInstalled: string;
+  heroOfflineChip: string;
 }
 
 const LANDING_COPY: Record<Lang, LandingCopy> = {
   ru: {
-    kicker: '111 инструментов · 0 байт на сервер · Без регистрации',
+    kicker: '111 инструментов · Работает без интернета · 0 байт на сервер',
     headlinePrimary: 'Один сервис для файлов, медиа и кода.',
     headlineMuted: 'Прямо у вас в браузере.',
     ctaPrimary: 'Выбрать инструмент',
@@ -112,9 +126,16 @@ const LANDING_COPY: Record<Lang, LandingCopy> = {
     bandTitle: 'Всё готово к работе.',
     bandMuted: 'Перейдите в каталог из 111 инструментов ниже.',
     bandCta: 'Открыть весь каталог',
+    pwaBadge: 'PWA · Без интернета',
+    pwaTitle: 'Установите InTab как приложение',
+    pwaDesc: 'Открывается в отдельном окне без вкладок браузера и полностью работает без интернета — удобно в дороге, в самолёте и на рабочем столе.',
+    pwaPoints: ['Работает без интернета', 'На компьютер и телефон', 'Мгновенный старт в 1 клик'],
+    pwaCta: 'Установить приложение',
+    pwaInstalled: 'Приложение установлено и готово к работе без сети',
+    heroOfflineChip: 'Скачать приложение (офлайн)',
   },
   en: {
-    kicker: '111 tools · 0 bytes uploaded · No sign-up',
+    kicker: '111 tools · Works offline · 0 bytes uploaded',
     headlinePrimary: 'One workspace for files, media & code.',
     headlineMuted: 'Running right in your browser.',
     ctaPrimary: 'Browse 111 Tools',
@@ -150,9 +171,16 @@ const LANDING_COPY: Record<Lang, LandingCopy> = {
     bandTitle: 'Everything runs on your machine.',
     bandMuted: 'Explore the complete directory of 111 tools below.',
     bandCta: 'Explore full catalog',
+    pwaBadge: 'PWA · Works Offline',
+    pwaTitle: 'Install InTab as an app',
+    pwaDesc: 'Launches in its own dedicated window and works completely without internet — ideal on flights, on the road, or straight from your desktop.',
+    pwaPoints: ['Works without internet', 'Desktop & mobile ready', 'Instant 1-click launch'],
+    pwaCta: 'Install app',
+    pwaInstalled: 'App installed & ready to work offline',
+    heroOfflineChip: 'Install app (offline)',
   },
   ja: {
-    kicker: '111個のツール · サーバー送信 0B · 登録不要',
+    kicker: '111個のツール · オフライン対応 · サーバー送信 0B',
     headlinePrimary: 'ファイル・メディア・コードを一つの場所で。',
     headlineMuted: 'すべてブラウザ内で完結。',
     ctaPrimary: 'ツールを見る',
@@ -188,9 +216,16 @@ const LANDING_COPY: Record<Lang, LandingCopy> = {
     bandTitle: 'すぐに作業を始められます。',
     bandMuted: '下のカタログから111種類のツールを選べます。',
     bandCta: '全カタログを表示',
+    pwaBadge: 'PWA · オフライン動作',
+    pwaTitle: 'InTab をアプリとしてインストール',
+    pwaDesc: 'インターネット接続がなくても単体アプリのように起動して動作します。移動中や飛行機内、PCのデスクトップ利用に最適です。',
+    pwaPoints: ['ネット接続なしで利用可能', 'PC・スマホ両対応', 'ワンクリック即時起動'],
+    pwaCta: 'アプリをインストール',
+    pwaInstalled: 'アプリ導入済み・オフライン利用可能',
+    heroOfflineChip: 'アプリ版（オフライン）',
   },
   ko: {
-    kicker: '111개 도구 · 서버 전송 0B · 회원가입 없음',
+    kicker: '111개 도구 · 오프라인 작동 · 서버 전송 0B',
     headlinePrimary: '파일, 미디어, 코드를 하나의 공간에서.',
     headlineMuted: '브라우저에서 바로 실행됩니다.',
     ctaPrimary: '도구 둘러보기',
@@ -226,9 +261,16 @@ const LANDING_COPY: Record<Lang, LandingCopy> = {
     bandTitle: '모든 준비가 완료되었습니다.',
     bandMuted: '아래 디렉토리에서 111개 도구를 바로 탐색하세요.',
     bandCta: '전체 카탈로그 보기',
+    pwaBadge: 'PWA · 오프라인 지원',
+    pwaTitle: 'InTab을 앱으로 설치하세요',
+    pwaDesc: '인터넷 연결 없이도 독립 창에서 바로 실행되어 이동 중이나 비행기 안, 데스크톱에서 언제든 빠르게 작업할 수 있습니다.',
+    pwaPoints: ['인터넷 없이 작동', 'PC 및 모바일 지원', '원클릭 즉시 실행'],
+    pwaCta: '앱 설치하기',
+    pwaInstalled: '앱 설치됨 · 오프라인 사용 가능',
+    heroOfflineChip: '앱 설치 (오프라인)',
   },
   ar: {
-    kicker: '111 أداة · 0 بايت للخادم · بدون تسجيل',
+    kicker: '111 أداة · يعمل بدون إنترنت · 0 بايت للخادم',
     headlinePrimary: 'مساحة واحدة للملفات والوسائط والبرمجة.',
     headlineMuted: 'تعمل مباشرة في متصفحك.',
     ctaPrimary: 'تصفح الأدوات',
@@ -264,9 +306,16 @@ const LANDING_COPY: Record<Lang, LandingCopy> = {
     bandTitle: 'كل شيء جاهز على جهازك.',
     bandMuted: 'استكشف الدليل الكامل الذي يضم 111 أداة أدناه.',
     bandCta: 'استعراض الكتالوج الكامل',
+    pwaBadge: 'PWA · يعمل دون إنترنت',
+    pwaTitle: 'ثبّت InTab كتطبيق على جهازك',
+    pwaDesc: 'يفتح في نافذة مستقلة ويعمل بالكامل بدون اتصال بالإنترنت — مثالي أثناء السفر أو مباشرة من سطح المكتب والهاتف.',
+    pwaPoints: ['يعمل بدون إنترنت', 'للحاسوب والهاتف', 'تشغيل فوري بنقرة واحدة'],
+    pwaCta: 'تثبيت التطبيق',
+    pwaInstalled: 'التطبيق مثبت وجاهز للعمل دون إنترنت',
+    heroOfflineChip: 'تثبيت التطبيق (بدون إنترنت)',
   },
   zh: {
-    kicker: '111 款工具 · 0 字节上传 · 免注册使用',
+    kicker: '111 款工具 · 支持离线使用 · 0 字节上传',
     headlinePrimary: '文件、媒体与代码，一站式工作台。',
     headlineMuted: '完全在浏览器本地运行。',
     ctaPrimary: '浏览 111 款工具',
@@ -302,9 +351,16 @@ const LANDING_COPY: Record<Lang, LandingCopy> = {
     bandTitle: '一切均已在本地就绪。',
     bandMuted: '向下探索完整的 111 款工具目录。',
     bandCta: '查看全部工具目录',
+    pwaBadge: 'PWA · 离线可用',
+    pwaTitle: '将 InTab 安装为独立应用',
+    pwaDesc: '无需打开浏览器标签页，断网状态下也能在电脑或手机上秒级启动全部 111 款本地工具。',
+    pwaPoints: ['无网络照常使用', '适配电脑与手机', '桌面一键快速打开'],
+    pwaCta: '安装应用',
+    pwaInstalled: '已安装应用 · 支持完全离线使用',
+    heroOfflineChip: '安装离线应用',
   },
   fr: {
-    kicker: '111 outils · 0 octet envoyé · Sans inscription',
+    kicker: '111 outils · Fonctionne hors ligne · 0 octet envoyé',
     headlinePrimary: 'Un seul espace pour fichiers, médias et code.',
     headlineMuted: 'Directement dans votre navigateur.',
     ctaPrimary: 'Explorer les 111 outils',
@@ -340,6 +396,13 @@ const LANDING_COPY: Record<Lang, LandingCopy> = {
     bandTitle: 'Tout s’exécute sur votre appareil.',
     bandMuted: 'Parcourez l’annuaire complet des 111 outils ci-dessous.',
     bandCta: 'Voir tout le catalogue',
+    pwaBadge: 'PWA · Hors ligne',
+    pwaTitle: 'Installer InTab en tant qu’application',
+    pwaDesc: 'S’ouvre dans sa propre fenêtre et fonctionne entièrement sans Internet — pratique en déplacement, en avion ou depuis votre bureau.',
+    pwaPoints: ['Fonctionne sans Internet', 'PC et smartphone', 'Lancement en 1 clic'],
+    pwaCta: 'Installer l’app',
+    pwaInstalled: 'Application installée et prête hors ligne',
+    heroOfflineChip: 'Installer l’app (hors ligne)',
   },
 };
 
@@ -386,6 +449,16 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   const { t } = useLang();
   const copy = LANDING_COPY[lang] || LANDING_COPY.ru;
   const dropInputRef = useRef<HTMLInputElement>(null);
+  const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
+  const [showInstallGuide, setShowInstallGuide] = useState(false);
+
+  const handleInstallApp = async () => {
+    if (isInstallable) {
+      await install();
+      return;
+    }
+    setShowInstallGuide(true);
+  };
 
   const [deckGroup, setDeckGroup] = useState<'media' | 'docs' | 'dev' | 'files'>('media');
   const [selectedDeckIdx, setSelectedDeckIdx] = useState(0);
@@ -446,6 +519,17 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 <span>{copy.ctaSearch}</span>
                 <kbd className="luma-kbd">⌘K</kbd>
               </button>
+
+              {!isInstalled && (
+                <button
+                  type="button"
+                  onClick={() => void handleInstallApp()}
+                  className="inline-flex items-center gap-2 px-3.5 h-11 text-[12px] font-semibold text-[#4A6E16] dark:text-[#B8F25C] bg-[#B8F25C]/22 dark:bg-[#B8F25C]/12 border border-[#4A6E16]/25 dark:border-[#B8F25C]/30 hover:bg-[#B8F25C]/35 dark:hover:bg-[#B8F25C]/20 rounded-[13px] transition-colors duration-150 whitespace-nowrap shrink-0"
+                >
+                  {isIOS ? <Smartphone className="w-3.5 h-3.5" /> : <Download className="w-3.5 h-3.5" />}
+                  <span>{copy.heroOfflineChip}</span>
+                </button>
+              )}
             </div>
 
             {/* Quiet Category Anchor Bar inside Hero */}
@@ -544,8 +628,14 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 <button
                   key={tool.id}
                   type="button"
-                  onMouseEnter={() => setSelectedDeckIdx(idx)}
-                  onFocus={() => setSelectedDeckIdx(idx)}
+                  onMouseEnter={() => {
+                    setSelectedDeckIdx(idx);
+                    preloadTool(tool.id);
+                  }}
+                  onFocus={() => {
+                    setSelectedDeckIdx(idx);
+                    preloadTool(tool.id);
+                  }}
                   onClick={() => onOpenTool(tool.id)}
                   className={`w-full py-2.5 px-3 rounded-[12px] text-start flex items-center justify-between gap-3 transition-colors duration-150 group ${
                     isSelected ? 'bg-white/[0.06]' : 'hover:bg-white/[0.04]'
@@ -598,6 +688,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             </div>
             <button
               type="button"
+              onMouseEnter={() => preloadTool(focusedDeckTool.id)}
+              onFocus={() => preloadTool(focusedDeckTool.id)}
               onClick={() => onOpenTool(focusedDeckTool.id)}
               className="px-3.5 h-8.5 rounded-[10px] bg-[#B8F25C] hover:bg-[#C6F676] text-[#131316] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors duration-150"
             >
@@ -605,6 +697,52 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               <ArrowUpRight className="w-3.5 h-3.5" />
             </button>
           </div>
+        </div>
+      </section>
+
+      {/* INSTALLABLE OFFLINE PWA APP CALLOUT */}
+      <section className="rounded-[24px] border border-[#4A6E16]/20 dark:border-[#B8F25C]/20 bg-gradient-to-br from-[#F5F5F7] via-[#F5F5F7] to-[#B8F25C]/15 dark:from-[#161718] dark:via-[#161718] dark:to-[#B8F25C]/8 p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+        <div className="space-y-2 max-w-2xl">
+          <div className="inline-flex items-center gap-2 font-mono text-[11px] font-semibold text-[#4A6E16] dark:text-[#B8F25C]">
+            <WifiOff className="w-3.5 h-3.5 shrink-0" />
+            <span>{copy.pwaBadge}</span>
+          </div>
+          <h2 className="font-display text-lg sm:text-xl font-bold tracking-[-0.025em] text-[#131316] dark:text-[#F5F5F7]">
+            {copy.pwaTitle}
+          </h2>
+          <p className="text-xs sm:text-[13px] text-[#3A3A44] dark:text-[#9A9AA4] leading-relaxed">
+            {copy.pwaDesc}
+          </p>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-1 text-xs font-medium text-[#131316] dark:text-[#D4D4D8]">
+            {copy.pwaPoints.map((point) => (
+              <span key={point} className="inline-flex items-center gap-1.5">
+                <Check className="w-3.5 h-3.5 text-[#4A6E16] dark:text-[#B8F25C] shrink-0" />
+                <span>{point}</span>
+              </span>
+            ))}
+          </div>
+        </div>
+
+        <div className="shrink-0">
+          {isInstalled ? (
+            <div className="inline-flex items-center gap-2 px-4 h-10.5 rounded-[12px] bg-[#B8F25C]/25 dark:bg-[#B8F25C]/15 border border-[#4A6E16]/30 dark:border-[#B8F25C]/30 text-xs font-semibold text-[#4A6E16] dark:text-[#B8F25C]">
+              <Check className="w-4 h-4 shrink-0" />
+              <span>{copy.pwaInstalled}</span>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => void handleInstallApp()}
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 h-11 text-xs font-semibold luma-btn-dark rounded-[13px] whitespace-nowrap"
+            >
+              {isIOS ? (
+                <Smartphone className="w-4 h-4 text-[#B8F25C] dark:text-[#131316]" />
+              ) : (
+                <Download className="w-4 h-4 text-[#B8F25C] dark:text-[#131316]" />
+              )}
+              <span>{copy.pwaCta}</span>
+            </button>
+          )}
         </div>
       </section>
 
@@ -706,6 +844,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   <button
                     key={preset.id}
                     type="button"
+                    onMouseEnter={() => preloadTool(preset.id)}
+                    onFocus={() => preloadTool(preset.id)}
                     onClick={() => onOpenTool(preset.id, preset.path)}
                     className="px-2.5 h-7 rounded-[9px] bg-white dark:bg-[#0E0F0E] border border-[#131316]/8 dark:border-white/10 hover:border-[#4A6E16]/45 dark:hover:border-[#B8F25C]/45 text-[11px] font-medium text-[#131316] dark:text-[#F5F5F7] transition-colors duration-150 whitespace-nowrap"
                   >
@@ -745,7 +885,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                     <button
                       key={def.id}
                       type="button"
-                      onClick={() => onOpenTool(def.id)}
+                      onMouseEnter={() => preloadTool(def.id)}
+                      onFocus={() => preloadTool(def.id)}
+                      onClick={() =>
+                        onOpenTool(def.id, undefined, routedFile.file ? [routedFile.file] : undefined)
+                      }
                       className="px-3 h-8 rounded-[10px] border border-[#131316]/10 dark:border-white/10 bg-[#F5F5F7] dark:bg-[#161718] hover:border-[#4A6E16]/50 dark:hover:border-[#B8F25C]/50 inline-flex items-center gap-1.5 text-xs font-medium text-[#131316] dark:text-[#F5F5F7] transition-colors duration-150"
                     >
                       <MIcon className="w-3.5 h-3.5 text-[#4A6E16] dark:text-[#B8F25C]" />
@@ -816,6 +960,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 <button
                   key={def.id}
                   type="button"
+                  onMouseEnter={() => preloadTool(def.id)}
+                  onFocus={() => preloadTool(def.id)}
                   onClick={() => onOpenTool(def.id)}
                   className="px-3 py-2.5 rounded-[14px] bg-white dark:bg-[#0E0F0E] border border-[#131316]/8 dark:border-white/10 hover:border-[#4A6E16]/45 dark:hover:border-[#B8F25C]/45 text-start flex items-center gap-2 transition-colors duration-150 group"
                 >
@@ -868,6 +1014,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 <button
                   key={def.id}
                   type="button"
+                  onMouseEnter={() => preloadTool(def.id)}
+                  onFocus={() => preloadTool(def.id)}
                   onClick={() => onOpenTool(def.id)}
                   className="p-3 rounded-[14px] bg-white dark:bg-[#0E0F0E] border border-[#131316]/8 dark:border-white/10 hover:border-[#4A6E16]/45 dark:hover:border-[#B8F25C]/45 text-start flex items-center justify-between gap-2 transition-colors duration-150 group"
                 >
@@ -955,6 +1103,12 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           <ArrowUpRight className="w-3.5 h-3.5 text-[#B8F25C] dark:text-[#131316]" />
         </button>
       </section>
+
+      <InstallGuideModal
+        open={showInstallGuide}
+        isIOS={isIOS}
+        onClose={() => setShowInstallGuide(false)}
+      />
     </div>
   );
 };
