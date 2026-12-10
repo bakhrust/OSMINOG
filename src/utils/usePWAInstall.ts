@@ -5,36 +5,78 @@ interface BeforeInstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>;
 }
 
+const PWA_INSTALLED_KEY = 'intab_pwa_installed_v1';
+
+function checkIsStandalone(): boolean {
+  if (typeof window === 'undefined') return false;
+  return (
+    window.matchMedia('(display-mode: standalone)').matches ||
+    window.matchMedia('(display-mode: minimal-ui)').matches ||
+    window.matchMedia('(display-mode: window-controls-overlay)').matches ||
+    (window.navigator as unknown as { standalone?: boolean }).standalone === true ||
+    document.referrer.startsWith('android-app://')
+  );
+}
+
 export function usePWAInstall() {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
-  const [isInstalled, setIsInstalled] = useState(false);
+  const [isInstalled, setIsInstalled] = useState(() => {
+    if (checkIsStandalone()) return true;
+    try {
+      return localStorage.getItem(PWA_INSTALLED_KEY) === '1';
+    } catch {
+      return false;
+    }
+  });
   const [isIOS, setIsIOS] = useState(false);
 
   useEffect(() => {
-    const isStandalone =
-      window.matchMedia('(display-mode: standalone)').matches ||
-      (window.navigator as unknown as { standalone?: boolean }).standalone === true;
-    setIsInstalled(isStandalone);
+    if (checkIsStandalone()) {
+      setIsInstalled(true);
+    }
 
     const userAgent = window.navigator.userAgent.toLowerCase();
     setIsIOS(/iphone|ipad|ipod/.test(userAgent));
 
+    const standaloneQuery = window.matchMedia('(display-mode: standalone)');
+    const handleDisplayChange = () => {
+      if (checkIsStandalone()) {
+        setIsInstalled(true);
+      }
+    };
+
     const handleBeforeInstallPrompt = (e: Event) => {
       e.preventDefault();
       setDeferredPrompt(e as BeforeInstallPromptEvent);
+      // Browser fired install prompt again (e.g. app was uninstalled), so allow install UI
+      if (!checkIsStandalone()) {
+        setIsInstalled(false);
+        try {
+          localStorage.removeItem(PWA_INSTALLED_KEY);
+        } catch {
+          // ignore storage errors
+        }
+      }
     };
 
     const handleAppInstalled = () => {
       setIsInstalled(true);
       setDeferredPrompt(null);
+      try {
+        localStorage.setItem(PWA_INSTALLED_KEY, '1');
+      } catch {
+        // ignore storage errors
+      }
     };
 
     window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
     window.addEventListener('appinstalled', handleAppInstalled);
+    standaloneQuery.addEventListener?.('change', handleDisplayChange);
 
     return () => {
       window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
       window.removeEventListener('appinstalled', handleAppInstalled);
+      standaloneQuery.removeEventListener?.('change', handleDisplayChange);
     };
   }, []);
 
@@ -45,6 +87,11 @@ export function usePWAInstall() {
     if (outcome === 'accepted') {
       setIsInstalled(true);
       setDeferredPrompt(null);
+      try {
+        localStorage.setItem(PWA_INSTALLED_KEY, '1');
+      } catch {
+        // ignore storage errors
+      }
       return true;
     }
     return false;

@@ -700,36 +700,31 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         </div>
       </section>
 
-      {/* INSTALLABLE OFFLINE PWA APP CALLOUT */}
-      <section className="rounded-[24px] border border-[#4A6E16]/20 dark:border-[#B8F25C]/20 bg-gradient-to-br from-[#F5F5F7] via-[#F5F5F7] to-[#B8F25C]/15 dark:from-[#161718] dark:via-[#161718] dark:to-[#B8F25C]/8 p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-        <div className="space-y-2 max-w-2xl">
-          <div className="inline-flex items-center gap-2 font-mono text-[11px] font-semibold text-[#4A6E16] dark:text-[#B8F25C]">
-            <WifiOff className="w-3.5 h-3.5 shrink-0" />
-            <span>{copy.pwaBadge}</span>
-          </div>
-          <h2 className="font-display text-lg sm:text-xl font-bold tracking-[-0.025em] text-[#131316] dark:text-[#F5F5F7]">
-            {copy.pwaTitle}
-          </h2>
-          <p className="text-xs sm:text-[13px] text-[#3A3A44] dark:text-[#9A9AA4] leading-relaxed">
-            {copy.pwaDesc}
-          </p>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-1 text-xs font-medium text-[#131316] dark:text-[#D4D4D8]">
-            {copy.pwaPoints.map((point) => (
-              <span key={point} className="inline-flex items-center gap-1.5">
-                <Check className="w-3.5 h-3.5 text-[#4A6E16] dark:text-[#B8F25C] shrink-0" />
-                <span>{point}</span>
-              </span>
-            ))}
-          </div>
-        </div>
-
-        <div className="shrink-0">
-          {isInstalled ? (
-            <div className="inline-flex items-center gap-2 px-4 h-10.5 rounded-[12px] bg-[#B8F25C]/25 dark:bg-[#B8F25C]/15 border border-[#4A6E16]/30 dark:border-[#B8F25C]/30 text-xs font-semibold text-[#4A6E16] dark:text-[#B8F25C]">
-              <Check className="w-4 h-4 shrink-0" />
-              <span>{copy.pwaInstalled}</span>
+      {/* INSTALLABLE OFFLINE PWA APP CALLOUT (hidden completely once installed) */}
+      {!isInstalled && (
+        <section className="rounded-[24px] border border-[#4A6E16]/20 dark:border-[#B8F25C]/20 bg-gradient-to-br from-[#F5F5F7] via-[#F5F5F7] to-[#B8F25C]/15 dark:from-[#161718] dark:via-[#161718] dark:to-[#B8F25C]/8 p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+          <div className="space-y-2 max-w-2xl">
+            <div className="inline-flex items-center gap-2 font-mono text-[11px] font-semibold text-[#4A6E16] dark:text-[#B8F25C]">
+              <WifiOff className="w-3.5 h-3.5 shrink-0" />
+              <span>{copy.pwaBadge}</span>
             </div>
-          ) : (
+            <h2 className="font-display text-lg sm:text-xl font-bold tracking-[-0.025em] text-[#131316] dark:text-[#F5F5F7]">
+              {copy.pwaTitle}
+            </h2>
+            <p className="text-xs sm:text-[13px] text-[#3A3A44] dark:text-[#9A9AA4] leading-relaxed">
+              {copy.pwaDesc}
+            </p>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-1 text-xs font-medium text-[#131316] dark:text-[#D4D4D8]">
+              {copy.pwaPoints.map((point) => (
+                <span key={point} className="inline-flex items-center gap-1.5">
+                  <Check className="w-3.5 h-3.5 text-[#4A6E16] dark:text-[#B8F25C] shrink-0" />
+                  <span>{point}</span>
+                </span>
+              ))}
+            </div>
+          </div>
+
+          <div className="shrink-0">
             <button
               type="button"
               onClick={() => void handleInstallApp()}
@@ -742,9 +737,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               )}
               <span>{copy.pwaCta}</span>
             </button>
-          )}
-        </div>
-      </section>
+          </div>
+        </section>
+      )}
 
       {/* QUANTITATIVE PROOF STRIP */}
       <section className="grid grid-cols-2 lg:grid-cols-4 border border-[#131316]/8 dark:border-white/8 rounded-[22px] bg-[#F5F5F7] dark:bg-[#161718] divide-y lg:divide-y-0 lg:divide-x divide-[#131316]/8 dark:divide-white/8 overflow-hidden">

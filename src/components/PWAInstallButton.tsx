@@ -188,7 +188,7 @@ export const PWAInstallNotification: React.FC = () => {
       <aside
         role="region"
         aria-label={tx('Установите InTab как приложение')}
-        className="animate-modal-in fixed bottom-16 md:bottom-5 start-4 z-40 w-[calc(100vw-2rem)] max-w-[350px] rounded-[18px] bg-[#131316] dark:bg-[#161718] text-[#F5F5F7] border border-[#B8F25C]/30 p-4 shadow-[0_20px_50px_-14px_rgba(19,19,22,0.5)] space-y-3"
+        className="animate-modal-in fixed bottom-[68px] md:bottom-5 start-4 z-40 w-[calc(100vw-2rem)] max-w-[350px] rounded-[18px] bg-[#131316] dark:bg-[#161718] text-[#F5F5F7] border border-[#B8F25C]/30 p-4 shadow-[0_20px_50px_-14px_rgba(19,19,22,0.5)] space-y-3"
       >
         <div className="flex items-start justify-between gap-2.5">
           <div className="flex items-start gap-2.5 min-w-0">
@@ -255,7 +255,7 @@ export const OfflineIndicator: React.FC = () => {
     <div
       role="status"
       aria-live="polite"
-      className="fixed bottom-16 md:bottom-4 start-4 z-50 flex items-center gap-2 rounded-[12px] bg-[#131316] text-[#F5F5F7] border border-[#B8F25C]/40 px-3 py-2 text-xs font-medium shadow-lg"
+      className="fixed bottom-[68px] md:bottom-4 start-4 z-50 flex items-center gap-2 rounded-[12px] bg-[#131316] text-[#F5F5F7] border border-[#B8F25C]/40 px-3 py-2 text-xs font-medium shadow-lg"
     >
       <WifiOff className="w-3.5 h-3.5 text-[#B8F25C] shrink-0" />
       <span>{tx('Офлайн-режим — инструменты работают локально')}</span>
