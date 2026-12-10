@@ -64,7 +64,7 @@ export const MobileRecentSheet: React.FC<MobileRecentSheetProps> = ({
               <button
                 type="button"
                 onClick={onClearHistory}
-                className="inline-flex items-center gap-1 px-2.5 h-8 text-xs font-medium text-[#5F5F6A] hover:text-red-600 dark:text-[#9A9AA4] dark:hover:text-red-400 rounded-[10px] transition-colors duration-150"
+                className="inline-flex items-center gap-1 px-2.5 h-8 text-xs font-medium text-[#3A3A44] hover:text-red-600 dark:text-[#9A9AA4] dark:hover:text-red-400 rounded-[10px] transition-colors duration-150"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 {t('clear')}
@@ -74,7 +74,7 @@ export const MobileRecentSheet: React.FC<MobileRecentSheetProps> = ({
               type="button"
               onClick={onClose}
               aria-label={t('close')}
-              className="w-9 h-9 flex items-center justify-center text-[#5F5F6A] hover:text-[#131316] dark:text-[#9A9AA4] dark:hover:text-[#F5F5F7] rounded-[10px] transition-colors duration-150"
+              className="w-9 h-9 flex items-center justify-center text-[#3A3A44] hover:text-[#131316] dark:text-[#9A9AA4] dark:hover:text-[#F5F5F7] rounded-[10px] transition-colors duration-150"
             >
               <X className="w-4 h-4" />
             </button>
@@ -84,7 +84,7 @@ export const MobileRecentSheet: React.FC<MobileRecentSheetProps> = ({
         <div className="overflow-y-auto pb-4 thin-scrollbar">
           {recentTools.length === 0 ? (
             <div className="py-8 px-4 text-center space-y-4">
-              <p className="text-xs text-[#5F5F6A] dark:text-[#9A9AA4]">
+              <p className="text-xs text-[#3A3A44] dark:text-[#9A9AA4]">
                 {t('recentEmpty')}
               </p>
               <button
@@ -114,17 +114,17 @@ export const MobileRecentSheet: React.FC<MobileRecentSheetProps> = ({
                     className="w-full px-4 py-3 flex items-center justify-between gap-3 text-start hover:bg-[#F5F5F7] dark:hover:bg-[#1F211F] transition-colors duration-150"
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <ToolIcon className="w-4 h-4 text-[#5F5F6A] dark:text-[#9A9AA4] shrink-0" />
+                      <ToolIcon className="w-4 h-4 text-[#3A3A44] dark:text-[#9A9AA4] shrink-0" />
                       <div className="min-w-0">
                         <p className="text-[13px] font-semibold text-[#131316] dark:text-[#F5F5F7] truncate">
                           {loc.title}
                         </p>
-                        <p className="text-[11px] text-[#9A9AA4] dark:text-[#71717A] truncate">
+                        <p className="text-[11px] text-[#52525E] dark:text-[#71717A] truncate">
                           {loc.categoryLabel} · <span className="font-mono">{getToolFormats(tool, lang)}</span>
                         </p>
                       </div>
                     </div>
-                    <ChevronRight className="w-4 h-4 text-[#9A9AA4] dark:text-[#71717A] shrink-0" />
+                    <ChevronRight className="w-4 h-4 text-[#52525E] dark:text-[#71717A] shrink-0" />
                   </button>
                 );
               })}
@@ -200,7 +200,7 @@ export const MobileSettingsSheet: React.FC<MobileSettingsSheetProps> = ({
             type="button"
             onClick={onClose}
             aria-label={t('close')}
-            className="w-9 h-9 flex items-center justify-center text-[#5F5F6A] hover:text-[#131316] dark:text-[#9A9AA4] dark:hover:text-[#F5F5F7] rounded-[10px] transition-colors duration-150"
+            className="w-9 h-9 flex items-center justify-center text-[#3A3A44] hover:text-[#131316] dark:text-[#9A9AA4] dark:hover:text-[#F5F5F7] rounded-[10px] transition-colors duration-150"
           >
             <X className="w-4 h-4" />
           </button>
@@ -208,7 +208,7 @@ export const MobileSettingsSheet: React.FC<MobileSettingsSheetProps> = ({
 
         <div className="p-4 space-y-4 pb-6">
           <div className="space-y-2">
-            <span className="text-[11px] font-medium text-[#5F5F6A] dark:text-[#9A9AA4] flex items-center gap-1.5">
+            <span className="text-[11px] font-medium text-[#3A3A44] dark:text-[#9A9AA4] flex items-center gap-1.5">
               <Globe className="w-3.5 h-3.5" />
               {t('languageLabel')}
             </span>
@@ -232,7 +232,7 @@ export const MobileSettingsSheet: React.FC<MobileSettingsSheetProps> = ({
           </div>
 
           <div className="space-y-2 pt-3 border-t border-[#131316]/8 dark:border-white/8">
-            <span className="block text-[11px] font-medium text-[#5F5F6A] dark:text-[#9A9AA4]">
+            <span className="block text-[11px] font-medium text-[#3A3A44] dark:text-[#9A9AA4]">
               {t('themeLabel')}
             </span>
             <div className="grid grid-cols-2 gap-1 p-1 bg-[#F5F5F7] dark:bg-[#0E0F0E] border border-[#131316]/8 dark:border-white/8 rounded-[12px]">
@@ -242,7 +242,7 @@ export const MobileSettingsSheet: React.FC<MobileSettingsSheetProps> = ({
                 className={`h-8 flex items-center justify-center gap-2 text-xs font-medium rounded-[9px] transition-colors duration-150 ${
                   !dark
                     ? 'bg-white text-[#131316] shadow-[0_1px_2px_rgba(0,0,0,0.06)] border border-[#131316]/8'
-                    : 'text-[#5F5F6A] dark:text-[#9A9AA4]'
+                    : 'text-[#3A3A44] dark:text-[#9A9AA4]'
                 }`}
               >
                 <Sun className="w-3.5 h-3.5" />
@@ -254,7 +254,7 @@ export const MobileSettingsSheet: React.FC<MobileSettingsSheetProps> = ({
                 className={`h-8 flex items-center justify-center gap-2 text-xs font-medium rounded-[9px] transition-colors duration-150 ${
                   dark
                     ? 'bg-[#1F211F] text-[#F5F5F7] border border-white/12'
-                    : 'text-[#5F5F6A] dark:text-[#9A9AA4]'
+                    : 'text-[#3A3A44] dark:text-[#9A9AA4]'
                 }`}
               >
                 <Moon className="w-3.5 h-3.5" />
@@ -283,12 +283,12 @@ export const MobileSettingsSheet: React.FC<MobileSettingsSheetProps> = ({
               className="w-full h-10 px-3 flex items-center justify-between text-xs font-medium text-[#131316] dark:text-[#F5F5F7] bg-[#F5F5F7] dark:bg-[#1F211F] border border-[#131316]/8 dark:border-white/10 rounded-[12px] disabled:opacity-45 transition-colors duration-150"
             >
               <span>{t('clearHistoryLabel')}</span>
-              <span className="font-mono text-[#5F5F6A] dark:text-[#9A9AA4] tabular-nums">{recentCount}</span>
+              <span className="font-mono text-[#3A3A44] dark:text-[#9A9AA4] tabular-nums">{recentCount}</span>
             </button>
           </div>
 
           <div className="space-y-2.5 pt-3 border-t border-[#131316]/8 dark:border-white/8">
-            <span className="block text-[11px] font-medium text-[#5F5F6A] dark:text-[#9A9AA4]">
+            <span className="block text-[11px] font-medium text-[#3A3A44] dark:text-[#9A9AA4]">
               {t('settingsFeedbackLabel')}
             </span>
             <div className="grid grid-cols-2 gap-2">
@@ -329,7 +329,7 @@ export const MobileSettingsSheet: React.FC<MobileSettingsSheetProps> = ({
                   onOpenLegal('privacy');
                 }
               }}
-              className="min-h-[40px] px-3 flex items-center justify-center text-center text-xs font-medium text-[#5F5F6A] dark:text-[#9A9AA4] hover:text-[#131316] dark:hover:text-[#F5F5F7] bg-[#F5F5F7] dark:bg-[#1F211F] border border-[#131316]/8 dark:border-white/10 rounded-[12px] transition-colors truncate"
+              className="min-h-[40px] px-3 flex items-center justify-center text-center text-xs font-medium text-[#3A3A44] dark:text-[#9A9AA4] hover:text-[#131316] dark:hover:text-[#F5F5F7] bg-[#F5F5F7] dark:bg-[#1F211F] border border-[#131316]/8 dark:border-white/10 rounded-[12px] transition-colors truncate"
             >
               {t('privacyPolicy')}
             </a>
@@ -342,13 +342,13 @@ export const MobileSettingsSheet: React.FC<MobileSettingsSheetProps> = ({
                   onOpenLegal('terms');
                 }
               }}
-              className="min-h-[40px] px-3 flex items-center justify-center text-center text-xs font-medium text-[#5F5F6A] dark:text-[#9A9AA4] hover:text-[#131316] dark:hover:text-[#F5F5F7] bg-[#F5F5F7] dark:bg-[#1F211F] border border-[#131316]/8 dark:border-white/10 rounded-[12px] transition-colors truncate"
+              className="min-h-[40px] px-3 flex items-center justify-center text-center text-xs font-medium text-[#3A3A44] dark:text-[#9A9AA4] hover:text-[#131316] dark:hover:text-[#F5F5F7] bg-[#F5F5F7] dark:bg-[#1F211F] border border-[#131316]/8 dark:border-white/10 rounded-[12px] transition-colors truncate"
             >
               {t('termsOfUse')}
             </a>
           </div>
 
-          <p className="text-[11px] font-mono text-center text-[#9A9AA4] dark:text-[#71717A] pt-1">
+          <p className="text-[11px] font-mono text-center text-[#52525E] dark:text-[#71717A] pt-1">
             {t('brand')} · {TOOLS.length} {t('toolsCount')} · {t('localFirst')}
           </p>
         </div>

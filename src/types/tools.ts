@@ -110,7 +110,18 @@ export type ToolId =
   | 'video-transform'
   | 'random-wheel'
   | 'focus-studio'
-  | 'life-calculators';
+  | 'life-calculators'
+  | 'pptx-viewer'
+  | 'pdf-to-excel'
+  | 'pdf-form-fill'
+  | 'audio-convert'
+  | 'image-to-svg'
+  | 'ssh-key-gen'
+  | 'og-previewer'
+  | 'ebook-reader'
+  | 'chart-maker'
+  | 'batch-rename'
+  | 'font-inspector';
 
 import { TOOL_EXTRA_TRANSLATIONS, type ExtraLang } from './toolTranslations.ts';
 
@@ -518,6 +529,30 @@ const FORMAT_TRANSLATIONS: Record<string, Record<string, string>> = {
     zh: 'PDF · 收据 / 凭证',
     fr: 'PDF · Reçu de caisse',
   },
+  'PDF · Заполнение форм': {
+    en: 'PDF · Form Filler',
+    ja: 'PDF · フォーム入力',
+    ko: 'PDF · 양식 작성',
+    ar: 'PDF · تعبئة النماذج',
+    zh: 'PDF · 表单填写',
+    fr: 'PDF · Formulaire',
+  },
+  'MP3 / WAV / OGG / WebM': {
+    en: 'MP3 / WAV / OGG / WebM',
+    ja: 'MP3 / WAV / OGG / WebM',
+    ko: 'MP3 / WAV / OGG / WebM',
+    ar: 'MP3 / WAV / OGG / WebM',
+    zh: 'MP3 / WAV / OGG / WebM',
+    fr: 'MP3 / WAV / OGG / WebM',
+  },
+  'Ed25519 / ECDSA / RSA': {
+    en: 'Ed25519 / ECDSA / RSA',
+    ja: 'Ed25519 / ECDSA / RSA',
+    ko: 'Ed25519 / ECDSA / RSA',
+    ar: 'Ed25519 / ECDSA / RSA',
+    zh: 'Ed25519 / ECDSA / RSA',
+    fr: 'Ed25519 / ECDSA / RSA',
+  },
   'ROI / Маржа / WB & Ozon': {
     en: 'ROI / Margin / Break-even',
     ja: 'ROI / 粗利 / 損益分岐点',
@@ -525,6 +560,38 @@ const FORMAT_TRANSLATIONS: Record<string, Record<string, string>> = {
     ar: 'ROI / هامش / نقطة التعادل',
     zh: 'ROI / 利润率 / 盈亏平衡',
     fr: 'ROI / Marge / Seuil',
+  },
+  'CSV → SVG / PNG': {
+    en: 'CSV → SVG / PNG',
+    ja: 'CSV → SVG / PNG',
+    ko: 'CSV → SVG / PNG',
+    ar: 'CSV → SVG / PNG',
+    zh: 'CSV → SVG / PNG',
+    fr: 'CSV → SVG / PNG',
+  },
+  'Файлы → ZIP (Шаблоны)': {
+    en: 'Files → ZIP (Templates)',
+    ja: 'ファイル → ZIP (一括)',
+    ko: '파일 → ZIP (일괄)',
+    ar: 'ملفات → ZIP (قوالب)',
+    zh: '批量文件 → ZIP',
+    fr: 'Fichiers → ZIP (Modèles)',
+  },
+  'EPUB / FB2 → TXT / PDF': {
+    en: 'EPUB / FB2 → TXT / PDF',
+    ja: 'EPUB / FB2 → TXT / PDF',
+    ko: 'EPUB / FB2 → TXT / PDF',
+    ar: 'EPUB / FB2 → TXT / PDF',
+    zh: 'EPUB / FB2 → TXT / PDF',
+    fr: 'EPUB / FB2 → TXT / PDF',
+  },
+  'TTF / OTF / WOFF2 → CSS': {
+    en: 'TTF / OTF / WOFF2 → CSS',
+    ja: 'TTF / OTF / WOFF2 → CSS',
+    ko: 'TTF / OTF / WOFF2 → CSS',
+    ar: 'TTF / OTF / WOFF2 → CSS',
+    zh: 'TTF / OTF / WOFF2 → CSS',
+    fr: 'TTF / OTF / WOFF2 → CSS',
   },
 };
 
@@ -2387,6 +2454,204 @@ export const TOOLS: ToolDefinition[] = [
         shortTitle: 'Unit Economics',
         description: 'Calculate net unit profit, margin, marketplace fees, tax, ROI, and break-even sales volume.',
         categoryLabel: 'Business',
+      },
+    },
+  },
+  {
+    id: 'pptx-viewer',
+    title: 'Просмотр PowerPoint (.pptx) → PDF / PNG',
+    shortTitle: 'PowerPoint PPTX',
+    category: 'office',
+    categoryLabel: 'Word и Excel',
+    description: 'Открывайте презентации .pptx со слайдами, картинками и заметками докладчика, сохраняйте в PDF или PNG-архив.',
+    formats: 'PPTX → PDF / PNG / TXT',
+    keywords: ['pptx', 'powerpoint', 'slides', 'presentation', 'pdf', 'презентация', 'слайды', 'пауэрпоинт'],
+    translations: {
+      en: {
+        title: 'PowerPoint (.pptx) Viewer & PDF Export',
+        shortTitle: 'PPTX Viewer',
+        description: 'Open .pptx presentations with slides, images, and speaker notes, and export to PDF or PNG ZIP.',
+        categoryLabel: 'Office',
+      },
+    },
+  },
+  {
+    id: 'pdf-to-excel',
+    title: 'Таблицы из PDF в Excel (XLSX / CSV)',
+    shortTitle: 'PDF → Excel',
+    category: 'pdf',
+    categoryLabel: 'PDF',
+    description: 'Распознавание строчно-столбцовых таблиц на страницах PDF и выгрузка в .xlsx, .csv или буфер обмена.',
+    formats: 'PDF → XLSX / CSV',
+    keywords: ['pdf', 'excel', 'xlsx', 'csv', 'table', 'extract', 'таблицы', 'извлечь', 'ексель'],
+    translations: {
+      en: {
+        title: 'PDF Tables to Excel (XLSX / CSV)',
+        shortTitle: 'PDF to Excel',
+        description: 'Detect table rows and columns inside PDF pages and export cleanly to .xlsx, .csv, or clipboard.',
+        categoryLabel: 'PDF',
+      },
+    },
+  },
+  {
+    id: 'pdf-form-fill',
+    title: 'Заполнение интерактивных форм PDF',
+    shortTitle: 'Формы PDF',
+    category: 'pdf',
+    categoryLabel: 'PDF',
+    description: 'Заполняйте текстовые поля, чекбоксы, списки и радиокнопки AcroForm в PDF и фиксируйте документ.',
+    formats: 'PDF · Заполнение форм',
+    keywords: ['pdf', 'form', 'acroform', 'fill', 'flatten', 'анкета', 'бланк', 'форма', 'заполнить'],
+    translations: {
+      en: {
+        title: 'Interactive PDF Form Filler',
+        shortTitle: 'Fill PDF Forms',
+        description: 'Fill PDF AcroForm text inputs, checkboxes, dropdowns, and radio groups locally and flatten fields.',
+        categoryLabel: 'PDF',
+      },
+    },
+  },
+  {
+    id: 'audio-convert',
+    title: 'Конвертер аудио, скорости и громкости',
+    shortTitle: 'Конвертер аудио',
+    category: 'audio',
+    categoryLabel: 'Аудио',
+    description: 'Конвертация MP3, WAV, OGG, M4A и FLAC в WAV/WebM/OGG с настройкой частоты, моно/стерео, темпа и нормализации.',
+    formats: 'MP3 / WAV / OGG / WebM',
+    keywords: ['audio', 'convert', 'wav', 'mp3', 'ogg', 'normalize', 'speed', 'аудио', 'конвертер', 'звук'],
+    translations: {
+      en: {
+        title: 'Audio Format, Speed & Loudness Converter',
+        shortTitle: 'Audio Converter',
+        description: 'Convert MP3, WAV, OGG, M4A & FLAC with sample rate, mono/stereo, speed, fade, and normalization.',
+        categoryLabel: 'Audio',
+      },
+    },
+  },
+  {
+    id: 'image-to-svg',
+    title: 'Векторизатор PNG / JPG в SVG',
+    shortTitle: 'Фото в SVG',
+    category: 'images',
+    categoryLabel: 'Изображения',
+    description: 'Трассировка логотипов, иконок и иллюстраций из PNG/JPEG в чистые многоцветные или Ч/Б векторные пути SVG.',
+    formats: 'PNG / JPG → SVG',
+    keywords: ['svg', 'vector', 'trace', 'vectorizer', 'png', 'jpg', 'вектор', 'трассировка', 'логотип'],
+    translations: {
+      en: {
+        title: 'PNG / JPG to SVG Vectorizer',
+        shortTitle: 'Image to SVG',
+        description: 'Trace raster logos, icons, and graphics into clean multi-color or monochrome SVG vector paths.',
+        categoryLabel: 'Images',
+      },
+    },
+  },
+  {
+    id: 'ssh-key-gen',
+    title: 'Генератор SSH-ключей (Ed25519 / ECDSA / RSA)',
+    shortTitle: 'SSH Ключи',
+    category: 'security',
+    categoryLabel: 'Файлы и безопасность',
+    description: 'Создание криптографических пар ключей OpenSSH .pub и PKCS#8 .pem через WebCrypto API с SHA-256 отпечатком.',
+    formats: 'Ed25519 / ECDSA / RSA',
+    keywords: ['ssh', 'keygen', 'ed25519', 'rsa', 'ecdsa', 'pem', 'pub', 'ключ', 'генератор', 'сервер'],
+    translations: {
+      en: {
+        title: 'SSH Key Pair Generator (Ed25519 / RSA)',
+        shortTitle: 'SSH Key Gen',
+        description: 'Generate OpenSSH .pub and PKCS#8 .pem key pairs locally via WebCrypto API with SHA-256 fingerprint.',
+        categoryLabel: 'Security',
+      },
+    },
+  },
+  {
+    id: 'og-previewer',
+    title: 'Превью OpenGraph, Telegram, X и Google',
+    shortTitle: 'OG Превью',
+    category: 'dev',
+    categoryLabel: 'Код и API',
+    description: 'Проверка вида ссылок и баннера 1200×630 в Telegram, X, Facebook и Google SERP плюс готовые HTML мета-теги.',
+    formats: 'OG / Twitter / Google',
+    keywords: ['og', 'opengraph', 'seo', 'telegram', 'twitter', 'google', 'preview', 'snippet', 'превью', 'ссылка'],
+    translations: {
+      en: {
+        title: 'OpenGraph & SERP Snippet Previewer',
+        shortTitle: 'OG Previewer',
+        description: 'Preview link cards across Telegram, X, Facebook & Google SERP, test 1200×630 images, and copy HTML meta.',
+        categoryLabel: 'Code & API',
+      },
+    },
+  },
+  {
+    id: 'ebook-reader',
+    title: 'Чтение книг EPUB / FB2 → TXT / PDF',
+    shortTitle: 'Читалка EPUB/FB2',
+    category: 'office',
+    categoryLabel: 'Word и Excel',
+    description: 'Открывайте книги .epub и .fb2 с оглавлением, темами чтения и быстрой выгрузкой в TXT или PDF.',
+    formats: 'EPUB / FB2 → TXT / PDF',
+    keywords: ['epub', 'fb2', 'ebook', 'book', 'reader', 'pdf', 'книга', 'читалка', 'электронная'],
+    translations: {
+      en: {
+        title: 'EPUB & FB2 E-Book Reader → PDF / TXT',
+        shortTitle: 'EPUB / FB2 Reader',
+        description: 'Read .epub and .fb2 books in browser with chapters, themes, and clean export to PDF or TXT.',
+        categoryLabel: 'Office',
+      },
+    },
+  },
+  {
+    id: 'chart-maker',
+    title: 'Конструктор графиков и диаграмм (SVG / PNG)',
+    shortTitle: 'Графики и диаграммы',
+    category: 'office',
+    categoryLabel: 'Word и Excel',
+    description: 'Создавайте столбчатые, линейные и круговые диаграммы из таблицы или CSV с экспортом в SVG и PNG.',
+    formats: 'CSV → SVG / PNG',
+    keywords: ['chart', 'graph', 'pie', 'bar', 'line', 'diagram', 'график', 'диаграмма', 'статистика'],
+    translations: {
+      en: {
+        title: 'Chart & Diagram Maker (SVG / PNG)',
+        shortTitle: 'Chart Maker',
+        description: 'Build bar, line, area, pie, and donut charts from table data or CSV and export crisp SVG or PNG.',
+        categoryLabel: 'Office',
+      },
+    },
+  },
+  {
+    id: 'batch-rename',
+    title: 'Пакетное переименование файлов (→ ZIP)',
+    shortTitle: 'Переименователь',
+    category: 'security',
+    categoryLabel: 'Файлы и безопасность',
+    description: 'Массовое добавление префиксов, нумерации, Regex-замены и транслитерации имён файлов с выгрузкой в ZIP.',
+    formats: 'Файлы → ZIP (Шаблоны)',
+    keywords: ['rename', 'batch', 'files', 'zip', 'regex', 'переименование', 'файлы', 'пакетно', 'нумерация'],
+    translations: {
+      en: {
+        title: 'Batch File Renamer & ZIP Bundler',
+        shortTitle: 'Batch Renamer',
+        description: 'Rename multiple files at once with prefixes, numbering, regex find/replace, and download as ZIP.',
+        categoryLabel: 'Security',
+      },
+    },
+  },
+  {
+    id: 'font-inspector',
+    title: 'Инспектор шрифтов (TTF / OTF / WOFF2)',
+    shortTitle: 'Инспектор шрифтов',
+    category: 'design',
+    categoryLabel: 'Дизайн и CSS',
+    description: 'Тестируйте шрифты без установки в ОС, смотрите таблицу символов и копируйте готовый CSS @font-face.',
+    formats: 'TTF / OTF / WOFF2 → CSS',
+    keywords: ['font', 'ttf', 'otf', 'woff2', 'glyph', 'css', 'шрифт', 'глифы', 'типографика'],
+    translations: {
+      en: {
+        title: 'Font Inspector & @font-face Previewer',
+        shortTitle: 'Font Inspector',
+        description: 'Preview TTF, OTF, WOFF, and WOFF2 fonts locally, inspect glyphs, and generate @font-face CSS.',
+        categoryLabel: 'Design',
       },
     },
   },

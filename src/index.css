@@ -11,9 +11,9 @@
     --card: #F5F5F7;
     --card-2: #ECECEF;
     --ink: #131316;
-    --ink-2: #3A3A42;
-    --muted: #5F5F6A;
-    --faint: #9A9AA4;
+    --ink-2: #2E2E36;
+    --muted: #3A3A44;
+    --faint: #52525E;
     --line: rgba(19, 19, 22, 0.08);
     --line-2: rgba(19, 19, 22, 0.14);
     --lime: #B8F25C;
@@ -183,6 +183,27 @@
 .dark .luma-workspace .text-blue-400,
 .dark .luma-workspace .dark\:text-blue-400 {
   color: #B8F25C;
+}
+
+:root:not(.dark) .luma-workspace .text-zinc-400,
+:root:not(.dark) .luma-workspace .text-stone-400,
+:root:not(.dark) .luma-workspace .text-gray-400,
+:root:not(.dark) .luma-workspace .text-slate-400,
+:root:not(.dark) .luma-workspace .text-neutral-400 {
+  color: #52525E;
+}
+
+:root:not(.dark) .luma-workspace .text-zinc-500,
+:root:not(.dark) .luma-workspace .text-stone-500,
+:root:not(.dark) .luma-workspace .text-gray-500,
+:root:not(.dark) .luma-workspace .text-slate-500,
+:root:not(.dark) .luma-workspace .text-neutral-500 {
+  color: #3A3A44;
+}
+
+:root:not(.dark) .luma-workspace input::placeholder,
+:root:not(.dark) .luma-workspace textarea::placeholder {
+  color: #52525E;
 }
 
 @keyframes panelEnter {

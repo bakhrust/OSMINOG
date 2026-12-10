@@ -53,7 +53,7 @@ const TOOL_FAQ_COPY: Record<
       `No. ${title} runs 100% locally inside your browser. Your documents, images, and data never leave your device.`,
     qFree: (title) => `Is ${title} on InTab free without registration?`,
     aFree: () =>
-      'Yes. All 100 InTab tools are completely free forever with no sign-ups, watermarks, or daily usage limits.',
+      'Yes. All 111 InTab tools are completely free forever with no sign-ups, watermarks, or daily usage limits.',
   },
   ru: {
     qPrivacy: (title) => `Передаются ли файлы на сервер при работе с «${title}»?`,
@@ -61,7 +61,7 @@ const TOOL_FAQ_COPY: Record<
       `Нет. Инструмент «${title}» работает на 100% локально в вашем браузере — документы и изображения не покидают ваше устройство.`,
     qFree: (title) => `Бесплатен ли «${title}» в InTab и нужна ли регистрация?`,
     aFree: () =>
-      'Да, все 100 инструментов InTab полностью бесплатны без регистрации, подписок, лимитов и водяных знаков.',
+      'Да, все 111 инструментов InTab полностью бесплатны без регистрации, подписок, лимитов и водяных знаков.',
   },
   ja: {
     qPrivacy: (title) => `${title}を使うとき、ファイルはサーバーに送信されますか？`,
@@ -69,7 +69,7 @@ const TOOL_FAQ_COPY: Record<
       `いいえ。${title}はブラウザ内で100%ローカル処理されるため、ファイルや画像が外部サーバーに送信されることはありません。`,
     qFree: (title) => `InTabの${title}は登録不要・無料で使えますか？`,
     aFree: () =>
-      'はい。InTabの全100ツールは会員登録不要・透かしなし・完全無料でご利用いただけます。',
+      'はい。InTabの全111ツールは会員登録不要・透かしなし・完全無料でご利用いただけます。',
   },
   ko: {
     qPrivacy: (title) => `${title} 사용 시 파일이 서버로 업로드되나요?`,
@@ -77,7 +77,7 @@ const TOOL_FAQ_COPY: Record<
       `아니요. ${title}은(는) 브라우저 내에서 100% 로컬로 작동하며 문서와 이미지가 기기 외부로 전송되지 않습니다.`,
     qFree: (title) => `InTab의 ${title}은(는) 회원가입 없이 무료인가요?`,
     aFree: () =>
-      '네. InTab의 100가지 도구는 모두 회원가입, 워터마크, 사용 제한 없이 영구 무료로 제공됩니다.',
+      '네. InTab의 111가지 도구는 모두 회원가입, 워터마크, 사용 제한 없이 영구 무료로 제공됩니다.',
   },
   ar: {
     qPrivacy: (title) => `هل يتم رفع ملفاتي إلى الخادم عند استخدام ${title}؟`,
@@ -85,7 +85,7 @@ const TOOL_FAQ_COPY: Record<
       `لا. تعمل أداة ${title} محلياً بنسبة 100% داخل متصفحك، ولا تغادر ملفاتك أو صورك جهازك أبداً.`,
     qFree: (title) => `هل أداة ${title} في InTab مجانية وبدون تسجيل؟`,
     aFree: () =>
-      'نعم، جميع أدوات InTab الـ 100 مجانية بالكامل للأبد بدون تسجيل أو علامات مائية أو قيود.',
+      'نعم، جميع أدوات InTab الـ 111 مجانية بالكامل للأبد بدون تسجيل أو علامات مائية أو قيود.',
   },
   zh: {
     qPrivacy: (title) => `使用「${title}」时文件会上传到服务器吗？`,
@@ -93,7 +93,7 @@ const TOOL_FAQ_COPY: Record<
       `不会。「${title}」完全在您的浏览器本地运行，您的文档、照片与数据绝不会离开您的设备。`,
     qFree: (title) => `InTab 的「${title}」是免费且免注册的吗？`,
     aFree: () =>
-      '是的。InTab 的全部 100 款工具永久免费，无需注册、无水印且无使用次数限制。',
+      '是的。InTab 的全部 111 款工具永久免费，无需注册、无水印且无使用次数限制。',
   },
   fr: {
     qPrivacy: (title) => `Mes fichiers sont-ils envoyés sur un serveur avec ${title} ?`,
@@ -101,7 +101,7 @@ const TOOL_FAQ_COPY: Record<
       `Non. ${title} s'exécute à 100 % localement dans votre navigateur : vos documents et images ne quittent jamais votre appareil.`,
     qFree: (title) => `${title} sur InTab est-il gratuit et sans inscription ?`,
     aFree: () =>
-      'Oui. Les 100 outils InTab sont entièrement gratuits, sans compte requis, sans filigrane ni limite cachée.',
+      'Oui. Les 111 outils InTab sont entièrement gratuits, sans compte requis, sans filigrane ni limite cachée.',
   },
 };
 

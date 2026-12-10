@@ -39,7 +39,7 @@ export const CopyButton: React.FC<CopyButtonProps> = ({
       {copied ? (
         <Check className="w-3.5 h-3.5 text-[#4A6E16] dark:text-[#B8F25C] shrink-0" />
       ) : (
-        <Copy className="w-3.5 h-3.5 text-[#5F5F6A] dark:text-[#9A9AA4] shrink-0" />
+        <Copy className="w-3.5 h-3.5 text-[#3A3A44] dark:text-[#9A9AA4] shrink-0" />
       )}
       <span>{copied ? tx('Скопировано') : label ?? tx('Копировать')}</span>
     </button>

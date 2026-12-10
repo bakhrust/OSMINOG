@@ -43,7 +43,7 @@ const LEGAL_COPY: Record<
     privacy: {
       updated: 'Обновлено: декабрь 2026',
       intro:
-        'InTab создан по принципу «сначала приватность». Все 100 инструментов работают непосредственно в памяти вашего браузера без передачи обрабатываемых файлов на наши или сторонние серверы.',
+        'InTab создан по принципу «сначала приватность». Все 111 инструментов работают непосредственно в памяти вашего браузера без передачи обрабатываемых файлов на наши или сторонние серверы.',
       sections: [
         {
           title: '1. Обработка файлов — 0 байт на сервер',
@@ -115,7 +115,7 @@ const LEGAL_COPY: Record<
     privacy: {
       updated: 'Updated: December 2026',
       intro:
-        'InTab is built around a local-first privacy architecture. All 100 tools execute inside your browser memory without uploading your files to our servers or third-party processors.',
+        'InTab is built around a local-first privacy architecture. All 111 tools execute inside your browser memory without uploading your files to our servers or third-party processors.',
       sections: [
         {
           title: '1. File Processing — Zero Server Uploads',
@@ -187,7 +187,7 @@ const LEGAL_COPY: Record<
     privacy: {
       updated: '更新日：2026年12月',
       intro:
-        'InTab はローカルファーストのプライバシー設計を採用しています。全100ツールはブラウザ内で動作し、ファイルをサーバーにアップロードすることはありません。',
+        'InTab はローカルファーストのプライバシー設計を採用しています。全111ツールはブラウザ内で動作し、ファイルをサーバーにアップロードすることはありません。',
       sections: [
         {
           title: '1. ファイル処理（サーバー送信 0バイト）',
@@ -242,7 +242,7 @@ const LEGAL_COPY: Record<
     privacy: {
       updated: '업데이트: 2026년 12월',
       intro:
-        'InTab은 로컬 우선 개인정보 보호 원칙으로 설계되었습니다. 100개의 도구는 모두 브라우저 메모리 내에서 실행되며 파일을 서버로 업로드하지 않습니다.',
+        'InTab은 로컬 우선 개인정보 보호 원칙으로 설계되었습니다. 111개의 도구는 모두 브라우저 메모리 내에서 실행되며 파일을 서버로 업로드하지 않습니다.',
       sections: [
         {
           title: '1. 파일 처리 (서버 전송 0바이트)',
@@ -297,7 +297,7 @@ const LEGAL_COPY: Record<
     privacy: {
       updated: 'التحديث: ديسمبر 2026',
       intro:
-        'تم بناء InTab وفق مبدأ المعالجة المحلية والخصوصية أولاً. تعمل جميع الأدوات الـ 100 داخل متصفحك مباشرة دون رفع ملفاتك إلى أي خادم.',
+        'تم بناء InTab وفق مبدأ المعالجة المحلية والخصوصية أولاً. تعمل جميع الأدوات الـ 111 داخل متصفحك مباشرة دون رفع ملفاتك إلى أي خادم.',
       sections: [
         {
           title: '1. معالجة الملفات محلياً بنسبة 100%',
@@ -352,7 +352,7 @@ const LEGAL_COPY: Record<
     privacy: {
       updated: '更新日期：2026 年 12 月',
       intro:
-        'InTab 采用“本地优先”的隐私架构。全部 100 款工具均在您的浏览器内存中运行，不会将您的文件上传到任何服务器。',
+        'InTab 采用“本地优先”的隐私架构。全部 111 款工具均在您的浏览器内存中运行，不会将您的文件上传到任何服务器。',
       sections: [
         {
           title: '1. 文件处理 — 向服务器发送 0 字节',
@@ -407,7 +407,7 @@ const LEGAL_COPY: Record<
     privacy: {
       updated: 'Mise à jour : décembre 2026',
       intro:
-        'InTab repose sur une architecture strictement locale. Les 100 outils s’exécutent dans la mémoire de votre navigateur sans jamais envoyer vos fichiers sur nos serveurs.',
+        'InTab repose sur une architecture strictement locale. Les 111 outils s’exécutent dans la mémoire de votre navigateur sans jamais envoyer vos fichiers sur nos serveurs.',
       sections: [
         {
           title: '1. Traitement des fichiers — 0 octet envoyé',
@@ -482,7 +482,7 @@ export const LegalPage: React.FC<LegalPageProps> = ({
               onBackHome();
             }
           }}
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-[#5F5F6A] dark:text-[#9A9AA4] hover:text-[#131316] dark:hover:text-[#F5F5F7] transition-colors duration-150"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-[#3A3A44] dark:text-[#9A9AA4] hover:text-[#131316] dark:hover:text-[#F5F5F7] transition-colors duration-150"
         >
           <ArrowLeft className="w-3.5 h-3.5 rtl:rotate-180" />
           <span>{copy.backLabel}</span>
@@ -500,7 +500,7 @@ export const LegalPage: React.FC<LegalPageProps> = ({
             className={`px-3 h-7.5 inline-flex items-center gap-1.5 text-xs font-medium rounded-[9px] transition-colors duration-150 whitespace-nowrap ${
               kind === 'privacy'
                 ? 'bg-white dark:bg-[#1F211F] text-[#131316] dark:text-[#B8F25C] shadow-[0_1px_2px_rgba(0,0,0,0.06)] font-semibold'
-                : 'text-[#5F5F6A] dark:text-[#9A9AA4] hover:text-[#131316] dark:hover:text-[#F5F5F7]'
+                : 'text-[#3A3A44] dark:text-[#9A9AA4] hover:text-[#131316] dark:hover:text-[#F5F5F7]'
             }`}
           >
             <ShieldCheck className="w-3.5 h-3.5" />
@@ -517,7 +517,7 @@ export const LegalPage: React.FC<LegalPageProps> = ({
             className={`px-3 h-7.5 inline-flex items-center gap-1.5 text-xs font-medium rounded-[9px] transition-colors duration-150 whitespace-nowrap ${
               kind === 'terms'
                 ? 'bg-white dark:bg-[#1F211F] text-[#131316] dark:text-[#B8F25C] shadow-[0_1px_2px_rgba(0,0,0,0.06)] font-semibold'
-                : 'text-[#5F5F6A] dark:text-[#9A9AA4] hover:text-[#131316] dark:hover:text-[#F5F5F7]'
+                : 'text-[#3A3A44] dark:text-[#9A9AA4] hover:text-[#131316] dark:hover:text-[#F5F5F7]'
             }`}
           >
             <FileCheck2 className="w-3.5 h-3.5" />
@@ -536,7 +536,7 @@ export const LegalPage: React.FC<LegalPageProps> = ({
           <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-[-0.03em] text-[#131316] dark:text-[#F5F5F7]">
             {kind === 'privacy' ? copy.privacyTab : copy.termsTab}
           </h1>
-          <p className="text-sm text-[#5F5F6A] dark:text-[#9A9AA4] leading-relaxed">
+          <p className="text-sm text-[#3A3A44] dark:text-[#9A9AA4] leading-relaxed">
             {doc.intro}
           </p>
         </header>
@@ -553,7 +553,7 @@ export const LegalPage: React.FC<LegalPageProps> = ({
               {section.body.map((paragraph, index) => (
                 <p
                   key={index}
-                  className="text-xs sm:text-[13px] text-[#5F5F6A] dark:text-[#9A9AA4] leading-relaxed"
+                  className="text-xs sm:text-[13px] text-[#3A3A44] dark:text-[#9A9AA4] leading-relaxed"
                 >
                   {paragraph}
                 </p>
@@ -563,7 +563,7 @@ export const LegalPage: React.FC<LegalPageProps> = ({
         </div>
 
         <footer className="pt-4 border-t border-[#131316]/8 dark:border-white/8 flex flex-wrap items-center justify-between gap-3 text-xs">
-          <span className="text-[#5F5F6A] dark:text-[#9A9AA4] font-medium">
+          <span className="text-[#3A3A44] dark:text-[#9A9AA4] font-medium">
             {copy.contactLabel}:
           </span>
           <div className="flex flex-wrap items-center gap-3">

@@ -14,7 +14,9 @@ import {
   ArrowLeftRight,
   ArrowUpDown,
   ArrowUpRight,
+  AudioLines,
   BadgeCheck,
+  BarChart3,
   Barcode,
   Binary,
   Blend,
@@ -38,7 +40,9 @@ import {
   Database,
   Dices,
   Eraser,
+  Eye,
   EyeOff,
+  FileCheck2,
   FileCode,
   FileDiff,
   FileOutput,
@@ -48,6 +52,7 @@ import {
   FileSpreadsheet,
   FileText,
   Film,
+  FolderArchive,
   Frame,
   GitCompare,
   Globe,
@@ -78,6 +83,7 @@ import {
   PanelLeftOpen,
   PenTool,
   Percent,
+  Presentation,
   QrCode,
   Quote,
   Receipt,
@@ -97,6 +103,7 @@ import {
   ShieldCheck,
   ShieldOff,
   Sparkles,
+  Spline,
   Split,
   Stamp,
   Star,
@@ -258,6 +265,17 @@ const CurlConverterTool = lazyTool(() => import('./components/tools/CurlConverte
 const HttpSeoGenTool = lazyTool(() => import('./components/tools/HttpSeoGenTool'), 'HttpSeoGenTool');
 const ReceiptGenTool = lazyTool(() => import('./components/tools/ReceiptGenTool'), 'ReceiptGenTool');
 const UnitEconomicsTool = lazyTool(() => import('./components/tools/UnitEconomicsTool'), 'UnitEconomicsTool');
+const PptxViewerTool = lazyTool(() => import('./components/tools/PptxViewerTool'), 'PptxViewerTool');
+const PdfToExcelTool = lazyTool(() => import('./components/tools/PdfToExcelTool'), 'PdfToExcelTool');
+const PdfFormFillTool = lazyTool(() => import('./components/tools/PdfFormFillTool'), 'PdfFormFillTool');
+const AudioConvertTool = lazyTool(() => import('./components/tools/AudioConvertTool'), 'AudioConvertTool');
+const ImageToSvgTool = lazyTool(() => import('./components/tools/ImageToSvgTool'), 'ImageToSvgTool');
+const SshKeyGenTool = lazyTool(() => import('./components/tools/SshKeyGenTool'), 'SshKeyGenTool');
+const OgPreviewerTool = lazyTool(() => import('./components/tools/OgPreviewerTool'), 'OgPreviewerTool');
+const EbookReaderTool = lazyTool(() => import('./components/tools/EbookReaderTool'), 'EbookReaderTool');
+const ChartMakerTool = lazyTool(() => import('./components/tools/ChartMakerTool'), 'ChartMakerTool');
+const BatchRenameTool = lazyTool(() => import('./components/tools/BatchRenameTool'), 'BatchRenameTool');
+const FontInspectorTool = lazyTool(() => import('./components/tools/FontInspectorTool'), 'FontInspectorTool');
 
 class ToolErrorBoundary extends Component<
   { resetKey: string; errorText: string; retryText: string; children: React.ReactNode },
@@ -279,7 +297,7 @@ class ToolErrorBoundary extends Component<
     if (this.state.hasError) {
       return (
         <div className="p-6 text-center border border-[#131316]/10 dark:border-white/10 rounded-[20px] bg-[#F5F5F7] dark:bg-[#161718] space-y-3">
-          <p className="text-sm text-[#5F5F6A] dark:text-[#9A9AA4]">{this.props.errorText}</p>
+          <p className="text-sm text-[#3A3A44] dark:text-[#9A9AA4]">{this.props.errorText}</p>
           <button
             type="button"
             onClick={() => this.setState({ hasError: false })}
@@ -446,6 +464,17 @@ const TOOL_ICONS: Record<ToolId, IconComponent> = {
   'http-seo-gen': Globe,
   'receipt-gen': Receipt,
   'unit-economics': TrendingUp,
+  'pptx-viewer': Presentation,
+  'pdf-to-excel': FileSpreadsheet,
+  'pdf-form-fill': FileCheck2,
+  'audio-convert': AudioLines,
+  'image-to-svg': Spline,
+  'ssh-key-gen': KeyRound,
+  'og-previewer': Eye,
+  'ebook-reader': BookOpen,
+  'chart-maker': BarChart3,
+  'batch-rename': FolderArchive,
+  'font-inspector': Type,
 };
 
 const RECENT_KEY = '5par_recent_tools';
@@ -857,7 +886,16 @@ export default function App() {
   const matchToolsForFile = (fileName: string, mimeType = ''): ToolId[] => {
     const ext = fileName.split('.').pop()?.toLowerCase() || '';
     if (ext === 'pdf' || mimeType === 'application/pdf') {
-      return ['pdf-compress', 'pdf-merge', 'pdf-split', 'pdf-to-text', 'pdf-to-images', 'pdf-sign'];
+      return ['pdf-compress', 'pdf-merge', 'pdf-split', 'pdf-to-text', 'pdf-to-excel', 'pdf-form-fill', 'pdf-to-images', 'pdf-sign'];
+    }
+    if (ext === 'pptx') {
+      return ['pptx-viewer', 'file-inspector', 'zip-studio', 'batch-rename'];
+    }
+    if (ext === 'epub' || ext === 'fb2') {
+      return ['ebook-reader', 'file-inspector'];
+    }
+    if (['ttf', 'otf', 'woff', 'woff2'].includes(ext)) {
+      return ['font-inspector', 'file-inspector'];
     }
     if (ext === 'heic' || ext === 'heif') {
       return ['heic-converter', 'image-compress', 'image-resize', 'image-exif'];
@@ -866,10 +904,10 @@ export default function App() {
       return ['svg-minifier', 'svg-to-png', 'favicon-gen', 'image-palette'];
     }
     if (['png', 'jpg', 'jpeg', 'webp', 'avif', 'bmp'].includes(ext) || mimeType.startsWith('image/')) {
-      return ['image-compress', 'image-bg-remove', 'image-convert', 'image-resize', 'image-exif', 'ocr-studio'];
+      return ['image-compress', 'image-bg-remove', 'image-convert', 'image-to-svg', 'image-resize', 'image-exif', 'ocr-studio', 'batch-rename'];
     }
     if (['xlsx', 'xls', 'ods', 'csv', 'tsv'].includes(ext)) {
-      return ['excel-viewer', 'excel-convert', 'excel-merge', 'csv-json', 'excel-split'];
+      return ['excel-viewer', 'excel-convert', 'excel-merge', 'csv-json', 'excel-split', 'chart-maker'];
     }
     if (['docx', 'doc', 'rtf'].includes(ext)) {
       return ['word-reader', 'word-to-pdf', 'word-tables-to-excel', 'word-template', 'office-diff'];
@@ -878,7 +916,7 @@ export default function App() {
       return ['json-studio', 'config-convert', 'code-minifier', 'sql-formatter', 'text-diff', 'markdown-editor'];
     }
     if (['mp3', 'wav', 'ogg', 'm4a', 'flac', 'aac'].includes(ext) || mimeType.startsWith('audio/')) {
-      return ['audio-trim', 'audio-studio', 'subtitle-editor', 'file-crypto'];
+      return ['audio-convert', 'audio-trim', 'audio-studio', 'subtitle-editor', 'file-crypto'];
     }
     if (['mp4', 'mov', 'webm', 'mkv', 'avi'].includes(ext) || mimeType.startsWith('video/')) {
       return [
@@ -1197,6 +1235,28 @@ export default function App() {
         return <ReceiptGenTool />;
       case 'unit-economics':
         return <UnitEconomicsTool />;
+      case 'pptx-viewer':
+        return <PptxViewerTool />;
+      case 'pdf-to-excel':
+        return <PdfToExcelTool />;
+      case 'pdf-form-fill':
+        return <PdfFormFillTool />;
+      case 'audio-convert':
+        return <AudioConvertTool />;
+      case 'image-to-svg':
+        return <ImageToSvgTool />;
+      case 'ssh-key-gen':
+        return <SshKeyGenTool />;
+      case 'og-previewer':
+        return <OgPreviewerTool />;
+      case 'ebook-reader':
+        return <EbookReaderTool />;
+      case 'chart-maker':
+        return <ChartMakerTool />;
+      case 'batch-rename':
+        return <BatchRenameTool />;
+      case 'font-inspector':
+        return <FontInspectorTool />;
     }
   };
 
@@ -1235,7 +1295,7 @@ export default function App() {
               {!sidebarCollapsed && (
                 <span className="flex items-baseline gap-1.5">
                   <span className="text-[15px]">{t('brand')}</span>
-                  <span className="font-mono text-[10px] font-medium text-[#5F5F6A] dark:text-[#9A9AA4] tabular-nums">
+                  <span className="font-mono text-[10px] font-medium text-[#3A3A44] dark:text-[#9A9AA4] tabular-nums">
                     {TOOLS.length}
                   </span>
                 </span>
@@ -1253,7 +1313,7 @@ export default function App() {
                 className={`w-10 h-10 rounded-[12px] flex items-center justify-center transition-colors duration-150 ${
                   !activeTool && !isStatsRoute && categoryFilter === 'all'
                     ? 'bg-white dark:bg-[#1F211F] text-[#4A6E16] dark:text-[#B8F25C] border border-[#131316]/10 dark:border-white/12 shadow-[0_1px_2px_rgba(0,0,0,0.05)]'
-                    : 'text-[#5F5F6A] dark:text-[#9A9AA4] hover:bg-[#ECECEF] dark:hover:bg-[#1F211F]'
+                    : 'text-[#3A3A44] dark:text-[#9A9AA4] hover:bg-[#ECECEF] dark:hover:bg-[#1F211F]'
                 }`}
               >
                 <LayoutGrid className="w-4 h-4" />
@@ -1263,7 +1323,7 @@ export default function App() {
                 type="button"
                 onClick={() => setPaletteOpen(true)}
                 title={`${t('quickSearch')} (⌘K)`}
-                className="w-10 h-10 rounded-[12px] flex items-center justify-center text-[#5F5F6A] dark:text-[#9A9AA4] hover:bg-[#ECECEF] dark:hover:bg-[#1F211F] transition-colors duration-150"
+                className="w-10 h-10 rounded-[12px] flex items-center justify-center text-[#3A3A44] dark:text-[#9A9AA4] hover:bg-[#ECECEF] dark:hover:bg-[#1F211F] transition-colors duration-150"
               >
                 <Search className="w-4 h-4" />
               </button>
@@ -1282,7 +1342,7 @@ export default function App() {
                     className={`w-10 h-10 rounded-[12px] flex items-center justify-center transition-colors duration-150 ${
                       isActive
                         ? 'bg-white dark:bg-[#1F211F] text-[#4A6E16] dark:text-[#B8F25C] border border-[#131316]/10 dark:border-white/12 shadow-[0_1px_2px_rgba(0,0,0,0.05)]'
-                        : 'text-[#5F5F6A] dark:text-[#9A9AA4] hover:bg-[#ECECEF] dark:hover:bg-[#1F211F]'
+                        : 'text-[#3A3A44] dark:text-[#9A9AA4] hover:bg-[#ECECEF] dark:hover:bg-[#1F211F]'
                     }`}
                   >
                     <CatIcon className="w-4 h-4" />
@@ -1300,7 +1360,7 @@ export default function App() {
                     className={`w-10 h-10 rounded-[12px] flex items-center justify-center transition-colors duration-150 ${
                       !activeDef && !isStatsRoute && categoryFilter === 'favorites'
                         ? 'bg-white dark:bg-[#1F211F] text-[#4A6E16] dark:text-[#B8F25C] border border-[#131316]/10 dark:border-white/12 shadow-[0_1px_2px_rgba(0,0,0,0.05)]'
-                        : 'text-[#5F5F6A] dark:text-[#9A9AA4] hover:bg-[#ECECEF] dark:hover:bg-[#1F211F]'
+                        : 'text-[#3A3A44] dark:text-[#9A9AA4] hover:bg-[#ECECEF] dark:hover:bg-[#1F211F]'
                     }`}
                   >
                     <Star className="w-4 h-4" />
@@ -1313,20 +1373,20 @@ export default function App() {
             <>
               <div className="p-2.5 border-b border-[#131316]/8 dark:border-white/8 shrink-0">
                 <div className="relative">
-                  <Search className="w-3.5 h-3.5 text-[#9A9AA4] dark:text-[#71717A] absolute start-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Search className="w-3.5 h-3.5 text-[#52525E] dark:text-[#71717A] absolute start-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     type="text"
                     value={sidebarFilter}
                     onChange={(e) => setSidebarFilter(e.target.value)}
                     placeholder={t('toolsFilterPlaceholder')}
-                    className="w-full h-8.5 ps-8 pe-6 text-xs bg-white dark:bg-[#0E0F0E] border border-[#131316]/10 dark:border-white/10 rounded-[10px] focus:outline-none focus:border-[#131316]/40 dark:focus:border-[#B8F25C]/60 text-[#131316] dark:text-[#F5F5F7] placeholder:text-[#9A9AA4]"
+                    className="w-full h-8.5 ps-8 pe-6 text-xs bg-white dark:bg-[#0E0F0E] border border-[#131316]/10 dark:border-white/10 rounded-[10px] focus:outline-none focus:border-[#131316]/40 dark:focus:border-[#B8F25C]/60 text-[#131316] dark:text-[#F5F5F7] placeholder:text-[#52525E]"
                   />
                   {sidebarFilter && (
                     <button
                       type="button"
                       onClick={() => setSidebarFilter('')}
                       aria-label={t('clear')}
-                      className="absolute end-1.5 top-1/2 -translate-y-1/2 p-0.5 text-[#9A9AA4] hover:text-[#131316] dark:hover:text-[#F5F5F7]"
+                      className="absolute end-1.5 top-1/2 -translate-y-1/2 p-0.5 text-[#52525E] hover:text-[#131316] dark:hover:text-[#F5F5F7]"
                     >
                       <X className="w-3 h-3" />
                     </button>
@@ -1346,7 +1406,7 @@ export default function App() {
                   className={`flex items-center justify-between px-2.5 py-1.5 rounded-[10px] text-xs font-medium transition-colors duration-150 ${
                     !activeTool && !isStatsRoute && !legalPage && categoryFilter === 'all'
                       ? 'bg-white dark:bg-[#1F211F] text-[#131316] dark:text-[#F5F5F7] border border-[#131316]/8 dark:border-white/10 shadow-[0_1px_2px_rgba(0,0,0,0.04)] font-semibold'
-                      : 'text-[#5F5F6A] dark:text-[#9A9AA4] hover:bg-[#ECECEF] dark:hover:bg-[#1F211F] hover:text-[#131316] dark:hover:text-[#F5F5F7]'
+                      : 'text-[#3A3A44] dark:text-[#9A9AA4] hover:bg-[#ECECEF] dark:hover:bg-[#1F211F] hover:text-[#131316] dark:hover:text-[#F5F5F7]'
                   }`}
                 >
                   <span className="flex items-center gap-2 min-w-0">
@@ -1366,7 +1426,7 @@ export default function App() {
                       className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-[10px] text-xs font-medium transition-colors duration-150 ${
                         !activeTool && !isStatsRoute && categoryFilter === 'favorites'
                           ? 'bg-white dark:bg-[#1F211F] text-[#131316] dark:text-[#F5F5F7] border border-[#131316]/8 dark:border-white/10 shadow-[0_1px_2px_rgba(0,0,0,0.04)]'
-                          : 'text-[#5F5F6A] dark:text-[#9A9AA4] hover:bg-[#ECECEF] dark:hover:bg-[#1F211F] hover:text-[#131316] dark:hover:text-[#F5F5F7]'
+                          : 'text-[#3A3A44] dark:text-[#9A9AA4] hover:bg-[#ECECEF] dark:hover:bg-[#1F211F] hover:text-[#131316] dark:hover:text-[#F5F5F7]'
                       }`}
                     >
                       <span className="flex items-center gap-2 min-w-0">
@@ -1392,7 +1452,7 @@ export default function App() {
                             className={`w-full flex items-center gap-2 px-2 py-1 rounded-[8px] text-xs transition-colors duration-150 ${
                               isActiveTool
                                 ? 'bg-white dark:bg-[#1F211F] text-[#4A6E16] dark:text-[#B8F25C] font-semibold'
-                                : 'text-[#5F5F6A] dark:text-[#9A9AA4] hover:text-[#131316] dark:hover:text-[#F5F5F7] hover:bg-[#ECECEF] dark:hover:bg-[#1F211F]'
+                                : 'text-[#3A3A44] dark:text-[#9A9AA4] hover:text-[#131316] dark:hover:text-[#F5F5F7] hover:bg-[#ECECEF] dark:hover:bg-[#1F211F]'
                             }`}
                           >
                             <ToolIcon className="w-3.5 h-3.5 shrink-0 opacity-75" />
@@ -1436,13 +1496,13 @@ export default function App() {
                           className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-[10px] text-xs font-medium transition-colors duration-150 min-w-0 ${
                             isCatSelected
                               ? 'bg-white dark:bg-[#1F211F] text-[#131316] dark:text-[#F5F5F7] shadow-[0_1px_2px_rgba(0,0,0,0.04)]'
-                              : 'text-[#5F5F6A] dark:text-[#9A9AA4] hover:bg-[#ECECEF] dark:hover:bg-[#1F211F] hover:text-[#131316] dark:hover:text-[#F5F5F7]'
+                              : 'text-[#3A3A44] dark:text-[#9A9AA4] hover:bg-[#ECECEF] dark:hover:bg-[#1F211F] hover:text-[#131316] dark:hover:text-[#F5F5F7]'
                           }`}
                         >
                           <span className="flex items-center gap-2 min-w-0">
                             <CatIcon
                               className={`w-3.5 h-3.5 shrink-0 ${
-                                isCatSelected ? 'text-[#4A6E16] dark:text-[#B8F25C]' : 'text-[#9A9AA4] dark:text-[#71717A]'
+                                isCatSelected ? 'text-[#4A6E16] dark:text-[#B8F25C]' : 'text-[#52525E] dark:text-[#71717A]'
                               }`}
                             />
                             <span className="truncate">
@@ -1450,11 +1510,11 @@ export default function App() {
                             </span>
                           </span>
                           <span className="flex items-center gap-1.5 shrink-0">
-                            <span className="font-mono text-[11px] text-[#9A9AA4] dark:text-[#71717A] tabular-nums">
+                            <span className="font-mono text-[11px] text-[#52525E] dark:text-[#71717A] tabular-nums">
                               {catTools.length}
                             </span>
                             <ChevronDown
-                              className={`w-3 h-3 text-[#9A9AA4] transition-transform duration-150 ${
+                              className={`w-3 h-3 text-[#52525E] transition-transform duration-150 ${
                                 isExpanded ? 'rotate-180' : ''
                               }`}
                             />
@@ -1479,7 +1539,7 @@ export default function App() {
                                   className={`w-full flex items-center gap-2 px-2 py-1 rounded-[8px] text-xs transition-colors duration-150 ${
                                     isActiveTool
                                       ? 'bg-white dark:bg-[#1F211F] text-[#4A6E16] dark:text-[#B8F25C] font-semibold shadow-[0_1px_2px_rgba(0,0,0,0.04)]'
-                                      : 'text-[#5F5F6A] dark:text-[#9A9AA4] hover:text-[#131316] dark:hover:text-[#F5F5F7] hover:bg-[#ECECEF] dark:hover:bg-[#1F211F]'
+                                      : 'text-[#3A3A44] dark:text-[#9A9AA4] hover:text-[#131316] dark:hover:text-[#F5F5F7] hover:bg-[#ECECEF] dark:hover:bg-[#1F211F]'
                                   }`}
                                 >
                                   <ToolIcon className="w-3.5 h-3.5 shrink-0 opacity-75" />
@@ -1507,12 +1567,12 @@ export default function App() {
                 <ShieldCheck className="w-4 h-4" />
               </div>
             ) : (
-              <div className="flex items-center justify-between gap-2 text-[11px] text-[#5F5F6A] dark:text-[#9A9AA4]">
+              <div className="flex items-center justify-between gap-2 text-[11px] text-[#3A3A44] dark:text-[#9A9AA4]">
                 <span className="inline-flex items-center gap-1.5 font-medium truncate">
                   <ShieldCheck className="w-3.5 h-3.5 shrink-0 text-[#4A6E16] dark:text-[#B8F25C]" />
                   <span className="truncate">{t('zeroBytes')}</span>
                 </span>
-                <span className="font-mono text-[10px] text-[#9A9AA4] dark:text-[#71717A] shrink-0">Local</span>
+                <span className="font-mono text-[10px] text-[#52525E] dark:text-[#71717A] shrink-0">Local</span>
               </div>
             )}
           </div>
@@ -1530,7 +1590,7 @@ export default function App() {
                   onClick={() => setSidebarCollapsed((c) => !c)}
                   aria-label={sidebarCollapsed ? t('expandSidebar') : t('collapseSidebar')}
                   title={sidebarCollapsed ? t('expandSidebar') : t('collapseSidebar')}
-                  className="hidden lg:inline-flex w-8 h-8 items-center justify-center rounded-[10px] text-[#5F5F6A] hover:text-[#131316] dark:text-[#9A9AA4] dark:hover:text-[#F5F5F7] hover:bg-[#F5F5F7] dark:hover:bg-[#1F211F] transition-colors duration-150 shrink-0"
+                  className="hidden lg:inline-flex w-8 h-8 items-center justify-center rounded-[10px] text-[#3A3A44] hover:text-[#131316] dark:text-[#9A9AA4] dark:hover:text-[#F5F5F7] hover:bg-[#F5F5F7] dark:hover:bg-[#1F211F] transition-colors duration-150 shrink-0"
                 >
                   {sidebarCollapsed ? (
                     <PanelLeftOpen className="w-4 h-4" />
@@ -1559,7 +1619,7 @@ export default function App() {
                 {activeDef ? (
                   <nav
                     aria-label="Breadcrumb"
-                    className="hidden lg:flex items-center gap-1.5 text-xs text-[#5F5F6A] dark:text-[#9A9AA4] min-w-0"
+                    className="hidden lg:flex items-center gap-1.5 text-xs text-[#3A3A44] dark:text-[#9A9AA4] min-w-0"
                   >
                     <a
                       href="/"
@@ -1594,7 +1654,7 @@ export default function App() {
                 ) : (
                   <nav
                     aria-label={t('categories')}
-                    className="hidden md:flex items-center gap-5 text-xs font-medium text-[#5F5F6A] dark:text-[#9A9AA4]"
+                    className="hidden md:flex items-center gap-5 text-xs font-medium text-[#3A3A44] dark:text-[#9A9AA4]"
                   >
                     {(['images', 'video', 'pdf', 'office', 'dev'] as const).map((cat) => {
                       const isActive = !isStatsRoute && categoryFilter === cat;
@@ -1629,9 +1689,9 @@ export default function App() {
                   type="button"
                   onClick={() => setPaletteOpen(true)}
                   aria-label={t('quickSearch')}
-                  className="inline-flex items-center justify-center gap-2 px-2.5 h-8.5 text-xs text-[#5F5F6A] dark:text-[#9A9AA4] bg-[#F5F5F7] dark:bg-[#161718] hover:border-[#131316]/20 dark:hover:border-white/20 hover:text-[#131316] dark:hover:text-[#F5F5F7] border border-[#131316]/8 dark:border-white/10 rounded-[10px] transition-colors duration-150 whitespace-nowrap shrink-0"
+                  className="inline-flex items-center justify-center gap-2 px-2.5 h-8.5 text-xs text-[#3A3A44] dark:text-[#9A9AA4] bg-[#F5F5F7] dark:bg-[#161718] hover:border-[#131316]/20 dark:hover:border-white/20 hover:text-[#131316] dark:hover:text-[#F5F5F7] border border-[#131316]/8 dark:border-white/10 rounded-[10px] transition-colors duration-150 whitespace-nowrap shrink-0"
                 >
-                  <Search className="w-3.5 h-3.5 text-[#5F5F6A] dark:text-[#9A9AA4]" />
+                  <Search className="w-3.5 h-3.5 text-[#3A3A44] dark:text-[#9A9AA4]" />
                   <span className="hidden sm:inline">{t('quickSearch')}</span>
                   <kbd className="hidden md:inline-flex luma-kbd">⌘K</kbd>
                 </button>
@@ -1639,7 +1699,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setMobileSheet((prev) => (prev === 'services' ? 'none' : 'services'))}
-                  className="hidden md:inline-flex lg:hidden items-center gap-1.5 px-2.5 h-8.5 text-xs font-medium text-[#5F5F6A] dark:text-[#9A9AA4] bg-[#F5F5F7] dark:bg-[#161718] border border-[#131316]/8 dark:border-white/10 rounded-[10px] whitespace-nowrap shrink-0"
+                  className="hidden md:inline-flex lg:hidden items-center gap-1.5 px-2.5 h-8.5 text-xs font-medium text-[#3A3A44] dark:text-[#9A9AA4] bg-[#F5F5F7] dark:bg-[#161718] border border-[#131316]/8 dark:border-white/10 rounded-[10px] whitespace-nowrap shrink-0"
                 >
                   <Menu className="w-3.5 h-3.5" />
                   <span>{t('services')}</span>
@@ -1652,11 +1712,11 @@ export default function App() {
                     onClick={() => setLangMenuOpen((v) => !v)}
                     aria-expanded={langMenuOpen}
                     aria-label={t('languageLabel')}
-                    className="inline-flex items-center gap-1 px-2.5 h-8.5 text-xs font-medium text-[#5F5F6A] dark:text-[#9A9AA4] hover:border-[#131316]/20 dark:hover:border-white/20 hover:text-[#131316] dark:hover:text-[#F5F5F7] border border-[#131316]/8 dark:border-white/10 bg-[#F5F5F7] dark:bg-[#161718] rounded-[10px] transition-colors duration-150 whitespace-nowrap shrink-0"
+                    className="inline-flex items-center gap-1 px-2.5 h-8.5 text-xs font-medium text-[#3A3A44] dark:text-[#9A9AA4] hover:border-[#131316]/20 dark:hover:border-white/20 hover:text-[#131316] dark:hover:text-[#F5F5F7] border border-[#131316]/8 dark:border-white/10 bg-[#F5F5F7] dark:bg-[#161718] rounded-[10px] transition-colors duration-150 whitespace-nowrap shrink-0"
                   >
-                    <Globe className="w-3.5 h-3.5 text-[#5F5F6A] dark:text-[#9A9AA4] shrink-0" />
+                    <Globe className="w-3.5 h-3.5 text-[#3A3A44] dark:text-[#9A9AA4] shrink-0" />
                     <span className="uppercase font-mono text-[11px]">{currentLangInfo.code}</span>
-                    <ChevronDown className="w-3 h-3 text-[#9A9AA4] shrink-0" />
+                    <ChevronDown className="w-3 h-3 text-[#52525E] shrink-0" />
                   </button>
 
                   {langMenuOpen && (
@@ -1676,7 +1736,7 @@ export default function App() {
                           className={`w-full px-3 py-1.5 text-xs flex items-center justify-between gap-2 transition-colors duration-150 ${
                             lang === l.code
                               ? 'bg-[#B8F25C]/25 dark:bg-[#B8F25C]/15 text-[#4A6E16] dark:text-[#B8F25C] font-semibold'
-                              : 'text-[#5F5F6A] dark:text-[#9A9AA4] hover:bg-[#F5F5F7] dark:hover:bg-[#1F211F] hover:text-[#131316] dark:hover:text-[#F5F5F7]'
+                              : 'text-[#3A3A44] dark:text-[#9A9AA4] hover:bg-[#F5F5F7] dark:hover:bg-[#1F211F] hover:text-[#131316] dark:hover:text-[#F5F5F7]'
                           }`}
                         >
                           <span className="flex items-center gap-2 min-w-0">
@@ -1696,7 +1756,7 @@ export default function App() {
                   onClick={() => setDark((d) => !d)}
                   aria-label={dark ? t('toggleLightTheme') : t('toggleDarkTheme')}
                   title={dark ? t('toggleLightTheme') : t('toggleDarkTheme')}
-                  className="hidden md:inline-flex w-8.5 h-8.5 items-center justify-center rounded-[10px] border border-[#131316]/8 dark:border-white/10 bg-[#F5F5F7] dark:bg-[#161718] text-[#5F5F6A] dark:text-[#9A9AA4] hover:text-[#131316] dark:hover:text-[#F5F5F7] hover:bg-[#ECECEF] dark:hover:bg-[#1F211F] transition-colors duration-150 shrink-0"
+                  className="hidden md:inline-flex w-8.5 h-8.5 items-center justify-center rounded-[10px] border border-[#131316]/8 dark:border-white/10 bg-[#F5F5F7] dark:bg-[#161718] text-[#3A3A44] dark:text-[#9A9AA4] hover:text-[#131316] dark:hover:text-[#F5F5F7] hover:bg-[#ECECEF] dark:hover:bg-[#1F211F] transition-colors duration-150 shrink-0"
                 >
                   {dark ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
                 </button>
@@ -1707,7 +1767,7 @@ export default function App() {
                   onClick={() => setDesktopSettingsOpen(true)}
                   aria-label={t('settings')}
                   title={t('settings')}
-                  className="hidden md:inline-flex w-8.5 h-8.5 items-center justify-center rounded-[10px] border border-[#131316]/8 dark:border-white/10 bg-[#F5F5F7] dark:bg-[#161718] text-[#5F5F6A] dark:text-[#9A9AA4] hover:text-[#131316] dark:hover:text-[#F5F5F7] hover:bg-[#ECECEF] dark:hover:bg-[#1F211F] transition-colors duration-150 shrink-0"
+                  className="hidden md:inline-flex w-8.5 h-8.5 items-center justify-center rounded-[10px] border border-[#131316]/8 dark:border-white/10 bg-[#F5F5F7] dark:bg-[#161718] text-[#3A3A44] dark:text-[#9A9AA4] hover:text-[#131316] dark:hover:text-[#F5F5F7] hover:bg-[#ECECEF] dark:hover:bg-[#1F211F] transition-colors duration-150 shrink-0"
                 >
                   <Settings className="w-3.5 h-3.5" />
                 </button>
@@ -1733,7 +1793,7 @@ export default function App() {
             {isStatsRoute ? (
               <Suspense
                 fallback={
-                  <div className="p-8 text-center border border-[#131316]/8 dark:border-white/8 rounded-[20px] bg-[#F5F5F7] dark:bg-[#161718] text-xs text-[#5F5F6A] dark:text-[#9A9AA4]">
+                  <div className="p-8 text-center border border-[#131316]/8 dark:border-white/8 rounded-[20px] bg-[#F5F5F7] dark:bg-[#161718] text-xs text-[#3A3A44] dark:text-[#9A9AA4]">
                     {t('loading')}
                   </div>
                 }
@@ -1782,11 +1842,11 @@ export default function App() {
                       <h2 className="font-display text-lg sm:text-xl font-bold tracking-[-0.025em] text-[#131316] dark:text-[#F5F5F7]">
                         {t('catalogTitle')}
                       </h2>
-                      <span className="font-mono text-xs text-[#5F5F6A] dark:text-[#9A9AA4] tabular-nums">
+                      <span className="font-mono text-xs text-[#3A3A44] dark:text-[#9A9AA4] tabular-nums">
                         {TOOLS.length} {t('toolsCount')}
                       </span>
                     </div>
-                    <p className="font-mono text-[11px] text-[#5F5F6A] dark:text-[#9A9AA4] tabular-nums hidden sm:block">
+                    <p className="font-mono text-[11px] text-[#3A3A44] dark:text-[#9A9AA4] tabular-nums hidden sm:block">
                       {t('zeroBytes')} · {t('freePrice')} · {t('noReg')}
                     </p>
                   </div>
@@ -1794,13 +1854,13 @@ export default function App() {
                   <div className="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-stretch">
                     {/* Persistent Live Catalog Search */}
                     <div className="lg:col-span-6 relative flex items-center">
-                      <Search className="w-4 h-4 text-[#9A9AA4] dark:text-[#71717A] absolute start-3.5 pointer-events-none" />
+                      <Search className="w-4 h-4 text-[#52525E] dark:text-[#71717A] absolute start-3.5 pointer-events-none" />
                       <input
                         type="text"
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         placeholder={t('searchPlaceholder')}
-                        className="w-full h-10.5 ps-10 pe-20 text-sm sm:text-[13px] bg-white dark:bg-[#0E0F0E] border border-[#131316]/10 dark:border-white/10 rounded-[13px] shadow-[0_1px_2px_rgba(0,0,0,0.03)] focus:outline-none focus:border-[#131316]/35 dark:focus:border-[#B8F25C]/60 text-[#131316] dark:text-[#F5F5F7] placeholder:text-[#9A9AA4] transition-colors duration-150"
+                        className="w-full h-10.5 ps-10 pe-20 text-sm sm:text-[13px] bg-white dark:bg-[#0E0F0E] border border-[#131316]/10 dark:border-white/10 rounded-[13px] shadow-[0_1px_2px_rgba(0,0,0,0.03)] focus:outline-none focus:border-[#131316]/35 dark:focus:border-[#B8F25C]/60 text-[#131316] dark:text-[#F5F5F7] placeholder:text-[#52525E] transition-colors duration-150"
                       />
                       <div className="absolute end-2 flex items-center gap-1.5">
                         {searchQuery && (
@@ -1808,7 +1868,7 @@ export default function App() {
                             type="button"
                             onClick={() => setSearchQuery('')}
                             aria-label={t('clear')}
-                            className="p-1.5 text-[#9A9AA4] hover:text-[#131316] dark:hover:text-[#F5F5F7] rounded-lg"
+                            className="p-1.5 text-[#52525E] hover:text-[#131316] dark:hover:text-[#F5F5F7] rounded-lg"
                           >
                             <X className="w-3.5 h-3.5" />
                           </button>
@@ -1858,7 +1918,7 @@ export default function App() {
                         <div className="flex items-center justify-between gap-2.5">
                           <div className="flex items-center gap-2.5 min-w-0">
                             <Upload className="w-3.5 h-3.5 text-[#4A6E16] dark:text-[#B8F25C] shrink-0" />
-                            <p className="text-xs text-[#5F5F6A] dark:text-[#9A9AA4] leading-snug">
+                            <p className="text-xs text-[#3A3A44] dark:text-[#9A9AA4] leading-snug">
                               {tx('Перетащите файл сюда — подберём нужный инструмент')}
                             </p>
                           </div>
@@ -1880,14 +1940,14 @@ export default function App() {
                               <span className="font-medium text-[#131316] dark:text-[#F5F5F7] truncate">
                                 {routedFile.name}
                               </span>
-                              <span className="font-mono text-[11px] text-[#9A9AA4] tabular-nums shrink-0">
+                              <span className="font-mono text-[11px] text-[#52525E] tabular-nums shrink-0">
                                 {routedFile.sizeLabel}
                               </span>
                             </div>
                             <button
                               type="button"
                               onClick={() => setRoutedFile(null)}
-                              className="text-[11px] font-medium text-[#5F5F6A] hover:text-[#131316] dark:text-[#9A9AA4] dark:hover:text-[#F5F5F7] shrink-0"
+                              className="text-[11px] font-medium text-[#3A3A44] hover:text-[#131316] dark:text-[#9A9AA4] dark:hover:text-[#F5F5F7] shrink-0"
                             >
                               {tx('Сбросить')}
                             </button>
@@ -1906,7 +1966,7 @@ export default function App() {
                                 >
                                   <MIcon className="w-3 h-3 text-[#4A6E16] dark:text-[#B8F25C]" />
                                   <span>{getToolText(def, lang).shortTitle}</span>
-                                  <ArrowUpRight className="w-3 h-3 text-[#9A9AA4]" />
+                                  <ArrowUpRight className="w-3 h-3 text-[#52525E]" />
                                 </button>
                               );
                             })}
@@ -1922,7 +1982,7 @@ export default function App() {
                   <section className="space-y-2">
                     {favoriteTools.length > 0 && (
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#5F5F6A] dark:text-[#9A9AA4] me-1">
+                        <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#3A3A44] dark:text-[#9A9AA4] me-1">
                           <Star className="w-3 h-3 fill-[#B8F25C] text-[#4A6E16] dark:text-[#B8F25C]" />
                           {t('favorites')}:
                         </span>
@@ -1950,7 +2010,7 @@ export default function App() {
 
                     {showRecentBar && recentTools.length > 0 && (
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#5F5F6A] dark:text-[#9A9AA4] me-1">
+                        <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#3A3A44] dark:text-[#9A9AA4] me-1">
                           <History className="w-3 h-3" />
                           {t('recent')}:
                         </span>
@@ -1968,7 +2028,7 @@ export default function App() {
                               }}
                               className="inline-flex items-center gap-1.5 px-2.5 h-7.5 bg-[#F5F5F7] dark:bg-[#161718] border border-[#131316]/8 dark:border-white/8 hover:bg-white dark:hover:bg-[#1F211F] hover:border-[#131316]/18 dark:hover:border-white/18 rounded-[10px] text-xs font-medium text-[#131316] dark:text-[#F5F5F7] whitespace-nowrap shrink-0 transition-colors duration-150"
                             >
-                              <ToolIcon className="w-3 h-3 text-[#9A9AA4]" />
+                              <ToolIcon className="w-3 h-3 text-[#52525E]" />
                               <span>{getToolText(tool, lang).shortTitle}</span>
                             </a>
                           );
@@ -1987,7 +2047,7 @@ export default function App() {
                       className={`inline-flex items-center px-3 h-8.5 text-xs font-medium rounded-[11px] whitespace-nowrap shrink-0 transition-colors duration-150 ${
                         categoryFilter === 'all'
                           ? 'luma-btn-dark'
-                          : 'bg-[#F5F5F7] dark:bg-[#161718] text-[#5F5F6A] dark:text-[#9A9AA4] border border-[#131316]/8 dark:border-white/8 hover:text-[#131316] dark:hover:text-[#F5F5F7]'
+                          : 'bg-[#F5F5F7] dark:bg-[#161718] text-[#3A3A44] dark:text-[#9A9AA4] border border-[#131316]/8 dark:border-white/8 hover:text-[#131316] dark:hover:text-[#F5F5F7]'
                       }`}
                     >
                       {t('all')}{' '}
@@ -2003,7 +2063,7 @@ export default function App() {
                         className={`inline-flex items-center gap-1.5 px-3 h-8.5 text-xs font-medium rounded-[11px] whitespace-nowrap shrink-0 transition-colors duration-150 ${
                           categoryFilter === 'favorites'
                             ? 'luma-btn-dark'
-                            : 'bg-[#F5F5F7] dark:bg-[#161718] text-[#5F5F6A] dark:text-[#9A9AA4] border border-[#131316]/8 dark:border-white/8 hover:text-[#131316] dark:hover:text-[#F5F5F7]'
+                            : 'bg-[#F5F5F7] dark:bg-[#161718] text-[#3A3A44] dark:text-[#9A9AA4] border border-[#131316]/8 dark:border-white/8 hover:text-[#131316] dark:hover:text-[#F5F5F7]'
                         }`}
                       >
                         <Star className="w-3 h-3" />
@@ -2025,7 +2085,7 @@ export default function App() {
                           className={`inline-flex items-center gap-1.5 px-3 h-8.5 text-xs font-medium rounded-[11px] whitespace-nowrap shrink-0 transition-colors duration-150 ${
                             isActive
                               ? 'luma-btn-dark'
-                              : 'bg-[#F5F5F7] dark:bg-[#161718] text-[#5F5F6A] dark:text-[#9A9AA4] border border-[#131316]/8 dark:border-white/8 hover:text-[#131316] dark:hover:text-[#F5F5F7]'
+                              : 'bg-[#F5F5F7] dark:bg-[#161718] text-[#3A3A44] dark:text-[#9A9AA4] border border-[#131316]/8 dark:border-white/8 hover:text-[#131316] dark:hover:text-[#F5F5F7]'
                           }`}
                         >
                           <span>{t(shortKey)}</span>
@@ -2047,7 +2107,7 @@ export default function App() {
                       className={`inline-flex items-center gap-1.5 px-2.5 h-7.5 text-xs font-medium rounded-[9px] transition-colors duration-150 ${
                         catalogView === 'grid'
                           ? 'bg-white dark:bg-[#1F211F] text-[#131316] dark:text-[#F5F5F7] shadow-[0_1px_2px_rgba(0,0,0,0.05)]'
-                          : 'text-[#5F5F6A] dark:text-[#9A9AA4] hover:text-[#131316] dark:hover:text-[#F5F5F7]'
+                          : 'text-[#3A3A44] dark:text-[#9A9AA4] hover:text-[#131316] dark:hover:text-[#F5F5F7]'
                       }`}
                     >
                       <LayoutGrid className="w-3.5 h-3.5" />
@@ -2061,7 +2121,7 @@ export default function App() {
                       className={`inline-flex items-center gap-1.5 px-2.5 h-7.5 text-xs font-medium rounded-[9px] transition-colors duration-150 ${
                         catalogView === 'list'
                           ? 'bg-white dark:bg-[#1F211F] text-[#131316] dark:text-[#F5F5F7] shadow-[0_1px_2px_rgba(0,0,0,0.05)]'
-                          : 'text-[#5F5F6A] dark:text-[#9A9AA4] hover:text-[#131316] dark:hover:text-[#F5F5F7]'
+                          : 'text-[#3A3A44] dark:text-[#9A9AA4] hover:text-[#131316] dark:hover:text-[#F5F5F7]'
                       }`}
                     >
                       <List className="w-3.5 h-3.5" />
@@ -2073,7 +2133,7 @@ export default function App() {
                 {/* Directory Sections */}
                 {groupedCategories.length === 0 ? (
                   <div className="py-12 px-4 text-center border border-[#131316]/8 dark:border-white/8 rounded-[22px] bg-[#F5F5F7] dark:bg-[#161718]">
-                    <p className="text-sm text-[#5F5F6A] dark:text-[#9A9AA4]">
+                    <p className="text-sm text-[#3A3A44] dark:text-[#9A9AA4]">
                       {t('noResults')} «{searchQuery}».
                     </p>
                     <button
@@ -2112,7 +2172,7 @@ export default function App() {
                                 </a>
                               </h2>
                             </div>
-                            <p className="text-xs text-[#9A9AA4] dark:text-[#71717A]">
+                            <p className="text-xs text-[#52525E] dark:text-[#71717A]">
                               {t(`${category}Sub`)}{' '}
                               <span aria-hidden="true">·</span>{' '}
                               <span className="font-mono tabular-nums">{items.length}</span>
@@ -2142,17 +2202,17 @@ export default function App() {
                                       }}
                                       className="flex items-center gap-3 min-w-0 flex-1"
                                     >
-                                      <ToolIcon className="w-3.5 h-3.5 shrink-0 text-[#9A9AA4] group-hover:text-[#4A6E16] dark:group-hover:text-[#B8F25C] transition-colors duration-150" />
+                                      <ToolIcon className="w-3.5 h-3.5 shrink-0 text-[#52525E] group-hover:text-[#4A6E16] dark:group-hover:text-[#B8F25C] transition-colors duration-150" />
                                       <span className="text-[13px] font-semibold text-[#131316] dark:text-[#F5F5F7] truncate sm:w-56 shrink-0">
                                         {loc.title}
                                       </span>
-                                      <span className="hidden md:block text-xs text-[#5F5F6A] dark:text-[#9A9AA4] truncate flex-1">
+                                      <span className="hidden md:block text-xs text-[#3A3A44] dark:text-[#9A9AA4] truncate flex-1">
                                         {loc.description}
                                       </span>
                                     </a>
 
                                     <div className="flex items-center gap-3 shrink-0">
-                                      <span className="hidden sm:inline font-mono text-[11px] text-[#9A9AA4] dark:text-[#71717A] tabular-nums">
+                                      <span className="hidden sm:inline font-mono text-[11px] text-[#52525E] dark:text-[#71717A] tabular-nums">
                                         {getToolFormats(tool, lang)}
                                       </span>
                                       <button
@@ -2162,7 +2222,7 @@ export default function App() {
                                         className={`p-1 rounded transition-colors duration-150 ${
                                           isFav
                                             ? 'text-[#4A6E16] dark:text-[#B8F25C]'
-                                            : 'text-[#D4D4DC] dark:text-[#3A3D3A] hover:text-[#4A6E16] dark:hover:text-[#B8F25C]'
+                                            : 'text-[#9898A6] dark:text-[#3A3D3A] hover:text-[#4A6E16] dark:hover:text-[#B8F25C]'
                                         }`}
                                       >
                                         <Star className={`w-3.5 h-3.5 ${isFav ? 'fill-[#B8F25C]' : ''}`} />
@@ -2176,7 +2236,7 @@ export default function App() {
                                             openTool(tool.id);
                                           }
                                         }}
-                                        className="text-[#9A9AA4] group-hover:text-[#131316] dark:group-hover:text-[#F5F5F7] transition-colors duration-150"
+                                        className="text-[#52525E] group-hover:text-[#131316] dark:group-hover:text-[#F5F5F7] transition-colors duration-150"
                                       >
                                         <ArrowUpRight className="w-3.5 h-3.5" />
                                       </a>
@@ -2208,7 +2268,7 @@ export default function App() {
                                       className="p-4 text-start flex flex-col justify-between gap-2 h-full rounded-[18px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#131316] dark:focus-visible:ring-[#B8F25C]"
                                     >
                                       <div className="space-y-1.5">
-                                        <div className="flex items-center justify-between gap-2 pe-6 font-mono text-[11px] text-[#9A9AA4] dark:text-[#71717A]">
+                                        <div className="flex items-center justify-between gap-2 pe-6 font-mono text-[11px] text-[#52525E] dark:text-[#71717A]">
                                           <span className="truncate">
                                             {loc.categoryLabel} · {getToolFormats(tool, lang)}
                                           </span>
@@ -2218,7 +2278,7 @@ export default function App() {
                                           {loc.title}
                                         </h3>
 
-                                        <p className="text-xs text-[#5F5F6A] dark:text-[#9A9AA4] truncate">
+                                        <p className="text-xs text-[#3A3A44] dark:text-[#9A9AA4] truncate">
                                           {loc.description}
                                         </p>
                                       </div>
@@ -2232,7 +2292,7 @@ export default function App() {
                                       className={`absolute top-3.5 end-3 p-1 rounded-md transition-colors duration-150 ${
                                         isFav
                                           ? 'text-[#4A6E16] dark:text-[#B8F25C]'
-                                          : 'text-[#D4D4DC] dark:text-[#3A3D3A] hover:text-[#4A6E16] dark:hover:text-[#B8F25C] sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100'
+                                          : 'text-[#9898A6] dark:text-[#3A3D3A] hover:text-[#4A6E16] dark:hover:text-[#B8F25C] sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100'
                                       }`}
                                     >
                                       <Star className={`w-3.5 h-3.5 ${isFav ? 'fill-[#B8F25C]' : ''}`} />
@@ -2260,7 +2320,7 @@ export default function App() {
                         selectCategory('all', false);
                       }
                     }}
-                    className="inline-flex items-center gap-1.5 text-xs font-medium text-[#5F5F6A] dark:text-[#9A9AA4] hover:text-[#131316] dark:hover:text-[#F5F5F7] transition-colors duration-150"
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-[#3A3A44] dark:text-[#9A9AA4] hover:text-[#131316] dark:hover:text-[#F5F5F7] transition-colors duration-150"
                   >
                     <ArrowLeft className="w-3.5 h-3.5 rtl:rotate-180" />
                     {t('backToAll')}
@@ -2272,7 +2332,7 @@ export default function App() {
                     className={`inline-flex items-center gap-1.5 px-3 h-8 text-xs font-medium rounded-[10px] border transition-colors duration-150 ${
                       favoriteIds.includes(activeDef.id)
                         ? 'bg-[#B8F25C]/25 text-[#4A6E16] border-[#4A6E16]/30 dark:bg-[#B8F25C]/15 dark:text-[#B8F25C] dark:border-[#B8F25C]/30'
-                        : 'bg-[#F5F5F7] dark:bg-[#161718] text-[#5F5F6A] dark:text-[#9A9AA4] border-[#131316]/8 dark:border-white/10 hover:text-[#131316] dark:hover:text-[#F5F5F7]'
+                        : 'bg-[#F5F5F7] dark:bg-[#161718] text-[#3A3A44] dark:text-[#9A9AA4] border-[#131316]/8 dark:border-white/10 hover:text-[#131316] dark:hover:text-[#F5F5F7]'
                     }`}
                   >
                     <Star
@@ -2311,7 +2371,7 @@ export default function App() {
                         className={`inline-flex items-center gap-1.5 px-3 h-7.5 text-xs font-medium rounded-[10px] transition-colors duration-150 whitespace-nowrap shrink-0 ${
                           active
                             ? 'bg-white dark:bg-[#1F211F] text-[#131316] dark:text-[#B8F25C] border border-[#131316]/8 dark:border-white/12 shadow-[0_1px_2px_rgba(0,0,0,0.05)] font-semibold'
-                            : 'text-[#5F5F6A] dark:text-[#9A9AA4] hover:text-[#131316] dark:hover:text-[#F5F5F7]'
+                            : 'text-[#3A3A44] dark:text-[#9A9AA4] hover:text-[#131316] dark:hover:text-[#F5F5F7]'
                         }`}
                       >
                         <SiblingIcon className="w-3.5 h-3.5 opacity-80" />
@@ -2331,7 +2391,7 @@ export default function App() {
                           <ActiveIcon className="w-4 h-4" />
                         </div>
                         <div className="min-w-0">
-                          <p className="text-[11px] text-[#9A9AA4] dark:text-[#71717A]">
+                          <p className="text-[11px] text-[#52525E] dark:text-[#71717A]">
                             <span className="font-semibold text-[#4A6E16] dark:text-[#B8F25C]">{loc.categoryLabel}</span>{' '}
                             <span aria-hidden="true">·</span>{' '}
                             <span className="font-mono">{getToolFormats(activeDef, lang)}</span>
@@ -2339,7 +2399,7 @@ export default function App() {
                           <h1 className="font-display text-lg sm:text-xl font-bold tracking-[-0.03em] text-[#131316] dark:text-[#F5F5F7] text-balance">
                             {loc.title}
                           </h1>
-                          <p className="text-xs text-[#5F5F6A] dark:text-[#9A9AA4] mt-0.5">
+                          <p className="text-xs text-[#3A3A44] dark:text-[#9A9AA4] mt-0.5">
                             {loc.description}
                           </p>
                         </div>
@@ -2355,7 +2415,7 @@ export default function App() {
                 >
                   <Suspense
                     fallback={
-                      <div className="p-8 text-center border border-[#131316]/8 dark:border-white/8 rounded-[20px] bg-[#F5F5F7] dark:bg-[#161718] text-xs text-[#5F5F6A] dark:text-[#9A9AA4]">
+                      <div className="p-8 text-center border border-[#131316]/8 dark:border-white/8 rounded-[20px] bg-[#F5F5F7] dark:bg-[#161718] text-xs text-[#3A3A44] dark:text-[#9A9AA4]">
                         {t('loading')}
                       </div>
                     }
@@ -2374,7 +2434,7 @@ export default function App() {
                       <h2 className="text-xs font-semibold text-[#131316] dark:text-[#F5F5F7]">
                         {t('noServer')}
                       </h2>
-                      <p className="text-xs text-[#5F5F6A] dark:text-[#9A9AA4] mt-1 leading-relaxed">
+                      <p className="text-xs text-[#3A3A44] dark:text-[#9A9AA4] mt-1 leading-relaxed">
                         {t('noServerDesc')}
                       </p>
                     </div>
@@ -2382,7 +2442,7 @@ export default function App() {
                       <h2 className="text-xs font-semibold text-[#131316] dark:text-[#F5F5F7]">
                         {t('free')}
                       </h2>
-                      <p className="text-xs text-[#5F5F6A] dark:text-[#9A9AA4] mt-1 leading-relaxed">
+                      <p className="text-xs text-[#3A3A44] dark:text-[#9A9AA4] mt-1 leading-relaxed">
                         {t('freeDesc')}
                       </p>
                     </div>
@@ -2390,14 +2450,14 @@ export default function App() {
                       <h2 className="text-xs font-semibold font-mono text-[#131316] dark:text-[#F5F5F7]">
                         {getToolFormats(activeDef, lang)}
                       </h2>
-                      <p className="text-xs text-[#5F5F6A] dark:text-[#9A9AA4] mt-1 leading-relaxed">
+                      <p className="text-xs text-[#3A3A44] dark:text-[#9A9AA4] mt-1 leading-relaxed">
                         {getToolText(activeDef, lang).description}
                       </p>
                     </div>
                   </div>
 
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs">
-                    <span className="text-[#5F5F6A] dark:text-[#9A9AA4] font-medium">{t('popularTools')}:</span>
+                    <span className="text-[#3A3A44] dark:text-[#9A9AA4] font-medium">{t('popularTools')}:</span>
                     {(
                       [
                         { id: 'pdf-to-text', path: '/pdf-to-word', label: t('aliasPdfToWord') },
@@ -2409,7 +2469,7 @@ export default function App() {
                       ] as const
                     ).map((link, idx) => (
                       <React.Fragment key={link.id}>
-                        {idx > 0 && <span className="text-[#D4D4DC] dark:text-[#3A3D3A]" aria-hidden="true">·</span>}
+                        {idx > 0 && <span className="text-[#9898A6] dark:text-[#3A3D3A]" aria-hidden="true">·</span>}
                         <a
                           href={link.path}
                           onClick={(e) => {
@@ -2432,7 +2492,7 @@ export default function App() {
 
           {/* Clean Structured Footer */}
           <footer className="border-t border-[#131316]/8 dark:border-white/8 bg-[#F5F5F7] dark:bg-[#161718] pt-10 pb-24 md:pb-8 mt-auto">
-            <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 text-xs text-[#5F5F6A] dark:text-[#9A9AA4]">
+            <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 text-xs text-[#3A3A44] dark:text-[#9A9AA4]">
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8">
                 {/* Brand & Contacts */}
                 <div className="sm:col-span-2 lg:col-span-5 space-y-3">
@@ -2445,7 +2505,7 @@ export default function App() {
                       {TOOLS.length} {t('toolsCount')}
                     </span>
                   </div>
-                  <p className="text-xs leading-relaxed text-[#5F5F6A] dark:text-[#9A9AA4] max-w-sm">
+                  <p className="text-xs leading-relaxed text-[#3A3A44] dark:text-[#9A9AA4] max-w-sm">
                     {t('footerNotice')}
                   </p>
                   <div className="flex flex-wrap items-center gap-2 pt-1">
@@ -2479,7 +2539,7 @@ export default function App() {
 
                 {/* Popular Tools */}
                 <div className="lg:col-span-4 space-y-3">
-                  <h3 className="font-mono text-[11px] uppercase tracking-[0.08em] text-[#7A7A86] dark:text-[#8E8E98]">
+                  <h3 className="font-mono text-[11px] uppercase tracking-[0.08em] text-[#4A4A55] dark:text-[#8E8E98]">
                     {t('popularTools')}
                   </h3>
                   <div className="grid grid-cols-2 gap-x-4 gap-y-2">
@@ -2504,7 +2564,7 @@ export default function App() {
                             openTool(item.id, item.path);
                           }
                         }}
-                        className="text-xs text-[#5F5F6A] dark:text-[#9A9AA4] hover:text-[#131316] dark:hover:text-[#F5F5F7] hover:underline underline-offset-4 transition-colors truncate"
+                        className="text-xs text-[#3A3A44] dark:text-[#9A9AA4] hover:text-[#131316] dark:hover:text-[#F5F5F7] hover:underline underline-offset-4 transition-colors truncate"
                       >
                         {item.label}
                       </a>
@@ -2514,7 +2574,7 @@ export default function App() {
 
                 {/* Legal & Project */}
                 <div className="lg:col-span-3 space-y-3">
-                  <h3 className="font-mono text-[11px] uppercase tracking-[0.08em] text-[#7A7A86] dark:text-[#8E8E98]">
+                  <h3 className="font-mono text-[11px] uppercase tracking-[0.08em] text-[#4A4A55] dark:text-[#8E8E98]">
                     {t('footerLegalTitle')}
                   </h3>
                   <ul className="space-y-2">
@@ -2527,7 +2587,7 @@ export default function App() {
                             openLegalPage('privacy');
                           }
                         }}
-                        className="text-xs text-[#5F5F6A] dark:text-[#9A9AA4] hover:text-[#131316] dark:hover:text-[#F5F5F7] hover:underline underline-offset-4 transition-colors"
+                        className="text-xs text-[#3A3A44] dark:text-[#9A9AA4] hover:text-[#131316] dark:hover:text-[#F5F5F7] hover:underline underline-offset-4 transition-colors"
                       >
                         {t('privacyPolicy')}
                       </a>
@@ -2541,7 +2601,7 @@ export default function App() {
                             openLegalPage('terms');
                           }
                         }}
-                        className="text-xs text-[#5F5F6A] dark:text-[#9A9AA4] hover:text-[#131316] dark:hover:text-[#F5F5F7] hover:underline underline-offset-4 transition-colors"
+                        className="text-xs text-[#3A3A44] dark:text-[#9A9AA4] hover:text-[#131316] dark:hover:text-[#F5F5F7] hover:underline underline-offset-4 transition-colors"
                       >
                         {t('termsOfUse')}
                       </a>
@@ -2550,7 +2610,7 @@ export default function App() {
                       <button
                         type="button"
                         onClick={() => setFeedbackModalMode('suggest')}
-                        className="text-xs text-start text-[#5F5F6A] dark:text-[#9A9AA4] hover:text-[#131316] dark:hover:text-[#F5F5F7] hover:underline underline-offset-4 transition-colors"
+                        className="text-xs text-start text-[#3A3A44] dark:text-[#9A9AA4] hover:text-[#131316] dark:hover:text-[#F5F5F7] hover:underline underline-offset-4 transition-colors"
                       >
                         {t('suggestToolBtn')}
                       </button>
@@ -2559,7 +2619,7 @@ export default function App() {
                       <button
                         type="button"
                         onClick={() => setDonateOpen(true)}
-                        className="text-xs text-start text-[#5F5F6A] dark:text-[#9A9AA4] hover:text-[#131316] dark:hover:text-[#F5F5F7] hover:underline underline-offset-4 transition-colors"
+                        className="text-xs text-start text-[#3A3A44] dark:text-[#9A9AA4] hover:text-[#131316] dark:hover:text-[#F5F5F7] hover:underline underline-offset-4 transition-colors"
                       >
                         {t('donateBtn')}
                       </button>
@@ -2568,7 +2628,7 @@ export default function App() {
                 </div>
               </div>
 
-              <div className="pt-5 border-t border-[#131316]/8 dark:border-white/8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-[11px] text-[#7A7A86] dark:text-[#8E8E98]">
+              <div className="pt-5 border-t border-[#131316]/8 dark:border-white/8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-[11px] text-[#4A4A55] dark:text-[#8E8E98]">
                 <span>
                   © {new Date().getFullYear()} {t('brand')} · {t('founderRole')}
                 </span>
@@ -2627,7 +2687,7 @@ export default function App() {
                   className={`relative h-full flex flex-col items-center justify-center gap-0.5 transition-colors duration-150 ${
                     active
                       ? 'text-[#4A6E16] dark:text-[#B8F25C]'
-                      : 'text-[#5F5F6A] dark:text-[#9A9AA4]'
+                      : 'text-[#3A3A44] dark:text-[#9A9AA4]'
                   }`}
                 >
                   {active && (

@@ -139,7 +139,7 @@ export const DonateModal: React.FC<DonateModalProps> = ({ open, onClose }) => {
               >
                 {t('donateModalTitle')}
               </h2>
-              <p className="text-xs text-[#5F5F6A] dark:text-[#9A9AA4] mt-0.5 leading-relaxed">
+              <p className="text-xs text-[#3A3A44] dark:text-[#9A9AA4] mt-0.5 leading-relaxed">
                 {t('donateModalDesc')}
               </p>
             </div>
@@ -149,7 +149,7 @@ export const DonateModal: React.FC<DonateModalProps> = ({ open, onClose }) => {
             type="button"
             onClick={onClose}
             aria-label={t('close')}
-            className="w-8 h-8 flex items-center justify-center text-[#5F5F6A] hover:text-[#131316] dark:text-[#9A9AA4] dark:hover:text-[#F5F5F7] hover:bg-[#F5F5F7] dark:hover:bg-[#1F211F] rounded-[10px] transition-colors duration-150 shrink-0"
+            className="w-8 h-8 flex items-center justify-center text-[#3A3A44] hover:text-[#131316] dark:text-[#9A9AA4] dark:hover:text-[#F5F5F7] hover:bg-[#F5F5F7] dark:hover:bg-[#1F211F] rounded-[10px] transition-colors duration-150 shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
@@ -171,7 +171,7 @@ export const DonateModal: React.FC<DonateModalProps> = ({ open, onClose }) => {
                     <span className="font-mono text-[11px] font-medium text-[#4A6E16] dark:text-[#B8F25C]">
                       {wallet.badge}
                     </span>
-                    <span className="text-[11px] text-[#5F5F6A] dark:text-[#9A9AA4] truncate hidden sm:inline">
+                    <span className="text-[11px] text-[#3A3A44] dark:text-[#9A9AA4] truncate hidden sm:inline">
                       · {wallet.ticker}
                     </span>
                   </div>
@@ -184,7 +184,7 @@ export const DonateModal: React.FC<DonateModalProps> = ({ open, onClose }) => {
                       className={`inline-flex items-center gap-1 px-2.5 h-7.5 text-xs font-medium rounded-[10px] border transition-colors duration-150 ${
                         isQrOpen
                           ? 'luma-btn-dark border-transparent'
-                          : 'bg-[#F5F5F7] dark:bg-[#1F211F] text-[#5F5F6A] dark:text-[#9A9AA4] border-[#131316]/8 dark:border-white/10 hover:text-[#131316] dark:hover:text-[#F5F5F7]'
+                          : 'bg-[#F5F5F7] dark:bg-[#1F211F] text-[#3A3A44] dark:text-[#9A9AA4] border-[#131316]/8 dark:border-white/10 hover:text-[#131316] dark:hover:text-[#F5F5F7]'
                       }`}
                     >
                       <QrCode className="w-3.5 h-3.5" />
@@ -219,7 +219,7 @@ export const DonateModal: React.FC<DonateModalProps> = ({ open, onClose }) => {
                         className="w-32 h-32 object-contain"
                       />
                     </div>
-                    <p className="text-[11px] font-mono text-[#5F5F6A] dark:text-[#9A9AA4] text-center">
+                    <p className="text-[11px] font-mono text-[#3A3A44] dark:text-[#9A9AA4] text-center">
                       {t('donateQrHint')} {wallet.network} ({wallet.badge})
                     </p>
                   </div>
@@ -230,7 +230,7 @@ export const DonateModal: React.FC<DonateModalProps> = ({ open, onClose }) => {
         </div>
 
         {/* Footer */}
-        <div className="px-5 py-3 border-t border-[#131316]/8 dark:border-white/8 bg-[#F5F5F7] dark:bg-[#161718] flex items-center justify-between gap-3 text-[11px] text-[#5F5F6A] dark:text-[#9A9AA4] shrink-0">
+        <div className="px-5 py-3 border-t border-[#131316]/8 dark:border-white/8 bg-[#F5F5F7] dark:bg-[#161718] flex items-center justify-between gap-3 text-[11px] text-[#3A3A44] dark:text-[#9A9AA4] shrink-0">
           <span>{t('donateThanks')}</span>
           <kbd className="hidden sm:inline-flex luma-kbd">ESC</kbd>
         </div>

@@ -57,7 +57,7 @@ export const SupportPopupModal: React.FC<SupportPopupModalProps> = ({
               type="button"
               onClick={onClose}
               aria-label={t('close')}
-              className="w-9 h-9 -mt-1 -me-1 flex items-center justify-center text-[#5F5F6A] hover:text-[#131316] dark:text-[#9A9AA4] dark:hover:text-[#F5F5F7] hover:bg-[#F5F5F7] dark:hover:bg-[#1F211F] rounded-[11px] transition-colors duration-150 shrink-0"
+              className="w-9 h-9 -mt-1 -me-1 flex items-center justify-center text-[#3A3A44] hover:text-[#131316] dark:text-[#9A9AA4] dark:hover:text-[#F5F5F7] hover:bg-[#F5F5F7] dark:hover:bg-[#1F211F] rounded-[11px] transition-colors duration-150 shrink-0"
             >
               <X className="w-4 h-4" />
             </button>
@@ -70,7 +70,7 @@ export const SupportPopupModal: React.FC<SupportPopupModalProps> = ({
             >
               {t('supportPopupTitle')}
             </h2>
-            <p className="text-sm text-[#5F5F6A] dark:text-[#9A9AA4] leading-relaxed">
+            <p className="text-sm text-[#3A3A44] dark:text-[#9A9AA4] leading-relaxed">
               {t('supportPopupDesc')}
             </p>
           </div>
@@ -89,14 +89,14 @@ export const SupportPopupModal: React.FC<SupportPopupModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="inline-flex items-center justify-center px-4 min-h-[44px] text-xs font-medium text-[#5F5F6A] dark:text-[#9A9AA4] hover:text-[#131316] dark:hover:text-[#F5F5F7] bg-[#F5F5F7] dark:bg-[#1F211F] hover:bg-[#ECECEF] dark:hover:bg-[#272A27] border border-[#131316]/8 dark:border-white/10 rounded-[12px] transition-colors duration-150 whitespace-nowrap"
+              className="inline-flex items-center justify-center px-4 min-h-[44px] text-xs font-medium text-[#3A3A44] dark:text-[#9A9AA4] hover:text-[#131316] dark:hover:text-[#F5F5F7] bg-[#F5F5F7] dark:bg-[#1F211F] hover:bg-[#ECECEF] dark:hover:bg-[#272A27] border border-[#131316]/8 dark:border-white/10 rounded-[12px] transition-colors duration-150 whitespace-nowrap"
             >
               {t('supportPopupDismiss')}
             </button>
           </div>
         </div>
 
-        <div className="px-6 py-3 border-t border-[#131316]/8 dark:border-white/8 bg-[#F5F5F7] dark:bg-[#161718] flex items-center justify-between gap-3 text-[11px] text-[#5F5F6A] dark:text-[#9A9AA4]">
+        <div className="px-6 py-3 border-t border-[#131316]/8 dark:border-white/8 bg-[#F5F5F7] dark:bg-[#161718] flex items-center justify-between gap-3 text-[11px] text-[#3A3A44] dark:text-[#9A9AA4]">
           <span>{t('supportPopupNote')}</span>
           <kbd className="hidden sm:inline-flex luma-kbd">ESC</kbd>
         </div>

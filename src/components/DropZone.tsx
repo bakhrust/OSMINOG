@@ -100,7 +100,7 @@ export const DropZone: React.FC<DropZoneProps> = ({
             {tx(title)}
           </p>
           <p
-            className={`text-xs text-[#5F5F6A] dark:text-[#9A9AA4] mt-0.5 line-clamp-2 ${
+            className={`text-xs text-[#3A3A44] dark:text-[#9A9AA4] mt-0.5 line-clamp-2 ${
               compact ? '' : 'text-center'
             }`}
           >

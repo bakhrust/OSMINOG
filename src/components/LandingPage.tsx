@@ -76,7 +76,7 @@ interface LandingCopy {
 
 const LANDING_COPY: Record<Lang, LandingCopy> = {
   ru: {
-    kicker: '100 инструментов · 0 байт на сервер · Без регистрации',
+    kicker: '111 инструментов · 0 байт на сервер · Без регистрации',
     headlinePrimary: 'Один сервис для файлов, медиа и кода.',
     headlineMuted: 'Прямо у вас в браузере.',
     ctaPrimary: 'Выбрать инструмент',
@@ -92,7 +92,7 @@ const LANDING_COPY: Record<Lang, LandingCopy> = {
     deckLocalStage: 'Локально в памяти',
     deckOutputStage: '0 байт в сеть',
     stats: [
-      { value: '100', label: 'локальных утилит', detail: 'В 10 категориях от фото до AES-256' },
+      { value: '111', label: 'локальных утилит', detail: 'В 10 категориях от фото до AES-256' },
       { value: '0 байт', label: 'уходит в сеть', detail: 'Вся обработка в памяти браузера' },
       { value: '0 ₽', label: 'без подписок', detail: 'Без лимитов и водяных знаков' },
       { value: '< 1 сек', label: 'мгновенный старт', detail: 'Открыли вкладку и сразу работаете' },
@@ -110,14 +110,14 @@ const LANDING_COPY: Record<Lang, LandingCopy> = {
     bentoDocsTitle: 'Документы, бизнес и разработка',
     bentoDocsDesc: 'Склейка PDF, конвертация Word в PDF, просмотр Excel, генератор счетов, JSON и тестирование API.',
     bandTitle: 'Всё готово к работе.',
-    bandMuted: 'Перейдите в каталог из 100 инструментов ниже.',
+    bandMuted: 'Перейдите в каталог из 111 инструментов ниже.',
     bandCta: 'Открыть весь каталог',
   },
   en: {
-    kicker: '100 tools · 0 bytes uploaded · No sign-up',
+    kicker: '111 tools · 0 bytes uploaded · No sign-up',
     headlinePrimary: 'One workspace for files, media & code.',
     headlineMuted: 'Running right in your browser.',
-    ctaPrimary: 'Browse 100 Tools',
+    ctaPrimary: 'Browse 111 Tools',
     ctaSearch: 'Quick Search',
     deckTitle: 'Instant Workflows',
     deckHint: 'Pick a track and click any task to launch immediately',
@@ -130,7 +130,7 @@ const LANDING_COPY: Record<Lang, LandingCopy> = {
     deckLocalStage: 'In-browser engine',
     deckOutputStage: '0 B uploaded',
     stats: [
-      { value: '100', label: 'local utilities', detail: 'Across 10 categories from images to AES' },
+      { value: '111', label: 'local utilities', detail: 'Across 10 categories from images to AES' },
       { value: '0 B', label: 'sent to servers', detail: 'Everything runs in browser memory' },
       { value: '$0', label: 'forever free', detail: 'No subscriptions, limits, or watermarks' },
       { value: '< 1s', label: 'instant launch', detail: 'Open the page and start working' },
@@ -148,11 +148,11 @@ const LANDING_COPY: Record<Lang, LandingCopy> = {
     bentoDocsTitle: 'Documents, office & developer tools',
     bentoDocsDesc: 'Merge PDFs, convert Word to PDF, inspect Excel workbooks, build invoices, format JSON, and convert cURL.',
     bandTitle: 'Everything runs on your machine.',
-    bandMuted: 'Explore the complete directory of 100 tools below.',
+    bandMuted: 'Explore the complete directory of 111 tools below.',
     bandCta: 'Explore full catalog',
   },
   ja: {
-    kicker: '100個のツール · サーバー送信 0B · 登録不要',
+    kicker: '111個のツール · サーバー送信 0B · 登録不要',
     headlinePrimary: 'ファイル・メディア・コードを一つの場所で。',
     headlineMuted: 'すべてブラウザ内で完結。',
     ctaPrimary: 'ツールを見る',
@@ -168,7 +168,7 @@ const LANDING_COPY: Record<Lang, LandingCopy> = {
     deckLocalStage: 'ブラウザ内処理',
     deckOutputStage: '送信 0B',
     stats: [
-      { value: '100', label: 'ローカルツール', detail: '画像から暗号化まで10カテゴリ収録' },
+      { value: '111', label: 'ローカルツール', detail: '画像から暗号化まで10カテゴリ収録' },
       { value: '0 B', label: '外部送信なし', detail: 'すべてブラウザメモリ上で処理' },
       { value: '¥0', label: '完全無料', detail: '課金・透かし・回数制限一切なし' },
       { value: '< 1秒', label: '即時スタート', detail: 'アカウント登録不要ですぐ利用可能' },
@@ -186,11 +186,11 @@ const LANDING_COPY: Record<Lang, LandingCopy> = {
     bentoDocsTitle: 'PDF・Office・開発ユーティリティ',
     bentoDocsDesc: 'PDF結合、Word変換、Excel閲覧、請求書作成、JSON整形、cURL変換をまとめて収録。',
     bandTitle: 'すぐに作業を始められます。',
-    bandMuted: '下のカタログから100種類のツールを選べます。',
+    bandMuted: '下のカタログから111種類のツールを選べます。',
     bandCta: '全カタログを表示',
   },
   ko: {
-    kicker: '100개 도구 · 서버 전송 0B · 회원가입 없음',
+    kicker: '111개 도구 · 서버 전송 0B · 회원가입 없음',
     headlinePrimary: '파일, 미디어, 코드를 하나의 공간에서.',
     headlineMuted: '브라우저에서 바로 실행됩니다.',
     ctaPrimary: '도구 둘러보기',
@@ -206,7 +206,7 @@ const LANDING_COPY: Record<Lang, LandingCopy> = {
     deckLocalStage: '브라우저 로컬 엔진',
     deckOutputStage: '0 B 업로드',
     stats: [
-      { value: '100', label: '로컬 유틸리티', detail: '이미지부터 암호화까지 10개 카테고리' },
+      { value: '111', label: '로컬 유틸리티', detail: '이미지부터 암호화까지 10개 카테고리' },
       { value: '0 B', label: '서버 업로드 없음', detail: '브라우저 메모리에서 직접 처리' },
       { value: '₩0', label: '평생 무료', detail: '구독, 제한, 워터마크 전혀 없음' },
       { value: '< 1초', label: '즉시 실행', detail: '로그인 없이 열자마자 바로 사용' },
@@ -224,11 +224,11 @@ const LANDING_COPY: Record<Lang, LandingCopy> = {
     bentoDocsTitle: '문서, 오피스 및 개발자 도구',
     bentoDocsDesc: 'PDF 병합, Word 변환, Excel 뷰어, 인보이스 생성, JSON 포매팅, cURL 변환 지원.',
     bandTitle: '모든 준비가 완료되었습니다.',
-    bandMuted: '아래 디렉토리에서 100개 도구를 바로 탐색하세요.',
+    bandMuted: '아래 디렉토리에서 111개 도구를 바로 탐색하세요.',
     bandCta: '전체 카탈로그 보기',
   },
   ar: {
-    kicker: '100 أداة · 0 بايت للخادم · بدون تسجيل',
+    kicker: '111 أداة · 0 بايت للخادم · بدون تسجيل',
     headlinePrimary: 'مساحة واحدة للملفات والوسائط والبرمجة.',
     headlineMuted: 'تعمل مباشرة في متصفحك.',
     ctaPrimary: 'تصفح الأدوات',
@@ -244,7 +244,7 @@ const LANDING_COPY: Record<Lang, LandingCopy> = {
     deckLocalStage: 'معالجة محلية بالمتصفح',
     deckOutputStage: '0 B للخادم',
     stats: [
-      { value: '100', label: 'أداة محلية', detail: 'في 10 فئات من الصور حتى التشفير' },
+      { value: '111', label: 'أداة محلية', detail: 'في 10 فئات من الصور حتى التشفير' },
       { value: '0 B', label: 'تُرسل للخادم', detail: 'تتم المعالجة داخل ذاكرة المتصفح' },
       { value: '0$', label: 'مجاني للأبد', detail: 'بدون اشتراكات أو علامات مائية' },
       { value: '< 1s', label: 'بدء فوري', detail: 'افتح الصفحة وابدأ العمل مباشرة' },
@@ -262,14 +262,14 @@ const LANDING_COPY: Record<Lang, LandingCopy> = {
     bentoDocsTitle: 'المستندات والأعمال وأدوات المطورين',
     bentoDocsDesc: 'دمج PDF، تحويل Word، عرض Excel، إنشاء الفواتير، تنسيق JSON، وتحويل cURL.',
     bandTitle: 'كل شيء جاهز على جهازك.',
-    bandMuted: 'استكشف الدليل الكامل الذي يضم 100 أداة أدناه.',
+    bandMuted: 'استكشف الدليل الكامل الذي يضم 111 أداة أدناه.',
     bandCta: 'استعراض الكتالوج الكامل',
   },
   zh: {
-    kicker: '100 款工具 · 0 字节上传 · 免注册使用',
+    kicker: '111 款工具 · 0 字节上传 · 免注册使用',
     headlinePrimary: '文件、媒体与代码，一站式工作台。',
     headlineMuted: '完全在浏览器本地运行。',
-    ctaPrimary: '浏览 100 款工具',
+    ctaPrimary: '浏览 111 款工具',
     ctaSearch: '快捷搜索',
     deckTitle: '常用快捷场景',
     deckHint: '切换分组并点击任意任务即可立即启动',
@@ -282,7 +282,7 @@ const LANDING_COPY: Record<Lang, LandingCopy> = {
     deckLocalStage: '浏览器本地引擎',
     deckOutputStage: '0 字节上传',
     stats: [
-      { value: '100', label: '款本地工具', detail: '覆盖图片、视频、文档与加密等 10 大类' },
+      { value: '111', label: '款本地工具', detail: '覆盖图片、视频、文档与加密等 10 大类' },
       { value: '0 B', label: '上传至服务器', detail: '所有文件仅在浏览器内存中处理' },
       { value: '¥0', label: '永久免费', detail: '无订阅付费、无次数限制、无水印' },
       { value: '< 1秒', label: '打开即用', detail: '无需注册或登录，零等待启动' },
@@ -300,14 +300,14 @@ const LANDING_COPY: Record<Lang, LandingCopy> = {
     bentoDocsTitle: '文档、办公与开发者套件',
     bentoDocsDesc: 'PDF 合并拆分、Word 转 PDF、Excel 查看、发票生成、JSON 格式化与 cURL 转换。',
     bandTitle: '一切均已在本地就绪。',
-    bandMuted: '向下探索完整的 100 款工具目录。',
+    bandMuted: '向下探索完整的 111 款工具目录。',
     bandCta: '查看全部工具目录',
   },
   fr: {
-    kicker: '100 outils · 0 octet envoyé · Sans inscription',
+    kicker: '111 outils · 0 octet envoyé · Sans inscription',
     headlinePrimary: 'Un seul espace pour fichiers, médias et code.',
     headlineMuted: 'Directement dans votre navigateur.',
-    ctaPrimary: 'Explorer les 100 outils',
+    ctaPrimary: 'Explorer les 111 outils',
     ctaSearch: 'Recherche rapide',
     deckTitle: 'Scénarios rapides',
     deckHint: 'Choisissez un onglet et cliquez sur un outil pour démarrer',
@@ -320,7 +320,7 @@ const LANDING_COPY: Record<Lang, LandingCopy> = {
     deckLocalStage: 'Moteur local navigateur',
     deckOutputStage: '0 octet envoyé',
     stats: [
-      { value: '100', label: 'outils locaux', detail: '10 catégories, de la photo au chiffrement AES' },
+      { value: '111', label: 'outils locaux', detail: '10 catégories, de la photo au chiffrement AES' },
       { value: '0 o', label: 'envoyé au serveur', detail: 'Traitement 100 % en mémoire navigateur' },
       { value: '0 €', label: 'gratuit à vie', detail: 'Aucun abonnement, aucune limite, aucun filigrane' },
       { value: '< 1s', label: 'démarrage instantané', detail: 'Ouvrez la page et travaillez sans compte' },
@@ -338,7 +338,7 @@ const LANDING_COPY: Record<Lang, LandingCopy> = {
     bentoDocsTitle: 'Documents, bureautique et code',
     bentoDocsDesc: 'Fusion PDF, Word vers PDF, lecteur Excel, factures, formatage JSON et conversion cURL.',
     bandTitle: 'Tout s’exécute sur votre appareil.',
-    bandMuted: 'Parcourez l’annuaire complet des 100 outils ci-dessous.',
+    bandMuted: 'Parcourez l’annuaire complet des 111 outils ci-dessous.',
     bandCta: 'Voir tout le catalogue',
   },
 };
@@ -415,12 +415,12 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
             <h1 className="font-display text-[32px] sm:text-[42px] xl:text-[46px] font-bold tracking-[-0.038em] leading-[1.06] text-balance text-[#131316] dark:text-[#F5F5F7]">
               {copy.headlinePrimary}{' '}
-              <span className="font-light text-[#8D8D95] dark:text-[#71717A] block sm:inline">
+              <span className="font-light text-[#4A4A55] dark:text-[#71717A] block sm:inline">
                 {copy.headlineMuted}
               </span>
             </h1>
 
-            <p className="text-sm sm:text-[15px] text-[#5F5F6A] dark:text-[#9A9AA4] leading-relaxed max-w-xl">
+            <p className="text-sm sm:text-[15px] text-[#3A3A44] dark:text-[#9A9AA4] leading-relaxed max-w-xl">
               {t('heroDesc')}
             </p>
           </div>
@@ -442,14 +442,14 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 onClick={onOpenPalette}
                 className="inline-flex items-center gap-2 px-4 h-11 text-[13px] font-medium text-[#131316] dark:text-[#F5F5F7] bg-white dark:bg-[#1F211F] border border-[#131316]/10 dark:border-white/12 hover:border-[#131316]/24 dark:hover:border-white/24 rounded-[13px] shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-colors duration-150 whitespace-nowrap shrink-0"
               >
-                <Search className="w-3.5 h-3.5 text-[#5F5F6A] dark:text-[#9A9AA4]" />
+                <Search className="w-3.5 h-3.5 text-[#3A3A44] dark:text-[#9A9AA4]" />
                 <span>{copy.ctaSearch}</span>
                 <kbd className="luma-kbd">⌘K</kbd>
               </button>
             </div>
 
             {/* Quiet Category Anchor Bar inside Hero */}
-            <div className="pt-3 border-t border-[#131316]/8 dark:border-white/8 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-[#5F5F6A] dark:text-[#9A9AA4]">
+            <div className="pt-3 border-t border-[#131316]/8 dark:border-white/8 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-[#3A3A44] dark:text-[#9A9AA4]">
               {(
                 [
                   { id: 'images', icon: ImageIcon },
@@ -618,7 +618,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             <div className="text-xs font-semibold text-[#4A6E16] dark:text-[#B8F25C]">
               {stat.label}
             </div>
-            <p className="text-xs text-[#5F5F6A] dark:text-[#9A9AA4] leading-snug">
+            <p className="text-xs text-[#3A3A44] dark:text-[#9A9AA4] leading-snug">
               {stat.detail}
             </p>
           </div>
@@ -654,7 +654,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             <h2 className="font-display text-xl sm:text-2xl font-bold tracking-[-0.03em] text-[#131316] dark:text-[#F5F5F7]">
               {copy.bentoRouterTitle}
             </h2>
-            <p className="text-xs sm:text-[13px] text-[#5F5F6A] dark:text-[#9A9AA4] leading-relaxed max-w-xl">
+            <p className="text-xs sm:text-[13px] text-[#3A3A44] dark:text-[#9A9AA4] leading-relaxed max-w-xl">
               {copy.bentoRouterDesc}
             </p>
           </div>
@@ -677,7 +677,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   <div className="w-8 h-8 rounded-full bg-[#F5F5F7] dark:bg-[#1F211F] flex items-center justify-center shrink-0 text-[#4A6E16] dark:text-[#B8F25C]">
                     <Upload className="w-4 h-4" />
                   </div>
-                  <p className="text-xs text-[#5F5F6A] dark:text-[#9A9AA4] leading-snug">
+                  <p className="text-xs text-[#3A3A44] dark:text-[#9A9AA4] leading-snug">
                     {copy.bentoDropPrompt}
                   </p>
                 </div>
@@ -691,7 +691,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               </div>
 
               <div className="flex flex-wrap items-center gap-1.5 text-xs">
-                <span className="text-[11px] text-[#5F5F6A] dark:text-[#9A9AA4] me-1">
+                <span className="text-[11px] text-[#3A3A44] dark:text-[#9A9AA4] me-1">
                   {copy.bentoFormatsLabel}
                 </span>
                 {(
@@ -724,14 +724,14 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   <span className="font-medium text-[#131316] dark:text-[#F5F5F7] truncate">
                     {routedFile.name}
                   </span>
-                  <span className="font-mono text-[11px] text-[#9A9AA4] tabular-nums shrink-0">
+                  <span className="font-mono text-[11px] text-[#52525E] tabular-nums shrink-0">
                     {routedFile.sizeLabel}
                   </span>
                 </div>
                 <button
                   type="button"
                   onClick={onResetRoutedFile}
-                  className="text-[11px] font-medium text-[#5F5F6A] hover:text-[#131316] dark:text-[#9A9AA4] dark:hover:text-[#F5F5F7] shrink-0"
+                  className="text-[11px] font-medium text-[#3A3A44] hover:text-[#131316] dark:text-[#9A9AA4] dark:hover:text-[#F5F5F7] shrink-0"
                 >
                   {copy.bentoReset}
                 </button>
@@ -750,7 +750,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                     >
                       <MIcon className="w-3.5 h-3.5 text-[#4A6E16] dark:text-[#B8F25C]" />
                       <span>{getToolText(def, lang).shortTitle}</span>
-                      <ArrowUpRight className="w-3.5 h-3.5 text-[#9A9AA4]" />
+                      <ArrowUpRight className="w-3.5 h-3.5 text-[#52525E]" />
                     </button>
                   );
                 })}
@@ -801,7 +801,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             <h2 className="font-display text-xl font-bold tracking-[-0.03em] text-[#131316] dark:text-[#F5F5F7]">
               {copy.bentoMediaTitle}
             </h2>
-            <p className="text-xs text-[#5F5F6A] dark:text-[#9A9AA4] leading-relaxed">
+            <p className="text-xs text-[#3A3A44] dark:text-[#9A9AA4] leading-relaxed">
               {copy.bentoMediaDesc}
             </p>
           </div>
@@ -840,7 +840,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               <h2 className="font-display text-xl font-bold tracking-[-0.03em] text-[#131316] dark:text-[#F5F5F7]">
                 {copy.bentoDocsTitle}
               </h2>
-              <p className="text-xs text-[#5F5F6A] dark:text-[#9A9AA4] leading-relaxed">
+              <p className="text-xs text-[#3A3A44] dark:text-[#9A9AA4] leading-relaxed">
                 {copy.bentoDocsDesc}
               </p>
             </div>
@@ -877,12 +877,12 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                       <p className="text-xs font-semibold text-[#131316] dark:text-[#F5F5F7] truncate group-hover:text-[#4A6E16] dark:group-hover:text-[#B8F25C]">
                         {loc.shortTitle}
                       </p>
-                      <p className="font-mono text-[10px] text-[#9A9AA4] truncate">
+                      <p className="font-mono text-[10px] text-[#52525E] truncate">
                         {getToolFormats(def, lang)}
                       </p>
                     </div>
                   </div>
-                  <ArrowUpRight className="w-3.5 h-3.5 text-[#9A9AA4] group-hover:text-[#131316] dark:group-hover:text-[#B8F25C] shrink-0" />
+                  <ArrowUpRight className="w-3.5 h-3.5 text-[#52525E] group-hover:text-[#131316] dark:group-hover:text-[#B8F25C] shrink-0" />
                 </button>
               );
             })}
@@ -901,7 +901,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             <h2 className="font-display text-xl sm:text-2xl font-bold tracking-[-0.03em] text-[#131316] dark:text-[#F5F5F7] text-balance">
               {t('founderSectionTitle')}
             </h2>
-            <p className="text-xs sm:text-[13px] text-[#5F5F6A] dark:text-[#9A9AA4] leading-relaxed max-w-xl">
+            <p className="text-xs sm:text-[13px] text-[#3A3A44] dark:text-[#9A9AA4] leading-relaxed max-w-xl">
               {t('founderSectionDesc')}
             </p>
           </div>
@@ -941,7 +941,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           <div className="min-w-0">
             <h2 className="font-display text-base sm:text-lg font-bold tracking-[-0.02em] text-[#131316] dark:text-[#F5F5F7]">
               {copy.bandTitle}{' '}
-              <span className="font-light text-[#5F5F6A] dark:text-[#9A9AA4]">{copy.bandMuted}</span>
+              <span className="font-light text-[#3A3A44] dark:text-[#9A9AA4]">{copy.bandMuted}</span>
             </h2>
           </div>
         </div>

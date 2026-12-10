@@ -242,7 +242,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
                   ? t('feedbackModalTitleSuggest')
                   : t('feedbackModalTitleFeedback')}
               </h2>
-              <p className="text-xs text-[#5F5F6A] dark:text-[#9A9AA4] mt-0.5">
+              <p className="text-xs text-[#3A3A44] dark:text-[#9A9AA4] mt-0.5">
                 {t('feedbackModalDesc')}
               </p>
             </div>
@@ -252,7 +252,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label={t('close')}
-            className="w-9 h-9 flex items-center justify-center text-[#5F5F6A] hover:text-[#131316] dark:text-[#9A9AA4] dark:hover:text-[#F5F5F7] hover:bg-[#F5F5F7] dark:hover:bg-[#1F211F] rounded-[10px] transition-colors duration-150 shrink-0"
+            className="w-9 h-9 flex items-center justify-center text-[#3A3A44] hover:text-[#131316] dark:text-[#9A9AA4] dark:hover:text-[#F5F5F7] hover:bg-[#F5F5F7] dark:hover:bg-[#1F211F] rounded-[10px] transition-colors duration-150 shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
@@ -270,7 +270,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
               className={`h-8.5 px-3 flex items-center justify-center gap-1.5 text-xs font-medium rounded-[9px] transition-colors duration-150 whitespace-nowrap ${
                 mode === 'suggest'
                   ? 'bg-white dark:bg-[#1F211F] text-[#131316] dark:text-[#B8F25C] shadow-[0_1px_2px_rgba(0,0,0,0.06)] font-semibold'
-                  : 'text-[#5F5F6A] dark:text-[#9A9AA4]'
+                  : 'text-[#3A3A44] dark:text-[#9A9AA4]'
               }`}
             >
               <Lightbulb className="w-3.5 h-3.5" />
@@ -285,7 +285,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
               className={`h-8.5 px-3 flex items-center justify-center gap-1.5 text-xs font-medium rounded-[9px] transition-colors duration-150 whitespace-nowrap ${
                 mode === 'feedback'
                   ? 'bg-white dark:bg-[#1F211F] text-[#131316] dark:text-[#B8F25C] shadow-[0_1px_2px_rgba(0,0,0,0.06)] font-semibold'
-                  : 'text-[#5F5F6A] dark:text-[#9A9AA4]'
+                  : 'text-[#3A3A44] dark:text-[#9A9AA4]'
               }`}
             >
               <MessageSquare className="w-3.5 h-3.5" />
@@ -310,7 +310,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
                   ? t('feedbackSubjectPlaceholderSuggest')
                   : t('feedbackSubjectPlaceholderFeedback')
               }
-              className="w-full h-10 px-3 text-sm sm:text-[13px] bg-[#F5F5F7] dark:bg-[#0E0F0E] border border-[#131316]/10 dark:border-white/10 rounded-[12px] text-[#131316] dark:text-[#F5F5F7] placeholder:text-[#9A9AA4] focus:outline-none focus:border-[#131316]/40 dark:focus:border-[#B8F25C]/60"
+              className="w-full h-10 px-3 text-sm sm:text-[13px] bg-[#F5F5F7] dark:bg-[#0E0F0E] border border-[#131316]/10 dark:border-white/10 rounded-[12px] text-[#131316] dark:text-[#F5F5F7] placeholder:text-[#52525E] focus:outline-none focus:border-[#131316]/40 dark:focus:border-[#B8F25C]/60"
             />
           </div>
 
@@ -327,7 +327,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               placeholder={t('feedbackMessagePlaceholder')}
-              className="w-full p-3 text-sm sm:text-[13px] bg-[#F5F5F7] dark:bg-[#0E0F0E] border border-[#131316]/10 dark:border-white/10 rounded-[12px] text-[#131316] dark:text-[#F5F5F7] placeholder:text-[#9A9AA4] resize-none focus:outline-none focus:border-[#131316]/40 dark:focus:border-[#B8F25C]/60"
+              className="w-full p-3 text-sm sm:text-[13px] bg-[#F5F5F7] dark:bg-[#0E0F0E] border border-[#131316]/10 dark:border-white/10 rounded-[12px] text-[#131316] dark:text-[#F5F5F7] placeholder:text-[#52525E] resize-none focus:outline-none focus:border-[#131316]/40 dark:focus:border-[#B8F25C]/60"
             />
           </div>
 
@@ -369,7 +369,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
           </div>
         </form>
 
-        <div className="px-5 py-3 border-t border-[#131316]/8 dark:border-white/8 bg-[#F5F5F7] dark:bg-[#161718] flex items-center justify-between gap-3 text-[11px] text-[#5F5F6A] dark:text-[#9A9AA4] shrink-0">
+        <div className="px-5 py-3 border-t border-[#131316]/8 dark:border-white/8 bg-[#F5F5F7] dark:bg-[#161718] flex items-center justify-between gap-3 text-[11px] text-[#3A3A44] dark:text-[#9A9AA4] shrink-0">
           <span className="font-mono truncate">
             {t('founderRole')} · {FOUNDER_EMAIL}
           </span>
@@ -445,7 +445,7 @@ export const DesktopSettingsModal: React.FC<DesktopSettingsModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label={t('close')}
-            className="w-8 h-8 flex items-center justify-center text-[#5F5F6A] hover:text-[#131316] dark:text-[#9A9AA4] dark:hover:text-[#F5F5F7] hover:bg-[#F5F5F7] dark:hover:bg-[#1F211F] rounded-[10px] transition-colors duration-150"
+            className="w-8 h-8 flex items-center justify-center text-[#3A3A44] hover:text-[#131316] dark:text-[#9A9AA4] dark:hover:text-[#F5F5F7] hover:bg-[#F5F5F7] dark:hover:bg-[#1F211F] rounded-[10px] transition-colors duration-150"
           >
             <X className="w-4 h-4" />
           </button>
@@ -454,7 +454,7 @@ export const DesktopSettingsModal: React.FC<DesktopSettingsModalProps> = ({
         <div className="p-5 space-y-4 overflow-y-auto thin-scrollbar">
           {/* Suggest Tool & Feedback CTA */}
           <div className="space-y-2">
-            <span className="block text-[11px] font-medium text-[#5F5F6A] dark:text-[#9A9AA4]">
+            <span className="block text-[11px] font-medium text-[#3A3A44] dark:text-[#9A9AA4]">
               {t('settingsFeedbackLabel')}
             </span>
             <div className="grid grid-cols-2 gap-2">
@@ -488,7 +488,7 @@ export const DesktopSettingsModal: React.FC<DesktopSettingsModalProps> = ({
 
           {/* Language */}
           <div className="space-y-2 pt-3 border-t border-[#131316]/8 dark:border-white/8">
-            <span className="text-[11px] font-medium text-[#5F5F6A] dark:text-[#9A9AA4] flex items-center gap-1.5">
+            <span className="text-[11px] font-medium text-[#3A3A44] dark:text-[#9A9AA4] flex items-center gap-1.5">
               <Globe className="w-3.5 h-3.5" />
               {t('languageLabel')}
             </span>
@@ -513,7 +513,7 @@ export const DesktopSettingsModal: React.FC<DesktopSettingsModalProps> = ({
 
           {/* Theme */}
           <div className="space-y-2 pt-3 border-t border-[#131316]/8 dark:border-white/8">
-            <span className="block text-[11px] font-medium text-[#5F5F6A] dark:text-[#9A9AA4]">
+            <span className="block text-[11px] font-medium text-[#3A3A44] dark:text-[#9A9AA4]">
               {t('themeLabel')}
             </span>
             <div className="grid grid-cols-2 gap-1 p-1 bg-[#F5F5F7] dark:bg-[#0E0F0E] border border-[#131316]/8 dark:border-white/8 rounded-[12px]">
@@ -523,7 +523,7 @@ export const DesktopSettingsModal: React.FC<DesktopSettingsModalProps> = ({
                 className={`h-8 flex items-center justify-center gap-2 text-xs font-medium rounded-[9px] transition-colors duration-150 ${
                   !dark
                     ? 'bg-white text-[#131316] shadow-[0_1px_2px_rgba(0,0,0,0.06)] border border-[#131316]/8'
-                    : 'text-[#5F5F6A] dark:text-[#9A9AA4]'
+                    : 'text-[#3A3A44] dark:text-[#9A9AA4]'
                 }`}
               >
                 <Sun className="w-3.5 h-3.5" />
@@ -535,7 +535,7 @@ export const DesktopSettingsModal: React.FC<DesktopSettingsModalProps> = ({
                 className={`h-8 flex items-center justify-center gap-2 text-xs font-medium rounded-[9px] transition-colors duration-150 ${
                   dark
                     ? 'bg-[#1F211F] text-[#F5F5F7] border border-white/12'
-                    : 'text-[#5F5F6A] dark:text-[#9A9AA4]'
+                    : 'text-[#3A3A44] dark:text-[#9A9AA4]'
                 }`}
               >
                 <Moon className="w-3.5 h-3.5" />
@@ -565,7 +565,7 @@ export const DesktopSettingsModal: React.FC<DesktopSettingsModalProps> = ({
               className="w-full h-9 px-3 flex items-center justify-between text-xs font-medium text-[#131316] dark:text-[#F5F5F7] bg-[#F5F5F7] dark:bg-[#1F211F] border border-[#131316]/8 dark:border-white/10 rounded-[12px] disabled:opacity-45 transition-colors duration-150"
             >
               <span>{t('clearHistoryLabel')}</span>
-              <span className="font-mono text-[#5F5F6A] dark:text-[#9A9AA4] tabular-nums">{recentCount}</span>
+              <span className="font-mono text-[#3A3A44] dark:text-[#9A9AA4] tabular-nums">{recentCount}</span>
             </button>
           </div>
 
@@ -579,7 +579,7 @@ export const DesktopSettingsModal: React.FC<DesktopSettingsModalProps> = ({
                   onOpenLegal('privacy');
                 }
               }}
-              className="h-9 px-3 flex items-center justify-center text-center text-[11px] font-medium text-[#5F5F6A] dark:text-[#9A9AA4] hover:text-[#131316] dark:hover:text-[#F5F5F7] bg-[#F5F5F7] dark:bg-[#1F211F] border border-[#131316]/8 dark:border-white/10 rounded-[11px] transition-colors truncate"
+              className="h-9 px-3 flex items-center justify-center text-center text-[11px] font-medium text-[#3A3A44] dark:text-[#9A9AA4] hover:text-[#131316] dark:hover:text-[#F5F5F7] bg-[#F5F5F7] dark:bg-[#1F211F] border border-[#131316]/8 dark:border-white/10 rounded-[11px] transition-colors truncate"
             >
               {t('privacyPolicy')}
             </a>
@@ -592,14 +592,14 @@ export const DesktopSettingsModal: React.FC<DesktopSettingsModalProps> = ({
                   onOpenLegal('terms');
                 }
               }}
-              className="h-9 px-3 flex items-center justify-center text-center text-[11px] font-medium text-[#5F5F6A] dark:text-[#9A9AA4] hover:text-[#131316] dark:hover:text-[#F5F5F7] bg-[#F5F5F7] dark:bg-[#1F211F] border border-[#131316]/8 dark:border-white/10 rounded-[11px] transition-colors truncate"
+              className="h-9 px-3 flex items-center justify-center text-center text-[11px] font-medium text-[#3A3A44] dark:text-[#9A9AA4] hover:text-[#131316] dark:hover:text-[#F5F5F7] bg-[#F5F5F7] dark:bg-[#1F211F] border border-[#131316]/8 dark:border-white/10 rounded-[11px] transition-colors truncate"
             >
               {t('termsOfUse')}
             </a>
           </div>
         </div>
 
-        <div className="px-5 py-3 border-t border-[#131316]/8 dark:border-white/8 bg-[#F5F5F7] dark:bg-[#161718] flex items-center justify-between gap-3 text-[11px] text-[#5F5F6A] dark:text-[#9A9AA4] shrink-0">
+        <div className="px-5 py-3 border-t border-[#131316]/8 dark:border-white/8 bg-[#F5F5F7] dark:bg-[#161718] flex items-center justify-between gap-3 text-[11px] text-[#3A3A44] dark:text-[#9A9AA4] shrink-0">
           <span>{t('brand')} · {t('founderRole')}</span>
           <kbd className="luma-kbd">ESC</kbd>
         </div>

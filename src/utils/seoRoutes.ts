@@ -258,4 +258,114 @@ export const SEO_TOOL_ALIASES: SeoRouteAlias[] = [
     enDescription:
       'Calculate net unit profit, contribution margin, marketplace commissions, taxes, ROI, and break-even volume free online.',
   },
+  {
+    path: 'pptx-to-pdf',
+    toolId: 'pptx-viewer',
+    title: 'Просмотр PowerPoint (.pptx) и конвертер в PDF / PNG — InTab',
+    description:
+      'Открывайте презентации PowerPoint (.pptx) со слайдами и заметками докладчика и сохраняйте в PDF или PNG прямо в браузере.',
+    enTitle: 'Free PowerPoint (.pptx) Viewer & PDF Exporter — InTab',
+    enDescription:
+      'Open PowerPoint (.pptx) presentations with slides and speaker notes and export cleanly to PDF or PNG in your browser.',
+  },
+  {
+    path: 'pdf-to-excel',
+    toolId: 'pdf-to-excel',
+    title: 'Извлечь таблицы из PDF в Excel (XLSX / CSV) бесплатно — InTab',
+    description:
+      'Автоматический разбор строк и столбцов из PDF-документов с экспортом в Excel (.xlsx) и CSV без загрузки на сервер.',
+    enTitle: 'Extract PDF Tables to Excel (XLSX / CSV) Free — InTab',
+    enDescription:
+      'Detect tabular rows and columns in PDF pages and export clean Excel (.xlsx) and CSV spreadsheets locally.',
+  },
+  {
+    path: 'fill-pdf-form',
+    toolId: 'pdf-form-fill',
+    title: 'Заполнить PDF форму онлайн бесплатно (AcroForm) — InTab',
+    description:
+      'Впишите данные в поля, чекбоксы и списки PDF-форм и закрепите результат (flatten) без отправки файлов на сервер.',
+    enTitle: 'Free Interactive PDF Form Filler & Flattener — InTab',
+    enDescription:
+      'Fill text fields, checkboxes, radio buttons, and dropdowns inside interactive PDF AcroForms and flatten locally.',
+  },
+  {
+    path: 'audio-converter',
+    toolId: 'audio-convert',
+    title: 'Конвертер аудио MP3, WAV, OGG, FLAC с изменением скорости — InTab',
+    description:
+      'Преобразование аудиоформатов с настройкой частоты дискретизации, моно/стерео, скорости и нормализации громкости.',
+    enTitle: 'Free Audio Converter (MP3, WAV, OGG, WebM) — InTab',
+    enDescription:
+      'Convert MP3, WAV, OGG, M4A, and FLAC audio locally with sample rate, mono/stereo, speed, and loudness controls.',
+  },
+  {
+    path: 'image-to-svg',
+    toolId: 'image-to-svg',
+    title: 'Конвертер PNG / JPG в векторный SVG (трассировка) — InTab',
+    description:
+      'Переводите растровые логотипы и иконки PNG или JPEG в чистый многоцветный или монохромный вектор SVG в браузере.',
+    enTitle: 'PNG & JPG to SVG Vectorizer (Image Tracer) — InTab',
+    enDescription:
+      'Trace raster logos, icons, and illustrations from PNG or JPEG into clean multi-color or monochrome SVG vectors.',
+  },
+  {
+    path: 'ssh-key-generator',
+    toolId: 'ssh-key-gen',
+    title: 'Генератор SSH-ключей (Ed25519 / ECDSA / RSA) онлайн — InTab',
+    description:
+      'Локальная генерация криптографических ключей OpenSSH .pub и PKCS#8 .pem в браузере через WebCrypto API.',
+    enTitle: 'SSH Key Pair Generator (Ed25519 / ECDSA / RSA) — InTab',
+    enDescription:
+      'Generate OpenSSH .pub and PKCS#8 .pem key pairs locally in browser memory using WebCrypto API with SHA-256 fingerprint.',
+  },
+  {
+    path: 'og-preview',
+    toolId: 'og-previewer',
+    title: 'Проверка OpenGraph превью для Telegram, X и Google — InTab',
+    description:
+      'Тестируйте вид ссылок и обложек 1200×630 в Telegram, X, Facebook и Google SERP и копируйте готовые мета-теги HTML.',
+    enTitle: 'OpenGraph, Telegram, X & Google SERP Previewer — InTab',
+    enDescription:
+      'Preview social link cards and 1200×630 OG banners across Telegram, X, Facebook, and Google SERP with ready HTML meta tags.',
+  },
+  {
+    path: 'epub-reader',
+    toolId: 'ebook-reader',
+    title: 'Читалка книг EPUB и FB2 с экспортом в TXT и PDF — InTab',
+    description:
+      'Открывайте электронные книги .epub и .fb2 в браузере с оглавлением, темами чтения и сохранением в TXT или PDF.',
+    enTitle: 'Free EPUB & FB2 E-Book Reader & PDF Converter — InTab',
+    enDescription:
+      'Open .epub and .fb2 e-books right in your browser with chapters, Paper/Sepia/Night themes, and export to PDF or TXT.',
+  },
+  {
+    path: 'chart-maker',
+    toolId: 'chart-maker',
+    title: 'Конструктор графиков и диаграмм (SVG / PNG) бесплатно — InTab',
+    description:
+      'Создавайте столбчатые, линейные и круговые диаграммы из таблицы или CSV и скачивайте чёткий вектор SVG или PNG 2×.',
+    enTitle: 'Online Chart & Diagram Maker (SVG / PNG Export) — InTab',
+    enDescription:
+      'Create bar, line, area, pie, and donut charts from table rows or pasted CSV and download crisp SVG or 2x PNG.',
+  },
+  {
+    path: 'batch-rename',
+    toolId: 'batch-rename',
+    title: 'Пакетное переименование файлов с выгрузкой в ZIP — InTab',
+    description:
+      'Массово добавляйте префиксы, нумерацию, замену по Regex и транслитерацию к десяткам файлов и скачивайте одним ZIP.',
+    enTitle: 'Batch File Renamer & ZIP Packager Free — InTab',
+    enDescription:
+      'Bulk rename photos and documents using prefixes, zero-padded counters, regex replace, and Cyrillic/URL slug rules into ZIP.',
+  },
+  {
+    path: 'font-preview',
+    toolId: 'font-inspector',
+    title: 'Просмотр шрифтов TTF, OTF, WOFF2 и генератор @font-face — InTab',
+    description:
+      'Тестируйте начертания, таблицу глифов и интервалы шрифта без установки в систему и копируйте готовый CSS @font-face.',
+    enTitle: 'Font Inspector & @font-face CSS Generator — InTab',
+    enDescription:
+      'Preview TTF, OTF, WOFF, and WOFF2 fonts in browser without OS installation, browse glyphs, and generate @font-face CSS.',
+  },
 ];
