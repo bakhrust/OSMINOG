@@ -76,7 +76,7 @@ export function applyPageSeo({
     langOverride: lang,
   });
 
-  let ogImageUrl = `${DEFAULT_APP_URL}/og-banner.jpg`;
+  let ogImageUrl = `${DEFAULT_APP_URL}/og-preview.jpg`;
   try {
     const u = new URL(origin);
     const isPrivateHost =
@@ -84,10 +84,10 @@ export function applyPageSeo({
       u.hostname === '127.0.0.1' ||
       u.hostname.startsWith('ais-dev-');
     if (!isPrivateHost && u.protocol === 'https:') {
-      ogImageUrl = `${u.origin}/og-banner.jpg`;
+      ogImageUrl = `${u.origin}/og-preview.jpg`;
     }
   } catch {
-    ogImageUrl = `${DEFAULT_APP_URL}/og-banner.jpg`;
+    ogImageUrl = `${DEFAULT_APP_URL}/og-preview.jpg`;
   }
 
   upsertMeta('name', 'robots', meta.robots);
@@ -100,6 +100,7 @@ export function applyPageSeo({
   upsertMeta('property', 'og:locale', meta.ogLocale);
   upsertMeta('property', 'og:site_name', 'InTab');
   upsertMeta('property', 'og:image', ogImageUrl);
+  upsertMeta('property', 'og:image:url', ogImageUrl);
   upsertMeta('property', 'og:image:secure_url', ogImageUrl);
   upsertMeta('property', 'og:image:type', 'image/jpeg');
   upsertMeta('property', 'og:image:width', '1200');

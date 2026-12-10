@@ -35,8 +35,7 @@ function isHtmlPageRequest(req: Request): boolean {
   if (req.method !== 'GET') return false;
   const reqPath = req.path || '/';
   if (
-    reqPath === '/og-banner.jpg' ||
-    reqPath === '/og-image.jpg' ||
+    reqPath === '/og-preview.jpg' ||
     reqPath.startsWith('/api/') ||
     reqPath.startsWith('/src/') ||
     reqPath.startsWith('/assets/') ||

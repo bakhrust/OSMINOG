@@ -754,36 +754,12 @@ export function injectSeoIntoHtml(
     );
   }
 
-  html = html
-    .replace(
-      /<meta\s+property="og:title"[\s\S]*?\/>/i,
-      `<meta property="og:title" content="${safeTitle}" />`
-    )
-    .replace(
-      /<meta\s+property="og:description"[\s\S]*?\/>/i,
-      `<meta property="og:description" content="${safeDesc}" />`
-    )
-    .replace(
-      /<meta\s+name="twitter:title"[\s\S]*?\/>/i,
-      `<meta name="twitter:title" content="${safeTitle}" />`
-    )
-    .replace(
-      /<meta\s+name="twitter:description"[\s\S]*?\/>/i,
-      `<meta name="twitter:description" content="${safeDesc}" />`
-    );
+  // Strip all existing OpenGraph, Twitter, and image_src tags and emit a clean canonical block
+  html = html.replace(/\s*<meta\s+(?:property|name)="og:[^"]*"[\s\S]*?\/>/gi, '');
+  html = html.replace(/\s*<meta\s+(?:property|name)="twitter:[^"]*"[\s\S]*?\/>/gi, '');
+  html = html.replace(/\s*<link\s+rel="image_src"[^>]*\/?>/gi, '');
 
-  // Upsert og:url, og:locale, og:image, and twitter:image cleanly
-  html = html.replace(/\s*<meta\s+property="og:url"[^>]*\/?>/gi, '');
-  html = html.replace(/\s*<meta\s+property="og:locale"[^>]*\/?>/gi, '');
-  html = html.replace(/\s*<meta\s+property="og:image"[^>]*\/?>/gi, '');
-  html = html.replace(/\s*<meta\s+property="og:image:secure_url"[^>]*\/?>/gi, '');
-  html = html.replace(/\s*<meta\s+property="og:image:type"[^>]*\/?>/gi, '');
-  html = html.replace(/\s*<meta\s+property="og:image:width"[^>]*\/?>/gi, '');
-  html = html.replace(/\s*<meta\s+property="og:image:height"[^>]*\/?>/gi, '');
-  html = html.replace(/\s*<meta\s+property="og:image:alt"[^>]*\/?>/gi, '');
-  html = html.replace(/\s*<meta\s+name="twitter:image"[^>]*\/?>/gi, '');
-  html = html.replace(/\s*<meta\s+name="twitter:image:alt"[^>]*\/?>/gi, '');
-  let ogImageUrl = `${DEFAULT_APP_URL}/og-banner.jpg`;
+  let ogImageUrl = `${DEFAULT_APP_URL}/og-preview.jpg`;
   try {
     const u = new URL(meta.canonicalUrl);
     const isPrivateHost =
@@ -791,16 +767,47 @@ export function injectSeoIntoHtml(
       u.hostname === '127.0.0.1' ||
       u.hostname.startsWith('ais-dev-');
     if (!isPrivateHost && u.protocol === 'https:') {
-      ogImageUrl = `${u.origin}/og-banner.jpg`;
+      ogImageUrl = `${u.origin}/og-preview.jpg`;
     }
   } catch {
-    ogImageUrl = `${DEFAULT_APP_URL}/og-banner.jpg`;
+    ogImageUrl = `${DEFAULT_APP_URL}/og-preview.jpg`;
   }
-  const safeImgAlt = escapeHtml(meta.title);
-  html = html.replace(
-    /(<meta\s+property="og:site_name"[^>]*\/?>)/i,
-    `$1\n    <meta property="og:url" content="${safeUrl}" />\n    <meta property="og:locale" content="${safeLocale}" />\n    <meta property="og:image" content="${ogImageUrl}" />\n    <meta property="og:image:secure_url" content="${ogImageUrl}" />\n    <meta property="og:image:type" content="image/jpeg" />\n    <meta property="og:image:width" content="1200" />\n    <meta property="og:image:height" content="630" />\n    <meta property="og:image:alt" content="${safeImgAlt}" />\n    <meta name="twitter:image" content="${ogImageUrl}" />\n    <meta name="twitter:image:alt" content="${safeImgAlt}" />`
-  );
+
+  const socialTags = [
+    `<meta property="og:type" content="website" />`,
+    `<meta property="og:site_name" content="InTab" />`,
+    `<meta property="og:url" content="${safeUrl}" />`,
+    `<meta property="og:locale" content="${safeLocale}" />`,
+    `<meta property="og:title" content="${safeTitle}" />`,
+    `<meta property="og:description" content="${safeDesc}" />`,
+    `<meta property="og:image" content="${ogImageUrl}" />`,
+    `<meta property="og:image:url" content="${ogImageUrl}" />`,
+    `<meta property="og:image:secure_url" content="${ogImageUrl}" />`,
+    `<meta property="og:image:type" content="image/jpeg" />`,
+    `<meta property="og:image:width" content="1200" />`,
+    `<meta property="og:image:height" content="630" />`,
+    `<meta property="og:image:alt" content="${safeTitle}" />`,
+    `<meta name="twitter:card" content="summary_large_image" />`,
+    `<meta name="twitter:title" content="${safeTitle}" />`,
+    `<meta name="twitter:description" content="${safeDesc}" />`,
+    `<meta name="twitter:image" content="${ogImageUrl}" />`,
+    `<meta name="twitter:image:alt" content="${safeTitle}" />`,
+    `<link rel="image_src" href="${ogImageUrl}" />`,
+  ].join('\n    ');
+
+  if (/<link\s+rel="alternate"\s+hreflang=/i.test(html)) {
+    html = html.replace(
+      /(<link\s+rel="alternate"\s+hreflang="fr"[^>]*\/?>)/i,
+      `$1\n    ${socialTags}`
+    );
+  } else if (/<link\s+rel="canonical"[^>]*\/?>/i.test(html)) {
+    html = html.replace(
+      /(<link\s+rel="canonical"[^>]*\/?>)/i,
+      `$1\n    ${socialTags}`
+    );
+  } else {
+    html = html.replace('</head>', `    ${socialTags}\n  </head>`);
+  }
 
   if (safeLd) {
     if (/<script id="intab-ld-json" type="application\/ld\+json">[\s\S]*?<\/script>/i.test(html)) {
