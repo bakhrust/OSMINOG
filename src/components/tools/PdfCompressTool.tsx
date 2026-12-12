@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import * as pdfjsLib from 'pdfjs-dist';
 import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import { PDFDocument } from 'pdf-lib';
-import { Download, FileText, Minimize2, RotateCcw } from 'lucide-react';
+import { Download, FileText, Minimize2, RotateCcw, SplitSquareHorizontal } from 'lucide-react';
 import { DropZone } from '../DropZone';
 import { downloadBlob, formatBytes, formatSavingPercent } from '../../utils/format';
 import { useLang } from '../../utils/langContext';
@@ -37,7 +37,29 @@ export const PdfCompressTool: React.FC = () => {
   const [totalPages, setTotalPages] = useState(0);
   const [busy, setBusy] = useState(false);
   const [resultBlob, setResultBlob] = useState<Blob | null>(null);
+  const [beforeUrl, setBeforeUrl] = useState<string | null>(null);
+  const [afterUrl, setAfterUrl] = useState<string | null>(null);
+  const [splitPos, setSplitPos] = useState(50);
   const [error, setError] = useState('');
+  const previewUrlsRef = useRef<{ before: string | null; after: string | null }>({
+    before: null,
+    after: null,
+  });
+
+  const revokePreviews = () => {
+    if (previewUrlsRef.current.before) URL.revokeObjectURL(previewUrlsRef.current.before);
+    if (previewUrlsRef.current.after) URL.revokeObjectURL(previewUrlsRef.current.after);
+    previewUrlsRef.current = { before: null, after: null };
+    setBeforeUrl(null);
+    setAfterUrl(null);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (previewUrlsRef.current.before) URL.revokeObjectURL(previewUrlsRef.current.before);
+      if (previewUrlsRef.current.after) URL.revokeObjectURL(previewUrlsRef.current.after);
+    };
+  }, []);
 
   const applyPreset = (id: PresetId) => {
     setSavedPreset({
@@ -53,17 +75,35 @@ export const PdfCompressTool: React.FC = () => {
     setError('');
     setProgress(0);
     setResultBlob(null);
+    revokePreviews();
     try {
       const data = new Uint8Array(await f.arrayBuffer());
       const srcDoc = await pdfjsLib.getDocument({ data }).promise;
       setTotalPages(srcDoc.numPages);
 
       const outDoc = await PDFDocument.create();
+      let nextBeforeUrl: string | null = null;
+      let nextAfterUrl: string | null = null;
 
       for (let p = 1; p <= srcDoc.numPages; p += 1) {
         const page = await srcDoc.getPage(p);
         const baseViewport = page.getViewport({ scale: 1 });
         const renderViewport = page.getViewport({ scale: scaleVal });
+
+        if (p === 1) {
+          const origViewport = page.getViewport({ scale: Math.max(1.8, scaleVal) });
+          const origCanvas = document.createElement('canvas');
+          origCanvas.width = Math.max(1, Math.ceil(origViewport.width));
+          origCanvas.height = Math.max(1, Math.ceil(origViewport.height));
+          const origCtx = origCanvas.getContext('2d');
+          if (origCtx) {
+            origCtx.fillStyle = '#FFFFFF';
+            origCtx.fillRect(0, 0, origCanvas.width, origCanvas.height);
+            await page.render({ canvasContext: origCtx, viewport: origViewport, canvas: origCanvas }).promise;
+            const pngBlob = await new Promise<Blob | null>((res) => origCanvas.toBlob(res, 'image/png'));
+            if (pngBlob) nextBeforeUrl = URL.createObjectURL(pngBlob);
+          }
+        }
 
         const canvas = document.createElement('canvas');
         canvas.width = Math.max(1, Math.ceil(renderViewport.width));
@@ -80,6 +120,10 @@ export const PdfCompressTool: React.FC = () => {
         );
         if (!jpgBlob) continue;
 
+        if (p === 1) {
+          nextAfterUrl = URL.createObjectURL(jpgBlob);
+        }
+
         const jpgBytes = await jpgBlob.arrayBuffer();
         const embedded = await outDoc.embedJpg(jpgBytes);
         const outPage = outDoc.addPage([baseViewport.width, baseViewport.height]);
@@ -94,6 +138,9 @@ export const PdfCompressTool: React.FC = () => {
 
       const outBytes = await outDoc.save({ useObjectStreams: true });
       const blob = new Blob([new Uint8Array(outBytes)], { type: 'application/pdf' });
+      previewUrlsRef.current = { before: nextBeforeUrl, after: nextAfterUrl };
+      setBeforeUrl(nextBeforeUrl);
+      setAfterUrl(nextAfterUrl);
       setResultBlob(blob);
     } catch {
       setError('Не удалось сжать PDF. Возможно, документ защищён паролем или повреждён.');
@@ -176,6 +223,7 @@ export const PdfCompressTool: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => {
+                    revokePreviews();
                     setFile(null);
                     setResultBlob(null);
                     setError('');
@@ -255,38 +303,92 @@ export const PdfCompressTool: React.FC = () => {
           </div>
 
           {resultBlob && (
-            <div className="p-4 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-[#FCFCFD] dark:bg-[#16181E] flex flex-wrap items-center justify-between gap-4">
-              <div className="flex items-center gap-6 text-xs tabular-nums">
-                <div>
-                  <span className="text-zinc-500 block">{tx('Было')}</span>
-                  <span className="font-mono font-semibold text-sm text-zinc-900 dark:text-zinc-100">
-                    {formatBytes(file.size)}
-                  </span>
+            <>
+              <div className="p-4 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-[#FCFCFD] dark:bg-[#16181E] flex flex-wrap items-center justify-between gap-4">
+                <div className="flex items-center gap-6 text-xs tabular-nums">
+                  <div>
+                    <span className="text-zinc-500 block">{tx('Было')}</span>
+                    <span className="font-mono font-semibold text-sm text-zinc-900 dark:text-zinc-100">
+                      {formatBytes(file.size)}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-zinc-500 block">{tx('Стало')}</span>
+                    <span className="font-mono font-semibold text-sm text-emerald-600 dark:text-emerald-400">
+                      {formatBytes(resultBlob.size)}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-zinc-500 block">{tx('Изменение')}</span>
+                    <span className="font-mono font-semibold text-sm text-zinc-900 dark:text-zinc-100">
+                      {formatSavingPercent(file.size, resultBlob.size)}
+                    </span>
+                  </div>
                 </div>
-                <div>
-                  <span className="text-zinc-500 block">{tx('Стало')}</span>
-                  <span className="font-mono font-semibold text-sm text-emerald-600 dark:text-emerald-400">
-                    {formatBytes(resultBlob.size)}
-                  </span>
-                </div>
-                <div>
-                  <span className="text-zinc-500 block">{tx('Изменение')}</span>
-                  <span className="font-mono font-semibold text-sm text-zinc-900 dark:text-zinc-100">
-                    {formatSavingPercent(file.size, resultBlob.size)}
-                  </span>
-                </div>
+
+                {resultBlob.size >= file.size ? (
+                  <p className="text-xs text-amber-600 dark:text-amber-400">
+                    {tx('Файл уже хорошо сжат (внутри в основном векторный текст). Попробуйте «Сильное сжатие».')}
+                  </p>
+                ) : (
+                  <p className="text-xs text-emerald-600 dark:text-emerald-400 font-medium">
+                    {tx('Готово! Итоговый PDF меньше исходного на')} {formatBytes(file.size - resultBlob.size)}.
+                  </p>
+                )}
               </div>
 
-              {resultBlob.size >= file.size ? (
-                <p className="text-xs text-amber-600 dark:text-amber-400">
-                  {tx('Файл уже хорошо сжат (внутри в основном векторный текст). Попробуйте «Сильное сжатие».')}
-                </p>
-              ) : (
-                <p className="text-xs text-emerald-600 dark:text-emerald-400 font-medium">
-                  {tx('Готово! Итоговый PDF меньше исходного на')} {formatBytes(file.size - resultBlob.size)}.
-                </p>
+              {beforeUrl && afterUrl && (
+                <div className="p-4 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-[#FCFCFD] dark:bg-[#16181E] space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+                      <SplitSquareHorizontal className="w-3.5 h-3.5 text-[#1D4ED8] dark:text-[#B8F25C]" />
+                      {tx('Сравнение До / После')}
+                    </span>
+                    <span className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400">
+                      {tx('Страница 1 · Перетаскивайте ползунок')}
+                    </span>
+                  </div>
+
+                  <div className="relative w-full h-72 sm:h-80 rounded-lg overflow-hidden border border-zinc-200 dark:border-zinc-800 bg-white select-none">
+                    <img
+                      src={afterUrl}
+                      alt={tx('После сжатия')}
+                      className="absolute inset-0 w-full h-full object-contain"
+                    />
+                    <div
+                      className="absolute inset-0 overflow-hidden"
+                      style={{ clipPath: `inset(0 ${100 - splitPos}% 0 0)` }}
+                    >
+                      <img
+                        src={beforeUrl}
+                        alt={tx('Оригинал')}
+                        className="w-full h-full object-contain"
+                      />
+                    </div>
+                    <div
+                      className="absolute top-0 bottom-0 w-0.5 bg-[#1D4ED8] dark:bg-[#B8F25C]"
+                      style={{ left: `${splitPos}%` }}
+                    />
+                    <div className="absolute bottom-2 left-2 px-2 py-0.5 text-[11px] font-medium bg-black/75 text-white rounded">
+                      {tx('Оригинал')}
+                    </div>
+                    <div className="absolute bottom-2 right-2 px-2 py-0.5 text-[11px] font-medium bg-black/75 text-white rounded">
+                      {tx('Сжато')}
+                    </div>
+                  </div>
+
+                  <input
+                    type="range"
+                    min={0}
+                    max={100}
+                    value={splitPos}
+                    onChange={(e) => setSplitPos(Number(e.target.value))}
+                    aria-label={tx('Ползунок сравнения')}
+                    className="w-full accent-[#1D4ED8] dark:accent-[#B8F25C] cursor-pointer"
+                  />
+                </div>
               )}
-            </div>
+            </>
           )}
         </>
       )}

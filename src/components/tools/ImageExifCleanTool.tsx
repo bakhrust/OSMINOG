@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Download, ShieldCheck } from 'lucide-react';
+import JSZip from 'jszip';
+import { Archive, Download, ShieldCheck, Trash2 } from 'lucide-react';
 import { DropZone } from '../DropZone';
 import { downloadBlob, formatBytes } from '../../utils/format';
 import { useLang } from '../../utils/langContext';
@@ -59,6 +60,21 @@ export const ImageExifCleanTool: React.FC = () => {
     setResults((prev) => [...prev, ...out]);
   };
 
+  const downloadAllZip = async () => {
+    if (results.length === 0) return;
+    const zip = new JSZip();
+    results.forEach((item, idx) => {
+      zip.file(`${idx + 1}_clean_${item.name}`, item.cleanBlob);
+    });
+    const zipBlob = await zip.generateAsync({ type: 'blob' });
+    downloadBlob(zipBlob, 'intab-clean-photos.zip');
+  };
+
+  const clearAll = () => {
+    results.forEach((item) => URL.revokeObjectURL(item.previewUrl));
+    setResults([]);
+  };
+
   return (
     <div className="space-y-6">
       <DropZone
@@ -72,6 +88,32 @@ export const ImageExifCleanTool: React.FC = () => {
 
       {results.length > 0 && (
         <div className="bg-[#FCFCFD] dark:bg-[#16181E] border border-zinc-200 dark:border-zinc-800 rounded-[10px] overflow-hidden divide-y divide-zinc-100 dark:divide-zinc-800">
+          <div className="px-4 py-3 flex flex-wrap items-center justify-between gap-3 bg-zinc-50/70 dark:bg-zinc-900/40">
+            <span className="text-xs text-zinc-600 dark:text-zinc-400 tabular-nums">
+              {tx('Файлов:')} <strong className="text-zinc-900 dark:text-zinc-100">{results.length}</strong>
+            </span>
+            <div className="flex items-center gap-2">
+              {results.length > 1 && (
+                <button
+                  type="button"
+                  onClick={() => void downloadAllZip()}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-zinc-950 hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 rounded-lg transition-colors whitespace-nowrap"
+                >
+                  <Archive className="w-3.5 h-3.5" />
+                  <span>{tx('Скачать всё (ZIP)')}</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={clearAll}
+                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 rounded-lg transition-colors"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                <span>{tx('Очистить всё')}</span>
+              </button>
+            </div>
+          </div>
+
           {results.map((item, idx) => (
             <div key={`${item.name}-${idx}`} className="p-4 flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-center gap-3.5 min-w-0">

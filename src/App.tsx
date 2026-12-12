@@ -12,6 +12,7 @@ import {
   Archive,
   ArrowLeft,
   ArrowLeftRight,
+  ArrowUp,
   ArrowUpDown,
   ArrowUpRight,
   AudioLines,
@@ -30,6 +31,7 @@ import {
   CaseSensitive,
   Check,
   ChevronDown,
+  ChevronLeft,
   ChevronRight,
   Clapperboard,
   Clock,
@@ -39,6 +41,7 @@ import {
   Crop,
   Database,
   Dices,
+  Download,
   Eraser,
   Eye,
   EyeOff,
@@ -65,10 +68,12 @@ import {
   Image as ImageIcon,
   Images,
   KeyRound,
+  Keyboard,
   Layers,
   LayoutGrid,
   Link2,
   List,
+  Loader2,
   Lock,
   Mail,
   Maximize2,
@@ -81,8 +86,13 @@ import {
   Palette,
   PanelLeftClose,
   PanelLeftOpen,
+  PanelTopClose,
+  PanelTopOpen,
   PenTool,
   Percent,
+  Pin,
+  PinOff,
+  Plus,
   Presentation,
   QrCode,
   Quote,
@@ -99,6 +109,7 @@ import {
   Send,
   Settings,
   Shapes,
+  Share2,
   ShieldAlert,
   ShieldCheck,
   ShieldOff,
@@ -110,6 +121,7 @@ import {
   Sun,
   Table2,
   Timer,
+  Trash2,
   TrendingUp,
   Type,
   Upload,
@@ -120,12 +132,16 @@ import {
 } from 'lucide-react';
 import { ToolCategory, ToolDefinition, ToolId, TOOLS, getToolFormats, getToolText } from './types/tools';
 
-import { CommandPalette } from './components/CommandPalette';
+import JSZip from 'jszip';
+import { CommandPalette, CommandPaletteAction } from './components/CommandPalette';
 import { DonateModal } from './components/DonateModal';
+import { KeyboardShortcutsModal } from './components/KeyboardShortcutsModal';
 import { LandingPage } from './components/LandingPage';
 import { MobileServicesMenu } from './components/MobileServicesMenu';
 import { MobileRecentSheet, MobileSettingsSheet } from './components/MobileSheets';
+import { PipelineId } from './components/WorkflowPipelines';
 import { SupportPopupModal } from './components/SupportPopupModal';
+import { ToolShareModal } from './components/ToolShareModal';
 import {
   DesktopSettingsModal,
   FeedbackModal,
@@ -146,13 +162,18 @@ import {
 } from './components/PWAInstallButton';
 import {
   clearLastOutput,
+  clearSessionOutputs,
+  consumePendingHandoffFiles,
   dispatchPasteFiles,
   setPendingHandoffFiles,
   setPendingHandoffText,
   subscribeLastOutput,
+  subscribeSessionOutputs,
   ToolOutputRecord,
 } from './utils/fileHandoff';
 import { inferTextFileFromClipboard, matchToolsForFile } from './utils/fileMatch';
+import { downloadBlob } from './utils/format';
+import { matchesToolSearch } from './utils/smartSearch';
 import { preloadTool, TOOL_IMPORTERS } from './utils/toolLoaders';
 
 function lazyTool<K extends string>(
@@ -494,12 +515,75 @@ const TOOL_ICONS: Record<ToolId, IconComponent> = {
 };
 
 const RECENT_KEY = '5par_recent_tools';
+const OPEN_TABS_KEY = 'intab_open_tabs_v1';
+const PINNED_TABS_KEY = 'intab_pinned_tabs_v1';
 const THEME_KEY = '5par_theme';
 const SHOW_RECENT_KEY = '5par_show_recent';
 const SIDEBAR_COLLAPSED_KEY = 'osminog_sidebar_collapsed';
 const CATALOG_VIEW_KEY = 'osminog_catalog_view';
+const COMPACT_HEADER_KEY = 'intab_compact_tool_header';
 const SUPPORT_POPUP_SEEN_KEY = 'intab_support_popup_seen_at';
 const SUPPORT_POPUP_COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000;
+
+const PRESET_KEY_TO_TOOL: Record<string, ToolId> = {
+  intab_preset_v1_image_compress: 'image-compress',
+  intab_preset_v1_image_convert: 'image-convert',
+  intab_preset_v1_image_resize: 'image-resize',
+  intab_preset_v1_image_watermark: 'image-watermark',
+  intab_preset_v1_pdf_compress: 'pdf-compress',
+  intab_preset_v1_pdf_numbers: 'pdf-numbers',
+};
+
+function readSavedPresetTools(): ToolId[] {
+  if (typeof window === 'undefined') return [];
+  const found: ToolId[] = [];
+  try {
+    Object.entries(PRESET_KEY_TO_TOOL).forEach(([storageKey, toolId]) => {
+      if (localStorage.getItem(storageKey) !== null) {
+        found.push(toolId);
+      }
+    });
+  } catch {
+    // ignore storage errors
+  }
+  return found;
+}
+
+const FORMAT_FILTERS = [
+  {
+    id: 'pdf',
+    label: 'PDF',
+    tokens: ['pdf'],
+  },
+  {
+    id: 'image',
+    label: 'PNG · JPG · SVG',
+    tokens: ['png', 'jpg', 'jpeg', 'webp', 'heic', 'svg', 'ico', 'avif', 'gif'],
+  },
+  {
+    id: 'office',
+    label: 'DOCX · XLSX · PPTX',
+    tokens: ['docx', 'xlsx', 'xls', 'pptx', 'csv', 'tsv', 'epub', 'fb2', 'ods'],
+  },
+  {
+    id: 'media',
+    label: 'MP4 · MP3 · WAV',
+    tokens: ['mp4', 'webm', 'mov', 'mp3', 'wav', 'm4a', 'ogg', 'flac', 'srt', 'vtt'],
+  },
+  {
+    id: 'dev',
+    label: 'JSON · SQL · YAML',
+    tokens: ['json', 'sql', 'yaml', 'yml', 'toml', 'xml', 'jwt', 'regex', 'cron', 'base64', 'sha', 'ssh', 'zip', 'markdown', 'md', 'curl', 'css', 'html'],
+  },
+] as const;
+
+function matchesToolFormat(tool: ToolDefinition, formatId: string | null): boolean {
+  if (!formatId) return true;
+  const def = FORMAT_FILTERS.find((f) => f.id === formatId);
+  if (!def) return true;
+  const hay = `${tool.formats} ${tool.id} ${tool.keywords.join(' ')}`.toLowerCase();
+  return def.tokens.some((tok) => hay.includes(tok));
+}
 
 type MobileSheet = 'none' | 'services' | 'recent' | 'settings';
 type CatalogFilter = 'all' | 'favorites' | ToolCategory;
@@ -511,14 +595,63 @@ export default function App() {
     []
   );
   const [activeTool, setActiveTool] = useState<ToolId | null>(initialRoute.toolId);
+  const [pinnedTabs, setPinnedTabs] = useState<ToolId[]>(() => {
+    try {
+      const raw = localStorage.getItem(PINNED_TABS_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as ToolId[];
+        return Array.isArray(parsed)
+          ? parsed.filter((id) => TOOLS.some((tool) => tool.id === id))
+          : [];
+      }
+    } catch {
+      // ignore storage errors
+    }
+    return [];
+  });
+  const [openTabs, setOpenTabs] = useState<ToolId[]>(() => {
+    let savedTabs: ToolId[] = [];
+    try {
+      const raw = localStorage.getItem(OPEN_TABS_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as ToolId[];
+        savedTabs = Array.isArray(parsed)
+          ? parsed.filter((id) => TOOLS.some((tool) => tool.id === id)).slice(0, 6)
+          : [];
+      }
+      const rawPinned = localStorage.getItem(PINNED_TABS_KEY);
+      if (rawPinned) {
+        const parsedPinned = JSON.parse(rawPinned) as ToolId[];
+        if (Array.isArray(parsedPinned)) {
+          parsedPinned.forEach((pId) => {
+            if (TOOLS.some((t) => t.id === pId) && !savedTabs.includes(pId)) {
+              savedTabs.unshift(pId);
+            }
+          });
+        }
+      }
+    } catch {
+      savedTabs = [];
+    }
+    if (initialRoute.toolId && !savedTabs.includes(initialRoute.toolId)) {
+      return [...savedTabs, initialRoute.toolId].slice(-8);
+    }
+    return savedTabs;
+  });
   const [isStatsRoute, setIsStatsRoute] = useState<boolean>(initialRoute.isStats);
   const [legalPage, setLegalPage] = useState<LegalPageKind | null>(initialRoute.legalPage);
   const [categoryFilter, setCategoryFilter] = useState<CatalogFilter>(initialRoute.category);
+  const [visibleCatalogCat, setVisibleCatalogCat] = useState<ToolCategory | null>(null);
   const [currentPath, setCurrentPath] = useState<string>(window.location.pathname || '/');
   const [searchQuery, setSearchQuery] = useState('');
+  const [formatFilter, setFormatFilter] = useState<string | null>(null);
   const [sidebarFilter, setSidebarFilter] = useState('');
+  const [savedPresetTools, setSavedPresetTools] = useState<ToolId[]>(() => readSavedPresetTools());
+  const [siblingMenuOpen, setSiblingMenuOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [donateOpen, setDonateOpen] = useState(false);
+  const [toolShareOpen, setToolShareOpen] = useState(false);
   const [desktopSettingsOpen, setDesktopSettingsOpen] = useState(false);
   const [feedbackModalMode, setFeedbackModalMode] = useState<FeedbackMode | null>(null);
   const [supportPopupOpen, setSupportPopupOpen] = useState(false);
@@ -537,6 +670,7 @@ export default function App() {
   const [langMenuOpen, setLangMenuOpen] = useState(false);
   const [mobileSheet, setMobileSheet] = useState<MobileSheet>('none');
   const [isDraggingFile, setIsDraggingFile] = useState(false);
+  const [globalFileDrag, setGlobalFileDrag] = useState(false);
   const [routedFile, setRoutedFile] = useState<{
     name: string;
     sizeLabel: string;
@@ -545,13 +679,34 @@ export default function App() {
     file?: File;
   } | null>(null);
   const [lastOutput, setLastOutput] = useState<ToolOutputRecord | null>(null);
+  const [sessionOutputs, setSessionOutputs] = useState<ToolOutputRecord[]>([]);
+  const [sessionTrayOpen, setSessionTrayOpen] = useState(false);
+  const [sessionZipBusy, setSessionZipBusy] = useState(false);
+  const [collapsedCatPopover, setCollapsedCatPopover] = useState<ToolCategory | null>(null);
+  const [showBackToTop, setShowBackToTop] = useState(false);
+  const [collapsedCatalogCats, setCollapsedCatalogCats] = useState<Partial<Record<ToolCategory, boolean>>>(() => {
+    if (typeof window !== 'undefined' && window.innerWidth < 640) {
+      const initialCollapsed: Partial<Record<ToolCategory, boolean>> = {};
+      CATEGORY_ORDER.slice(2).forEach((cat) => {
+        initialCollapsed[cat] = true;
+      });
+      return initialCollapsed;
+    }
+    return {};
+  });
   const [pasteToast, setPasteToast] = useState<{
     title: string;
     file?: File;
     matchedIds?: ToolId[];
   } | null>(null);
   const routerFileInputRef = useRef<HTMLInputElement>(null);
+  const catalogSearchRef = useRef<HTMLInputElement>(null);
   const langMenuRef = useRef<HTMLDivElement>(null);
+  const siblingMenuRef = useRef<HTMLDivElement>(null);
+  const collapsedPopoverRef = useRef<HTMLDivElement>(null);
+  const siblingStripRef = useRef<HTMLDivElement>(null);
+  const catalogCatStripRef = useRef<HTMLDivElement>(null);
+  const globalDragCounterRef = useRef(0);
 
   const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
     try {
@@ -566,6 +721,14 @@ export default function App() {
       return localStorage.getItem(CATALOG_VIEW_KEY) === 'list' ? 'list' : 'grid';
     } catch {
       return 'grid';
+    }
+  });
+
+  const [compactToolHeader, setCompactToolHeader] = useState(() => {
+    try {
+      return localStorage.getItem(COMPACT_HEADER_KEY) === 'true';
+    } catch {
+      return false;
     }
   });
 
@@ -730,18 +893,250 @@ export default function App() {
     }
   }, [catalogView]);
 
+  useEffect(() => {
+    try {
+      localStorage.setItem(OPEN_TABS_KEY, JSON.stringify(openTabs));
+    } catch {
+      // ignore storage errors
+    }
+  }, [openTabs]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(PINNED_TABS_KEY, JSON.stringify(pinnedTabs));
+    } catch {
+      // ignore storage errors
+    }
+  }, [pinnedTabs]);
+
+  useEffect(() => {
+    setSavedPresetTools(readSavedPresetTools());
+  }, [activeTool, paletteOpen]);
+
+  useEffect(() => {
+    setSiblingMenuOpen(false);
+  }, [activeTool]);
+
+  useEffect(() => {
+    if (!siblingMenuOpen) return;
+    const handleOutside = (e: MouseEvent) => {
+      if (siblingMenuRef.current && !siblingMenuRef.current.contains(e.target as Node)) {
+        setSiblingMenuOpen(false);
+      }
+    };
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSiblingMenuOpen(false);
+    };
+    document.addEventListener('mousedown', handleOutside);
+    window.addEventListener('keydown', handleEsc);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      window.removeEventListener('keydown', handleEsc);
+    };
+  }, [siblingMenuOpen]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(COMPACT_HEADER_KEY, String(compactToolHeader));
+    } catch {
+      // ignore storage errors
+    }
+  }, [compactToolHeader]);
+
+  useEffect(() => {
+    const onScroll = () => {
+      setShowBackToTop(window.scrollY > 460);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
+    if (!collapsedCatPopover) return;
+    const handleOutside = (e: MouseEvent) => {
+      if (collapsedPopoverRef.current && !collapsedPopoverRef.current.contains(e.target as Node)) {
+        setCollapsedCatPopover(null);
+      }
+    };
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setCollapsedCatPopover(null);
+    };
+    document.addEventListener('mousedown', handleOutside);
+    window.addEventListener('keydown', handleEsc);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      window.removeEventListener('keydown', handleEsc);
+    };
+  }, [collapsedCatPopover]);
+
+  useEffect(() => {
+    if (!sidebarCollapsed) {
+      setCollapsedCatPopover(null);
+    }
+  }, [sidebarCollapsed]);
+
+  useEffect(() => {
+    if (!activeTool || sidebarCollapsed) return;
+    const timer = window.setTimeout(() => {
+      const el = document.querySelector(`[data-sidebar-tool="${activeTool}"]`) as HTMLElement | null;
+      el?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }, 60);
+    return () => window.clearTimeout(timer);
+  }, [activeTool, sidebarCollapsed]);
+
   useEffect(() => subscribeLastOutput(setLastOutput), []);
+  useEffect(() => subscribeSessionOutputs(setSessionOutputs), []);
+
+  useEffect(() => {
+    const winWithLaunch = window as unknown as {
+      launchQueue?: {
+        setConsumer: (
+          consumer: (launchParams: {
+            files?: Array<{ getFile: () => Promise<File> }>;
+          }) => void | Promise<void>
+        ) => void;
+      };
+    };
+
+    if (winWithLaunch.launchQueue?.setConsumer) {
+      winWithLaunch.launchQueue.setConsumer(async (launchParams) => {
+        const handles = launchParams.files || [];
+        if (handles.length === 0) return;
+        const files: File[] = [];
+        for (const h of handles) {
+          try {
+            files.push(await h.getFile());
+          } catch {
+            // ignore inaccessible file handle
+          }
+        }
+        if (files.length === 0) return;
+        const matched = matchToolsForFile(files[0].name, files[0].type);
+        if (files.length > 1 && matched[0]) {
+          void openToolWithFiles(matched[0], files);
+        } else {
+          handleRouteFile(files[0], matched);
+          setPasteToast({
+            title: files[0].name,
+            file: files[0],
+            matchedIds: matched,
+          });
+        }
+      });
+    }
+
+    if (window.location.search.includes('shared=1') && 'caches' in window) {
+      (async () => {
+        try {
+          const cache = await caches.open('intab-share-target');
+          const metaRes = await cache.match('/__shared_meta__');
+          if (!metaRes) return;
+          const meta = (await metaRes.json()) as {
+            title?: string;
+            text?: string;
+            url?: string;
+            files?: { cacheKey: string; name: string; type: string }[];
+          };
+
+          const sharedFiles: File[] = [];
+          for (const item of meta.files || []) {
+            const fRes = await cache.match(item.cacheKey);
+            if (fRes) {
+              const blob = await fRes.blob();
+              sharedFiles.push(new File([blob], item.name, { type: item.type || blob.type }));
+            }
+          }
+
+          await caches.delete('intab-share-target');
+          window.history.replaceState({}, '', window.location.pathname || '/');
+
+          if (sharedFiles.length > 0) {
+            const matched = matchToolsForFile(sharedFiles[0].name, sharedFiles[0].type);
+            handleRouteFile(sharedFiles[0], matched);
+            setPasteToast({
+              title: sharedFiles[0].name,
+              file: sharedFiles[0],
+              matchedIds: matched,
+            });
+          } else {
+            const combined = [meta.title, meta.text, meta.url].filter(Boolean).join('\n').trim();
+            if (combined) {
+              const { file, matchedIds } = inferTextFileFromClipboard(combined);
+              handleRouteFile(file, matchedIds);
+              setPasteToast({
+                title: file.name,
+                file,
+                matchedIds,
+              });
+            }
+          }
+        } catch {
+          // ignore cache read errors
+        }
+      })();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setPaletteOpen((v) => !v);
+        return;
+      }
+
+      const target = e.target as HTMLElement | null;
+      const tag = target?.tagName;
+      const isEditable =
+        tag === 'INPUT' ||
+        tag === 'TEXTAREA' ||
+        tag === 'SELECT' ||
+        Boolean(target?.isContentEditable);
+
+      if (!isEditable && e.key === '/' && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        e.preventDefault();
+        if (!activeTool && !isStatsRoute && !legalPage && catalogSearchRef.current) {
+          catalogSearchRef.current.focus();
+          catalogSearchRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        } else {
+          setPaletteOpen(true);
+        }
+        return;
+      }
+
+      if (!isEditable && e.key === '?' && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        e.preventDefault();
+        setShortcutsOpen((v) => !v);
+      } else if (!isEditable && e.altKey && e.key === 'ArrowLeft' && activeTool) {
+        e.preventDefault();
+        selectCategory('all', false);
+      } else if (!isEditable && e.altKey && (e.key === '[' || e.code === 'BracketLeft') && activeTool) {
+        const curDef = TOOLS.find((item) => item.id === activeTool);
+        if (curDef) {
+          const sibs = TOOLS.filter((item) => item.category === curDef.category);
+          const idx = sibs.findIndex((item) => item.id === activeTool);
+          if (sibs.length > 1 && idx !== -1) {
+            e.preventDefault();
+            openTool(sibs[(idx - 1 + sibs.length) % sibs.length].id);
+          }
+        }
+      } else if (!isEditable && e.altKey && (e.key === ']' || e.code === 'BracketRight') && activeTool) {
+        const curDef = TOOLS.find((item) => item.id === activeTool);
+        if (curDef) {
+          const sibs = TOOLS.filter((item) => item.category === curDef.category);
+          const idx = sibs.findIndex((item) => item.id === activeTool);
+          if (sibs.length > 1 && idx !== -1) {
+            e.preventDefault();
+            openTool(sibs[(idx + 1) % sibs.length].id);
+          }
+        }
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeTool, isStatsRoute, legalPage]);
 
   const dismissSupportPopup = () => {
     setSupportPopupOpen(false);
@@ -861,6 +1256,18 @@ export default function App() {
     if (found) {
       setExpandedCats((prev) => ({ ...prev, [found.category]: true }));
     }
+    setOpenTabs((prev) => {
+      if (prev.includes(id)) return prev;
+      const next = [...prev, id];
+      const unpinnedCount = next.filter((item) => !pinnedTabs.includes(item)).length;
+      if (unpinnedCount > 6) {
+        const dropIndex = next.findIndex(
+          (item) => item !== activeTool && item !== id && !pinnedTabs.includes(item)
+        );
+        if (dropIndex !== -1) next.splice(dropIndex, 1);
+      }
+      return next;
+    });
     setIsStatsRoute(false);
     setLegalPage(null);
     setActiveTool(id);
@@ -879,7 +1286,49 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const togglePinTab = (id: ToolId, e?: React.MouseEvent) => {
+    e?.stopPropagation();
+    e?.preventDefault();
+    setPinnedTabs((prev) => {
+      const exists = prev.includes(id);
+      if (exists) {
+        return prev.filter((item) => item !== id);
+      }
+      setOpenTabs((tabs) => (tabs.includes(id) ? tabs : [id, ...tabs]));
+      return [...prev, id];
+    });
+  };
+
+  const closeTab = (id: ToolId, e?: React.MouseEvent) => {
+    e?.stopPropagation();
+    e?.preventDefault();
+    const remaining = openTabs.filter((tId) => tId !== id);
+    setOpenTabs(remaining);
+    setPinnedTabs((prev) => prev.filter((pId) => pId !== id));
+    if (activeTool === id) {
+      const fallbackId = remaining[remaining.length - 1] ?? null;
+      if (fallbackId) {
+        openTool(fallbackId);
+      } else {
+        selectCategory('all', false);
+      }
+    }
+  };
+
+  const closeAllTabs = () => {
+    const kept = openTabs.filter((id) => pinnedTabs.includes(id));
+    setOpenTabs(kept);
+    if (activeTool && !kept.includes(activeTool)) {
+      if (kept.length > 0) {
+        openTool(kept[0]);
+      } else {
+        selectCategory('all', false);
+      }
+    }
+  };
+
   const openToolWithFiles = async (id: ToolId, handoffFiles?: File[], explicitPath?: string) => {
+    const alreadyOpen = openTabs.includes(id);
     setPendingHandoffFiles(handoffFiles || []);
     setPendingHandoffText(null);
     if (handoffFiles && handoffFiles.length === 1) {
@@ -899,6 +1348,13 @@ export default function App() {
     }
     setPasteToast(null);
     openTool(id, explicitPath);
+    if (alreadyOpen && handoffFiles && handoffFiles.length > 0) {
+      window.setTimeout(() => {
+        if (dispatchPasteFiles(handoffFiles)) {
+          consumePendingHandoffFiles();
+        }
+      }, 50);
+    }
   };
 
   const selectCategory = (cat: CatalogFilter, scrollCatalog = true) => {
@@ -930,6 +1386,57 @@ export default function App() {
     } catch {
       // ignore storage errors
     }
+  };
+
+  const resetAllUserData = () => {
+    try {
+      Object.keys(localStorage).forEach((key) => {
+        if (key.startsWith('intab_preset_v1_')) {
+          localStorage.removeItem(key);
+        }
+      });
+      [
+        RECENT_KEY,
+        '5par_favorite_tools',
+        OPEN_TABS_KEY,
+        PINNED_TABS_KEY,
+        SHOW_RECENT_KEY,
+        SIDEBAR_COLLAPSED_KEY,
+        CATALOG_VIEW_KEY,
+        COMPACT_HEADER_KEY,
+      ].forEach((k) => localStorage.removeItem(k));
+    } catch {
+      // ignore storage errors
+    }
+    setRecentIds([]);
+    setFavoriteIds([]);
+    setPinnedTabs([]);
+    setSavedPresetTools([]);
+    setOpenTabs(activeTool ? [activeTool] : []);
+    setShowRecentBar(true);
+    setSidebarCollapsed(false);
+    setCatalogView('grid');
+    setCompactToolHeader(false);
+    setFormatFilter(null);
+    setSearchQuery('');
+    clearLastOutput();
+    clearSessionOutputs();
+  };
+
+  const handleRunPipelineFromPalette = (pipelineId: PipelineId) => {
+    const onHomeCatalog = !activeTool && !isStatsRoute && !legalPage;
+    if (onHomeCatalog) {
+      window.dispatchEvent(
+        new CustomEvent('intab-trigger-pipeline', { detail: { id: pipelineId, openPicker: true } })
+      );
+      return;
+    }
+    selectCategory('all', false);
+    window.setTimeout(() => {
+      window.dispatchEvent(
+        new CustomEvent('intab-trigger-pipeline', { detail: { id: pipelineId, openPicker: false } })
+      );
+    }, 180);
   };
 
   const handleRouteFile = (file: File, customMatchedIds?: ToolId[]) => {
@@ -1003,6 +1510,196 @@ export default function App() {
     return () => window.clearTimeout(timeout);
   }, [pasteToast]);
 
+  useEffect(() => {
+    const hasFiles = (dt: DataTransfer | null) =>
+      Boolean(dt && Array.from(dt.types || []).includes('Files'));
+
+    const onDragEnter = (e: DragEvent) => {
+      if (!hasFiles(e.dataTransfer)) return;
+      globalDragCounterRef.current += 1;
+      setGlobalFileDrag(true);
+    };
+
+    const onDragOver = (e: DragEvent) => {
+      if (!hasFiles(e.dataTransfer)) return;
+      e.preventDefault();
+    };
+
+    const onDragLeave = (e: DragEvent) => {
+      if (!hasFiles(e.dataTransfer)) return;
+      globalDragCounterRef.current = Math.max(0, globalDragCounterRef.current - 1);
+      if (globalDragCounterRef.current === 0) {
+        setGlobalFileDrag(false);
+      }
+    };
+
+    const onDrop = (e: DragEvent) => {
+      globalDragCounterRef.current = 0;
+      setGlobalFileDrag(false);
+      setIsDraggingFile(false);
+      if (e.defaultPrevented) return;
+      const dropped = Array.from(e.dataTransfer?.files || []);
+      if (dropped.length === 0) return;
+
+      e.preventDefault();
+      const matched = matchToolsForFile(dropped[0].name, dropped[0].type);
+      if (activeTool && matched.includes(activeTool)) {
+        const handled = dispatchPasteFiles(dropped);
+        if (handled) {
+          setPasteToast({ title: tx('Файлы добавлены в инструмент') });
+          return;
+        }
+      }
+      handleRouteFile(dropped[0], matched);
+      setPasteToast({
+        title: dropped[0].name,
+        file: dropped[0],
+        matchedIds: matched,
+      });
+    };
+
+    const resetDrag = () => {
+      globalDragCounterRef.current = 0;
+      setGlobalFileDrag(false);
+    };
+
+    window.addEventListener('dragenter', onDragEnter);
+    window.addEventListener('dragover', onDragOver);
+    window.addEventListener('dragleave', onDragLeave);
+    window.addEventListener('drop', onDrop);
+    window.addEventListener('dragend', resetDrag);
+    window.addEventListener('blur', resetDrag);
+    return () => {
+      window.removeEventListener('dragenter', onDragEnter);
+      window.removeEventListener('dragover', onDragOver);
+      window.removeEventListener('dragleave', onDragLeave);
+      window.removeEventListener('drop', onDrop);
+      window.removeEventListener('dragend', resetDrag);
+      window.removeEventListener('blur', resetDrag);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeTool, lang]);
+
+  const handleDownloadAllSessionZip = async () => {
+    if (sessionOutputs.length === 0 || sessionZipBusy) return;
+    setSessionZipBusy(true);
+    try {
+      const zip = new JSZip();
+      const nameCounts = new Map<string, number>();
+      for (const rec of sessionOutputs) {
+        const prev = nameCounts.get(rec.name) || 0;
+        nameCounts.set(rec.name, prev + 1);
+        let entryName = rec.name;
+        if (prev > 0) {
+          const dotIdx = rec.name.lastIndexOf('.');
+          entryName =
+            dotIdx > 0
+              ? `${rec.name.slice(0, dotIdx)} (${prev + 1})${rec.name.slice(dotIdx)}`
+              : `${rec.name} (${prev + 1})`;
+        }
+        zip.file(entryName, rec.file);
+      }
+      const zipBlob = await zip.generateAsync({ type: 'blob' });
+      downloadBlob(zipBlob, 'intab-session-files.zip');
+    } finally {
+      setSessionZipBusy(false);
+    }
+  };
+
+  const canWebShareFiles =
+    typeof navigator !== 'undefined' &&
+    typeof navigator.share === 'function' &&
+    typeof navigator.canShare === 'function';
+
+  const handleShareSessionFile = async (file: File) => {
+    if (!canWebShareFiles) return;
+    try {
+      if (navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: file.name });
+      }
+    } catch {
+      // ignore user cancel or share abort
+    }
+  };
+
+  const paletteActions = useMemo<CommandPaletteAction[]>(
+    () => [
+      {
+        id: 'act-theme',
+        label: dark ? t('toggleLightTheme') : t('toggleDarkTheme'),
+        hint: dark ? t('lightTheme') : t('darkTheme'),
+        keywords: ['тема', 'theme', 'dark', 'light', 'ночь', 'день'],
+        icon: dark ? Sun : Moon,
+        onRun: () => setDark((d) => !d),
+      },
+      {
+        id: 'act-session',
+        label: tx('Файлы сессии'),
+        hint: `${sessionOutputs.length}`,
+        keywords: ['сессия', 'файлы', 'zip', 'скачать', 'session', 'files'],
+        icon: FolderArchive,
+        onRun: () => setSessionTrayOpen(true),
+      },
+      {
+        id: 'act-workflows',
+        label: tx('Готовые сценарии в 1 клик'),
+        hint: 'IMG → WEBP · SCAN → PDF',
+        keywords: ['цепочки', 'сценарии', 'авто', 'скан', 'логотип', 'workflow', 'pipeline'],
+        icon: Sparkles,
+        onRun: () => {
+          selectCategory('all', false);
+          window.setTimeout(() => {
+            document.getElementById('workflow-pipelines')?.scrollIntoView({ behavior: 'smooth' });
+          }, 90);
+        },
+      },
+      {
+        id: 'act-home',
+        label: t('allTools'),
+        hint: `${TOOLS.length}`,
+        keywords: ['каталог', 'все', 'домой', 'catalog', 'home'],
+        icon: LayoutGrid,
+        onRun: () => selectCategory('all', false),
+      },
+      {
+        id: 'act-shortcuts',
+        label: tx('Горячие клавиши'),
+        hint: '?',
+        keywords: ['клавиши', 'шпаргалка', 'shortcuts', 'hotkeys', 'help'],
+        icon: Keyboard,
+        onRun: () => setShortcutsOpen(true),
+      },
+      ...(activeTool
+        ? [
+            {
+              id: 'act-compact-header',
+              label: compactToolHeader ? tx('Показать полную шапку') : tx('Компактная шапка'),
+              keywords: ['шапка', 'компакт', 'режим', 'compact', 'header', 'focus'],
+              icon: compactToolHeader ? PanelTopOpen : PanelTopClose,
+              onRun: () => setCompactToolHeader((prev) => !prev),
+            },
+            {
+              id: 'act-share-tool',
+              label: tx('Поделиться инструментом'),
+              hint: 'QR',
+              keywords: ['qr', 'ссылка', 'поделиться', 'share', 'link'],
+              icon: QrCode,
+              onRun: () => setToolShareOpen(true),
+            },
+          ]
+        : []),
+      {
+        id: 'act-settings',
+        label: t('settings'),
+        keywords: ['настройки', 'язык', 'settings', 'language'],
+        icon: Settings,
+        onRun: () => setDesktopSettingsOpen(true),
+      },
+    ],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [dark, sessionOutputs.length, lang, activeTool, compactToolHeader]
+  );
+
   const categoryCounts = useMemo(() => {
     const counts: Record<ToolCategory, number> = {
       images: 0,
@@ -1023,20 +1720,11 @@ export default function App() {
   }, []);
 
   const groupedCategories = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
+    const q = searchQuery.trim();
     if (categoryFilter === 'favorites') {
-      const favItems = favoriteTools.filter((tool) => {
-        if (!q) return true;
-        const localized = getToolText(tool, lang);
-        return (
-          tool.title.toLowerCase().includes(q) ||
-          tool.description.toLowerCase().includes(q) ||
-          localized.title.toLowerCase().includes(q) ||
-          localized.description.toLowerCase().includes(q) ||
-          tool.formats.toLowerCase().includes(q) ||
-          tool.keywords.some((k) => k.toLowerCase().includes(q))
-        );
-      });
+      const favItems = favoriteTools.filter(
+        (tool) => matchesToolSearch(tool, q, lang) && matchesToolFormat(tool, formatFilter)
+      );
       return CATEGORY_ORDER.map((cat) => ({
         category: cat,
         items: favItems.filter((item) => item.category === cat),
@@ -1046,23 +1734,16 @@ export default function App() {
     const cats = categoryFilter === 'all' ? CATEGORY_ORDER : [categoryFilter];
     return cats
       .map((cat) => {
-        const items = TOOLS.filter((tool) => {
-          if (tool.category !== cat) return false;
-          if (!q) return true;
-          const localized = getToolText(tool, lang);
-          return (
-            tool.title.toLowerCase().includes(q) ||
-            tool.description.toLowerCase().includes(q) ||
-            localized.title.toLowerCase().includes(q) ||
-            localized.description.toLowerCase().includes(q) ||
-            tool.formats.toLowerCase().includes(q) ||
-            tool.keywords.some((k) => k.toLowerCase().includes(q))
-          );
-        });
+        const items = TOOLS.filter(
+          (tool) =>
+            tool.category === cat &&
+            matchesToolSearch(tool, q, lang) &&
+            matchesToolFormat(tool, formatFilter)
+        );
         return { category: cat, items };
       })
       .filter((group) => group.items.length > 0);
-  }, [categoryFilter, searchQuery, lang, favoriteTools]);
+  }, [categoryFilter, searchQuery, formatFilter, lang, favoriteTools]);
 
   const recentTools = useMemo(
     () => recentIds.map((id) => TOOLS.find((tool) => tool.id === id)).filter(Boolean) as ToolDefinition[],
@@ -1071,6 +1752,50 @@ export default function App() {
 
   const activeDef = activeTool ? TOOLS.find((tool) => tool.id === activeTool) ?? null : null;
   const siblingTools = activeDef ? TOOLS.filter((tool) => tool.category === activeDef.category) : [];
+  const activeSiblingIdx = activeDef ? siblingTools.findIndex((item) => item.id === activeDef.id) : -1;
+  const prevSiblingTool =
+    siblingTools.length > 1 && activeSiblingIdx !== -1
+      ? siblingTools[(activeSiblingIdx - 1 + siblingTools.length) % siblingTools.length]
+      : null;
+  const nextSiblingTool =
+    siblingTools.length > 1 && activeSiblingIdx !== -1
+      ? siblingTools[(activeSiblingIdx + 1) % siblingTools.length]
+      : null;
+
+  const sortedOpenTabs = useMemo(
+    () => [
+      ...openTabs.filter((id) => pinnedTabs.includes(id)),
+      ...openTabs.filter((id) => !pinnedTabs.includes(id)),
+    ],
+    [openTabs, pinnedTabs]
+  );
+
+  useEffect(() => {
+    if (activeDef || isStatsRoute || legalPage || categoryFilter !== 'all' || searchQuery.trim() || formatFilter) {
+      setVisibleCatalogCat(null);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visible.length > 0) {
+          const catAttr = visible[0].target.getAttribute('data-catalog-cat') as ToolCategory | null;
+          if (catAttr) setVisibleCatalogCat(catAttr);
+        }
+      },
+      { rootMargin: '-120px 0px -65% 0px', threshold: 0.05 }
+    );
+
+    CATEGORY_ORDER.forEach((cat) => {
+      const el = document.getElementById(`cat-section-${cat}`);
+      if (el) observer.observe(el);
+    });
+
+    return () => observer.disconnect();
+  }, [activeDef, isStatsRoute, legalPage, categoryFilter, searchQuery, formatFilter, collapsedCatalogCats]);
 
   useEffect(() => {
     applyPageSeo({
@@ -1354,11 +2079,14 @@ export default function App() {
           </div>
 
           {sidebarCollapsed ? (
-            /* Compact Monochrome Icon Rail */
-            <div className="flex-1 py-3 px-1.5 flex flex-col items-center gap-1 overflow-y-auto no-scrollbar">
+            /* Compact Monochrome Icon Rail with Graphite + Lime Floating Category Popover */
+            <div ref={collapsedPopoverRef} className="relative flex-1 py-3 px-1.5 flex flex-col items-center gap-1 overflow-y-auto no-scrollbar">
               <button
                 type="button"
-                onClick={() => selectCategory('all', false)}
+                onClick={() => {
+                  setCollapsedCatPopover(null);
+                  selectCategory('all', false);
+                }}
                 title={t('allTools')}
                 className={`w-10 h-10 rounded-[12px] flex items-center justify-center transition-colors duration-150 ${
                   !activeTool && !isStatsRoute && categoryFilter === 'all'
@@ -1371,7 +2099,10 @@ export default function App() {
 
               <button
                 type="button"
-                onClick={() => setPaletteOpen(true)}
+                onClick={() => {
+                  setCollapsedCatPopover(null);
+                  setPaletteOpen(true);
+                }}
                 title={`${t('quickSearch')} (⌘K)`}
                 className="w-10 h-10 rounded-[12px] flex items-center justify-center text-[#3A3A44] dark:text-[#9A9AA4] hover:bg-[#ECECEF] dark:hover:bg-[#1F211F] transition-colors duration-150"
               >
@@ -1382,13 +2113,19 @@ export default function App() {
 
               {CATEGORY_ORDER.map((cat) => {
                 const CatIcon = CATEGORY_META[cat].icon;
-                const isActive = activeDef?.category === cat || (!activeDef && !isStatsRoute && categoryFilter === cat);
+                const isActive =
+                  collapsedCatPopover === cat ||
+                  activeDef?.category === cat ||
+                  (!activeDef && !isStatsRoute && categoryFilter === cat);
                 return (
                   <button
                     key={cat}
                     type="button"
-                    onClick={() => selectCategory(cat)}
+                    onClick={() =>
+                      setCollapsedCatPopover((prev) => (prev === cat ? null : cat))
+                    }
                     title={`${t(cat)} (${categoryCounts[cat]})`}
+                    aria-expanded={collapsedCatPopover === cat}
                     className={`w-10 h-10 rounded-[12px] flex items-center justify-center transition-colors duration-150 ${
                       isActive
                         ? 'bg-white dark:bg-[#1F211F] text-[#4A6E16] dark:text-[#B8F25C] border border-[#131316]/10 dark:border-white/12 shadow-[0_1px_2px_rgba(0,0,0,0.05)]'
@@ -1405,7 +2142,10 @@ export default function App() {
                   <div className="w-6 h-px bg-[#131316]/8 dark:bg-white/8 my-1" />
                   <button
                     type="button"
-                    onClick={() => selectCategory('favorites')}
+                    onClick={() => {
+                      setCollapsedCatPopover(null);
+                      selectCategory('favorites');
+                    }}
                     title={`${t('favorites')} (${favoriteTools.length})`}
                     className={`w-10 h-10 rounded-[12px] flex items-center justify-center transition-colors duration-150 ${
                       !activeDef && !isStatsRoute && categoryFilter === 'favorites'
@@ -1416,6 +2156,56 @@ export default function App() {
                     <Star className="w-4 h-4" />
                   </button>
                 </>
+              )}
+
+              {collapsedCatPopover && (
+                <div className="animate-modal-in fixed top-15 start-[66px] z-50 w-64 max-h-[calc(100vh-5rem)] rounded-[18px] border border-[#131316]/12 dark:border-white/12 bg-white dark:bg-[#161718] shadow-[0_22px_54px_-16px_rgba(19,19,22,0.34)] flex flex-col overflow-hidden">
+                  <div className="px-3.5 py-2.5 border-b border-[#131316]/8 dark:border-white/8 bg-[#F5F5F7] dark:bg-[#121314] flex items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-[#131316] dark:text-[#F5F5F7] truncate">
+                      {t(collapsedCatPopover)}
+                    </span>
+                    <span className="font-mono text-[10px] text-[#4A6E16] dark:text-[#B8F25C] tabular-nums">
+                      {categoryCounts[collapsedCatPopover]}
+                    </span>
+                  </div>
+                  <div className="p-1.5 overflow-y-auto thin-scrollbar space-y-0.5">
+                    {TOOLS.filter((item) => item.category === collapsedCatPopover).map((item) => {
+                      const ItemIcon = TOOL_ICONS[item.id];
+                      const isCurrent = activeTool === item.id;
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onMouseEnter={() => preloadTool(item.id)}
+                          onClick={() => {
+                            setCollapsedCatPopover(null);
+                            openTool(item.id);
+                          }}
+                          className={`w-full px-2.5 py-1.5 rounded-[10px] flex items-center gap-2 text-xs text-start transition-colors ${
+                            isCurrent
+                              ? 'bg-[#B8F25C]/25 dark:bg-[#B8F25C]/15 text-[#4A6E16] dark:text-[#B8F25C] font-semibold'
+                              : 'text-[#3A3A44] dark:text-[#D4D4D8] hover:bg-[#F5F5F7] dark:hover:bg-[#1F211F] hover:text-[#131316] dark:hover:text-white'
+                          }`}
+                        >
+                          <ItemIcon className="w-3.5 h-3.5 shrink-0 opacity-80" />
+                          <span className="truncate">{getToolText(item, lang).shortTitle}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const cat = collapsedCatPopover;
+                      setCollapsedCatPopover(null);
+                      selectCategory(cat);
+                    }}
+                    className="px-3.5 py-2 border-t border-[#131316]/8 dark:border-white/8 text-[11px] font-semibold text-[#4A6E16] dark:text-[#B8F25C] hover:bg-[#F5F5F7] dark:hover:bg-[#1F211F] flex items-center justify-between"
+                  >
+                    <span>{t('showAllCategories')}</span>
+                    <ArrowUpRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
               )}
             </div>
           ) : (
@@ -1519,17 +2309,9 @@ export default function App() {
                 <div className="space-y-1">
                   {CATEGORY_ORDER.map((cat) => {
                     const CatIcon = CATEGORY_META[cat].icon;
-                    const catTools = TOOLS.filter((tool) => {
-                      if (tool.category !== cat) return false;
-                      if (!sidebarQ) return true;
-                      const loc = getToolText(tool, lang);
-                      return (
-                        tool.title.toLowerCase().includes(sidebarQ) ||
-                        loc.title.toLowerCase().includes(sidebarQ) ||
-                        loc.shortTitle.toLowerCase().includes(sidebarQ) ||
-                        tool.formats.toLowerCase().includes(sidebarQ)
-                      );
-                    });
+                    const catTools = TOOLS.filter(
+                      (tool) => tool.category === cat && matchesToolSearch(tool, sidebarFilter, lang)
+                    );
 
                     if (sidebarQ && catTools.length === 0) return null;
 
@@ -1581,6 +2363,7 @@ export default function App() {
                               return (
                                 <a
                                   key={tool.id}
+                                  data-sidebar-tool={tool.id}
                                   href={`/${tool.id}`}
                                   onMouseEnter={() => preloadTool(tool.id)}
                                   onFocus={() => preloadTool(tool.id)}
@@ -1826,6 +2609,21 @@ export default function App() {
                   <Settings className="w-3.5 h-3.5" />
                 </button>
 
+                {/* Session Outputs Tray Trigger */}
+                {sessionOutputs.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setSessionTrayOpen(true)}
+                    aria-label={tx('Файлы сессии')}
+                    title={tx('Файлы сессии')}
+                    className="inline-flex items-center gap-1.5 px-2.5 h-8.5 text-xs font-medium text-[#4A6E16] dark:text-[#B8F25C] bg-[#B8F25C]/20 dark:bg-[#B8F25C]/12 border border-[#4A6E16]/25 dark:border-[#B8F25C]/30 hover:bg-[#B8F25C]/32 dark:hover:bg-[#B8F25C]/20 rounded-[10px] transition-colors duration-150 whitespace-nowrap shrink-0"
+                  >
+                    <FolderArchive className="w-3.5 h-3.5 shrink-0" />
+                    <span className="hidden sm:inline">{tx('Файлы')}</span>
+                    <span className="font-mono text-[11px] tabular-nums">{sessionOutputs.length}</span>
+                  </button>
+                )}
+
                 {/* PWA Install CTA */}
                 <PWAInstallButton />
 
@@ -1869,6 +2667,79 @@ export default function App() {
               />
             ) : !activeDef ? (
               <div className="space-y-6 animate-panel-in">
+                {sortedOpenTabs.length > 0 && (
+                  <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar p-1.5 rounded-[14px] border border-[#131316]/8 dark:border-white/10 bg-[#F5F5F7] dark:bg-[#161718]">
+                    <span className="font-mono text-[10px] uppercase tracking-wider text-[#52525E] dark:text-[#9A9AA4] px-2 shrink-0">
+                      {tx('Вкладки')}
+                    </span>
+                    {sortedOpenTabs.map((tabId) => {
+                      const def = TOOLS.find((item) => item.id === tabId);
+                      if (!def) return null;
+                      const TabIcon = TOOL_ICONS[def.id];
+                      const isPinned = pinnedTabs.includes(tabId);
+                      return (
+                        <div
+                          key={tabId}
+                          className={`group inline-flex items-center rounded-[10px] bg-white dark:bg-[#1F211F] border text-xs text-[#131316] dark:text-[#F5F5F7] shrink-0 ${
+                            isPinned
+                              ? 'border-[#4A6E16]/35 dark:border-[#B8F25C]/35'
+                              : 'border-[#131316]/10 dark:border-white/12'
+                          }`}
+                        >
+                          <button
+                            type="button"
+                            onClick={() => openTool(tabId)}
+                            className="inline-flex items-center gap-1.5 ps-2.5 pe-1.5 h-7.5 font-medium hover:text-[#4A6E16] dark:hover:text-[#B8F25C] transition-colors whitespace-nowrap"
+                          >
+                            <TabIcon className="w-3.5 h-3.5 text-[#4A6E16] dark:text-[#B8F25C]" />
+                            <span>{getToolText(def, lang).shortTitle}</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={(e) => togglePinTab(tabId, e)}
+                            aria-label={isPinned ? tx('Открепить вкладку') : tx('Закрепить вкладку')}
+                            title={isPinned ? tx('Открепить вкладку') : tx('Закрепить вкладку')}
+                            className={`p-1 rounded-md transition-colors ${
+                              isPinned
+                                ? 'text-[#4A6E16] dark:text-[#B8F25C]'
+                                : 'text-[#9898A6] dark:text-[#52525E] sm:opacity-0 sm:group-hover:opacity-100 hover:text-[#4A6E16] dark:hover:text-[#B8F25C]'
+                            }`}
+                          >
+                            {isPinned ? <PinOff className="w-3 h-3" /> : <Pin className="w-3 h-3" />}
+                          </button>
+                          {!isPinned && (
+                            <button
+                              type="button"
+                              onClick={(e) => closeTab(tabId, e)}
+                              aria-label={t('close')}
+                              className="p-1 me-0.5 text-[#52525E] hover:text-[#131316] dark:text-[#9A9AA4] dark:hover:text-[#F5F5F7] rounded-md"
+                            >
+                              <X className="w-3 h-3" />
+                            </button>
+                          )}
+                        </div>
+                      );
+                    })}
+                    <button
+                      type="button"
+                      onClick={() => setPaletteOpen(true)}
+                      aria-label={t('quickSearch')}
+                      title={t('quickSearch')}
+                      className="w-7.5 h-7.5 rounded-[10px] inline-flex items-center justify-center text-[#3A3A44] dark:text-[#9A9AA4] hover:bg-white dark:hover:bg-[#1F211F] hover:text-[#131316] dark:hover:text-[#F5F5F7] shrink-0 transition-colors"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                    </button>
+                    {openTabs.some((id) => !pinnedTabs.includes(id)) && openTabs.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={closeAllTabs}
+                        className="ms-auto px-2.5 h-7.5 rounded-[10px] text-[11px] font-medium text-[#52525E] hover:text-red-600 dark:text-[#9A9AA4] dark:hover:text-red-400 hover:bg-white dark:hover:bg-[#1F211F] whitespace-nowrap shrink-0 transition-colors"
+                      >
+                        {pinnedTabs.length > 0 ? tx('Закрыть незакреплённые') : tx('Закрыть все')}
+                      </button>
+                    )}
+                  </div>
+                )}
                 {categoryFilter === 'all' && !searchQuery.trim() && (
                   <LandingPage
                     lang={lang}
@@ -1913,11 +2784,12 @@ export default function App() {
                     <div className="lg:col-span-6 relative flex items-center">
                       <Search className="w-4 h-4 text-[#52525E] dark:text-[#71717A] absolute start-3.5 pointer-events-none" />
                       <input
+                        ref={catalogSearchRef}
                         type="text"
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         placeholder={t('searchPlaceholder')}
-                        className="w-full h-10.5 ps-10 pe-20 text-sm sm:text-[13px] bg-white dark:bg-[#0E0F0E] border border-[#131316]/10 dark:border-white/10 rounded-[13px] shadow-[0_1px_2px_rgba(0,0,0,0.03)] focus:outline-none focus:border-[#131316]/35 dark:focus:border-[#B8F25C]/60 text-[#131316] dark:text-[#F5F5F7] placeholder:text-[#52525E] transition-colors duration-150"
+                        className="w-full h-10.5 ps-10 pe-24 text-sm sm:text-[13px] bg-white dark:bg-[#0E0F0E] border border-[#131316]/10 dark:border-white/10 rounded-[13px] shadow-[0_1px_2px_rgba(0,0,0,0.03)] focus:outline-none focus:border-[#131316]/35 dark:focus:border-[#B8F25C]/60 text-[#131316] dark:text-[#F5F5F7] placeholder:text-[#52525E] transition-colors duration-150"
                       />
                       <div className="absolute end-2 flex items-center gap-1.5">
                         {searchQuery && (
@@ -1930,6 +2802,7 @@ export default function App() {
                             <X className="w-3.5 h-3.5" />
                           </button>
                         )}
+                        <kbd className="hidden sm:inline-flex luma-kbd">/</kbd>
                         <button
                           type="button"
                           onClick={() => setPaletteOpen(true)}
@@ -1950,6 +2823,7 @@ export default function App() {
                       onDragLeave={() => setIsDraggingFile(false)}
                       onDrop={(e) => {
                         e.preventDefault();
+                        e.stopPropagation();
                         setIsDraggingFile(false);
                         const dropped = e.dataTransfer.files?.[0];
                         if (dropped) handleRouteFile(dropped);
@@ -2039,6 +2913,46 @@ export default function App() {
                       )}
                     </div>
                   </div>
+
+                  {/* Quick Format Filter Strip */}
+                  <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                    <span className="text-[11px] font-medium text-[#52525E] dark:text-[#9A9AA4] me-1">
+                      {tx('По формату')}:
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setFormatFilter(null)}
+                      className={`px-2.5 h-7 rounded-[9px] text-[11px] font-medium transition-colors whitespace-nowrap ${
+                        formatFilter === null
+                          ? 'bg-[#141813] text-[#F5F5F7] dark:bg-[#B8F25C] dark:text-[#131316] font-semibold'
+                          : 'bg-white dark:bg-[#0E0F0E] text-[#3A3A44] dark:text-[#9A9AA4] border border-[#131316]/10 dark:border-white/10 hover:text-[#131316] dark:hover:text-[#F5F5F7]'
+                      }`}
+                    >
+                      {t('all')}
+                    </button>
+                    {FORMAT_FILTERS.map((fmt) => {
+                      const active = formatFilter === fmt.id;
+                      return (
+                        <button
+                          key={fmt.id}
+                          type="button"
+                          onClick={() => setFormatFilter(active ? null : fmt.id)}
+                          className={`px-2.5 h-7 rounded-[9px] font-mono text-[11px] transition-colors whitespace-nowrap ${
+                            active
+                              ? 'bg-[#141813] text-[#B8F25C] dark:bg-[#B8F25C] dark:text-[#131316] font-semibold'
+                              : 'bg-white dark:bg-[#0E0F0E] text-[#3A3A44] dark:text-[#9A9AA4] border border-[#131316]/10 dark:border-white/10 hover:border-[#4A6E16]/40 dark:hover:border-[#B8F25C]/40 hover:text-[#131316] dark:hover:text-[#F5F5F7]'
+                          }`}
+                        >
+                          {fmt.label}
+                        </button>
+                      );
+                    })}
+                    {formatFilter && (
+                      <span className="ms-auto font-mono text-[11px] text-[#4A6E16] dark:text-[#B8F25C] tabular-nums">
+                        {groupedCategories.reduce((acc, g) => acc + g.items.length, 0)} {t('toolsCount')}
+                      </span>
+                    )}
+                  </div>
                 </section>
 
                 {/* Favorites & Recent Quick-Access Strip */}
@@ -2106,95 +3020,149 @@ export default function App() {
                   </section>
                 )}
 
-                {/* Catalog Filter Bar & Grid/List Switcher */}
-                <section id="catalog" className="scroll-mt-16 flex flex-wrap items-center justify-between gap-2.5 pt-1">
-                  <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar max-w-full py-0.5">
+                {/* Sticky Catalog Filter Bar & Collapse / View Switcher */}
+                <section
+                  id="catalog"
+                  className="sticky top-13 z-20 scroll-mt-16 -mx-4 px-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8 py-2.5 bg-white/90 dark:bg-[#0E0F0E]/90 backdrop-blur-xl border-y border-[#131316]/8 dark:border-white/8 flex flex-wrap items-center justify-between gap-2.5"
+                >
+                  <div className="flex items-center gap-1 min-w-0 flex-1">
                     <button
                       type="button"
-                      onClick={() => selectCategory('all', false)}
-                      className={`inline-flex items-center px-3 h-8.5 text-xs font-medium rounded-[11px] whitespace-nowrap shrink-0 transition-colors duration-150 ${
-                        categoryFilter === 'all'
-                          ? 'luma-btn-dark'
-                          : 'bg-[#F5F5F7] dark:bg-[#161718] text-[#3A3A44] dark:text-[#9A9AA4] border border-[#131316]/8 dark:border-white/8 hover:text-[#131316] dark:hover:text-[#F5F5F7]'
-                      }`}
+                      aria-label={tx('Прокрутить влево')}
+                      onClick={() => catalogCatStripRef.current?.scrollBy({ left: -220, behavior: 'smooth' })}
+                      className="hidden sm:inline-flex w-7 h-8 items-center justify-center rounded-[9px] text-[#3A3A44] dark:text-[#9A9AA4] hover:bg-[#F5F5F7] dark:hover:bg-[#1F211F] shrink-0 transition-colors"
                     >
-                      {t('all')}{' '}
-                      <span className="font-mono opacity-80 ms-1.5 tabular-nums">{TOOLS.length}</span>
+                      <ChevronLeft className="w-3.5 h-3.5 rtl:rotate-180" />
                     </button>
-
-                    {favoriteTools.length > 0 && (
+                    <div
+                      ref={catalogCatStripRef}
+                      className="flex items-center gap-1.5 overflow-x-auto no-scrollbar max-w-full py-0.5 [mask-image:linear-gradient(to_right,black_calc(100%-20px),transparent)] sm:[mask-image:none]"
+                    >
                       <button
                         type="button"
-                        onClick={() =>
-                          setCategoryFilter((prev) => (prev === 'favorites' ? 'all' : 'favorites'))
-                        }
-                        className={`inline-flex items-center gap-1.5 px-3 h-8.5 text-xs font-medium rounded-[11px] whitespace-nowrap shrink-0 transition-colors duration-150 ${
-                          categoryFilter === 'favorites'
+                        onClick={() => selectCategory('all', false)}
+                        className={`inline-flex items-center px-3 h-8.5 text-xs font-medium rounded-[11px] whitespace-nowrap shrink-0 transition-colors duration-150 ${
+                          categoryFilter === 'all'
                             ? 'luma-btn-dark'
                             : 'bg-[#F5F5F7] dark:bg-[#161718] text-[#3A3A44] dark:text-[#9A9AA4] border border-[#131316]/8 dark:border-white/8 hover:text-[#131316] dark:hover:text-[#F5F5F7]'
                         }`}
                       >
-                        <Star className="w-3 h-3" />
-                        <span>{t('favorites')}</span>
-                        <span className="font-mono opacity-75 tabular-nums">
-                          {favoriteTools.length}
-                        </span>
+                        {t('all')}{' '}
+                        <span className="font-mono opacity-80 ms-1.5 tabular-nums">{TOOLS.length}</span>
                       </button>
-                    )}
 
-                    {CATEGORY_ORDER.map((cat) => {
-                      const isActive = categoryFilter === cat;
-                      const shortKey = `short${cat.charAt(0).toUpperCase()}${cat.slice(1)}`;
-                      return (
+                      {favoriteTools.length > 0 && (
                         <button
-                          key={cat}
                           type="button"
-                          onClick={() => selectCategory(isActive ? 'all' : cat)}
+                          onClick={() =>
+                            setCategoryFilter((prev) => (prev === 'favorites' ? 'all' : 'favorites'))
+                          }
                           className={`inline-flex items-center gap-1.5 px-3 h-8.5 text-xs font-medium rounded-[11px] whitespace-nowrap shrink-0 transition-colors duration-150 ${
-                            isActive
+                            categoryFilter === 'favorites'
                               ? 'luma-btn-dark'
                               : 'bg-[#F5F5F7] dark:bg-[#161718] text-[#3A3A44] dark:text-[#9A9AA4] border border-[#131316]/8 dark:border-white/8 hover:text-[#131316] dark:hover:text-[#F5F5F7]'
                           }`}
                         >
-                          <span>{t(shortKey)}</span>
+                          <Star className="w-3 h-3" />
+                          <span>{t('favorites')}</span>
                           <span className="font-mono opacity-75 tabular-nums">
-                            {categoryCounts[cat]}
+                            {favoriteTools.length}
                           </span>
                         </button>
-                      );
-                    })}
+                      )}
+
+                      {CATEGORY_ORDER.map((cat) => {
+                        const isActive = categoryFilter === cat;
+                        const isScrolledVisible = categoryFilter === 'all' && visibleCatalogCat === cat;
+                        const shortKey = `short${cat.charAt(0).toUpperCase()}${cat.slice(1)}`;
+                        return (
+                          <button
+                            key={cat}
+                            type="button"
+                            onClick={() => selectCategory(isActive ? 'all' : cat)}
+                            className={`inline-flex items-center gap-1.5 px-3 h-8.5 text-xs font-medium rounded-[11px] whitespace-nowrap shrink-0 transition-colors duration-150 ${
+                              isActive
+                                ? 'luma-btn-dark'
+                                : isScrolledVisible
+                                  ? 'bg-[#B8F25C]/20 dark:bg-[#B8F25C]/12 text-[#131316] dark:text-[#B8F25C] border border-[#4A6E16]/45 dark:border-[#B8F25C]/50 font-semibold'
+                                  : 'bg-[#F5F5F7] dark:bg-[#161718] text-[#3A3A44] dark:text-[#9A9AA4] border border-[#131316]/8 dark:border-white/8 hover:text-[#131316] dark:hover:text-[#F5F5F7]'
+                            }`}
+                          >
+                            <span>{t(shortKey)}</span>
+                            <span className="font-mono opacity-75 tabular-nums">
+                              {categoryCounts[cat]}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <button
+                      type="button"
+                      aria-label={tx('Прокрутить вправо')}
+                      onClick={() => catalogCatStripRef.current?.scrollBy({ left: 220, behavior: 'smooth' })}
+                      className="hidden sm:inline-flex w-7 h-8 items-center justify-center rounded-[9px] text-[#3A3A44] dark:text-[#9A9AA4] hover:bg-[#F5F5F7] dark:hover:bg-[#1F211F] shrink-0 transition-colors"
+                    >
+                      <ChevronRight className="w-3.5 h-3.5 rtl:rotate-180" />
+                    </button>
                   </div>
 
-                  {/* View Mode Switcher */}
-                  <div className="inline-flex items-center p-0.5 bg-[#F5F5F7] dark:bg-[#161718] border border-[#131316]/8 dark:border-white/8 rounded-[11px] shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => setCatalogView('grid')}
-                      aria-label={t('viewGrid')}
-                      title={t('viewGrid')}
-                      className={`inline-flex items-center gap-1.5 px-2.5 h-7.5 text-xs font-medium rounded-[9px] transition-colors duration-150 ${
-                        catalogView === 'grid'
-                          ? 'bg-white dark:bg-[#1F211F] text-[#131316] dark:text-[#F5F5F7] shadow-[0_1px_2px_rgba(0,0,0,0.05)]'
-                          : 'text-[#3A3A44] dark:text-[#9A9AA4] hover:text-[#131316] dark:hover:text-[#F5F5F7]'
-                      }`}
-                    >
-                      <LayoutGrid className="w-3.5 h-3.5" />
-                      <span className="hidden sm:inline">{t('viewGrid')}</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setCatalogView('list')}
-                      aria-label={t('viewList')}
-                      title={t('viewList')}
-                      className={`inline-flex items-center gap-1.5 px-2.5 h-7.5 text-xs font-medium rounded-[9px] transition-colors duration-150 ${
-                        catalogView === 'list'
-                          ? 'bg-white dark:bg-[#1F211F] text-[#131316] dark:text-[#F5F5F7] shadow-[0_1px_2px_rgba(0,0,0,0.05)]'
-                          : 'text-[#3A3A44] dark:text-[#9A9AA4] hover:text-[#131316] dark:hover:text-[#F5F5F7]'
-                      }`}
-                    >
-                      <List className="w-3.5 h-3.5" />
-                      <span className="hidden sm:inline">{t('viewList')}</span>
-                    </button>
+                  {/* Collapse / Expand Sections + View Mode Switcher */}
+                  <div className="flex items-center gap-2 shrink-0">
+                    {groupedCategories.length > 1 && !searchQuery.trim() && !formatFilter && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const allCurrentlyCollapsed = groupedCategories.every(
+                            ({ category }) => collapsedCatalogCats[category]
+                          );
+                          if (allCurrentlyCollapsed) {
+                            setCollapsedCatalogCats({});
+                          } else {
+                            const next: Partial<Record<ToolCategory, boolean>> = {};
+                            groupedCategories.forEach(({ category }) => {
+                              next[category] = true;
+                            });
+                            setCollapsedCatalogCats(next);
+                          }
+                        }}
+                        className="px-2.5 h-8 text-[11px] font-medium text-[#3A3A44] dark:text-[#9A9AA4] bg-[#F5F5F7] dark:bg-[#161718] border border-[#131316]/8 dark:border-white/8 hover:border-[#4A6E16]/40 dark:hover:border-[#B8F25C]/40 hover:text-[#131316] dark:hover:text-[#F5F5F7] rounded-[10px] transition-colors whitespace-nowrap"
+                      >
+                        {groupedCategories.every(({ category }) => collapsedCatalogCats[category])
+                          ? tx('Развернуть все')
+                          : tx('Свернуть все')}
+                      </button>
+                    )}
+
+                    <div className="inline-flex items-center p-0.5 bg-[#F5F5F7] dark:bg-[#161718] border border-[#131316]/8 dark:border-white/8 rounded-[11px] shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => setCatalogView('grid')}
+                        aria-label={t('viewGrid')}
+                        title={t('viewGrid')}
+                        className={`inline-flex items-center gap-1.5 px-2.5 h-7.5 text-xs font-medium rounded-[9px] transition-colors duration-150 ${
+                          catalogView === 'grid'
+                            ? 'bg-white dark:bg-[#1F211F] text-[#131316] dark:text-[#F5F5F7] shadow-[0_1px_2px_rgba(0,0,0,0.05)]'
+                            : 'text-[#3A3A44] dark:text-[#9A9AA4] hover:text-[#131316] dark:hover:text-[#F5F5F7]'
+                        }`}
+                      >
+                        <LayoutGrid className="w-3.5 h-3.5" />
+                        <span className="hidden sm:inline">{t('viewGrid')}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setCatalogView('list')}
+                        aria-label={t('viewList')}
+                        title={t('viewList')}
+                        className={`inline-flex items-center gap-1.5 px-2.5 h-7.5 text-xs font-medium rounded-[9px] transition-colors duration-150 ${
+                          catalogView === 'list'
+                            ? 'bg-white dark:bg-[#1F211F] text-[#131316] dark:text-[#F5F5F7] shadow-[0_1px_2px_rgba(0,0,0,0.05)]'
+                            : 'text-[#3A3A44] dark:text-[#9A9AA4] hover:text-[#131316] dark:hover:text-[#F5F5F7]'
+                        }`}
+                      >
+                        <List className="w-3.5 h-3.5" />
+                        <span className="hidden sm:inline">{t('viewList')}</span>
+                      </button>
+                    </div>
                   </div>
                 </section>
 
@@ -2202,12 +3170,13 @@ export default function App() {
                 {groupedCategories.length === 0 ? (
                   <div className="py-12 px-4 text-center border border-[#131316]/8 dark:border-white/8 rounded-[22px] bg-[#F5F5F7] dark:bg-[#161718]">
                     <p className="text-sm text-[#3A3A44] dark:text-[#9A9AA4]">
-                      {t('noResults')} «{searchQuery}».
+                      {t('noResults')} {searchQuery ? `«${searchQuery}»` : ''}
                     </p>
                     <button
                       type="button"
                       onClick={() => {
                         setSearchQuery('');
+                        setFormatFilter(null);
                         selectCategory('all', false);
                       }}
                       className="mt-3 px-4 min-h-[38px] text-xs font-medium luma-btn-dark rounded-[12px]"
@@ -2216,13 +3185,23 @@ export default function App() {
                     </button>
                   </div>
                 ) : (
-                  <div className="space-y-8">
+                  <div className="space-y-6 sm:space-y-8">
                     {groupedCategories.map(({ category, items }) => {
                       const CatIcon = CATEGORY_META[category].icon;
+                      const isSectionCollapsed =
+                        !searchQuery.trim() &&
+                        !formatFilter &&
+                        categoryFilter === 'all' &&
+                        Boolean(collapsedCatalogCats[category]);
 
                       return (
-                        <section key={category} className="space-y-3">
-                          <div className="flex flex-wrap items-baseline justify-between gap-2 pb-1.5 border-b border-[#131316]/8 dark:border-white/8">
+                        <section
+                          key={category}
+                          id={`cat-section-${category}`}
+                          data-catalog-cat={category}
+                          className="scroll-mt-28 space-y-3"
+                        >
+                          <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-[#131316]/8 dark:border-white/8">
                             <div className="flex items-center gap-2 min-w-0">
                               <CatIcon className="w-4 h-4 shrink-0 text-[#4A6E16] dark:text-[#B8F25C]" />
                               <h2 className="font-display text-[15px] font-bold text-[#131316] dark:text-[#F5F5F7] truncate">
@@ -2240,14 +3219,39 @@ export default function App() {
                                 </a>
                               </h2>
                             </div>
-                            <p className="text-xs text-[#52525E] dark:text-[#71717A]">
-                              {t(`${category}Sub`)}{' '}
-                              <span aria-hidden="true">·</span>{' '}
-                              <span className="font-mono tabular-nums">{items.length}</span>
-                            </p>
+                            <div className="flex items-center gap-2 shrink-0">
+                              <p className="hidden sm:block text-xs text-[#52525E] dark:text-[#71717A]">
+                                {t(`${category}Sub`)}{' '}
+                                <span aria-hidden="true">·</span>{' '}
+                                <span className="font-mono tabular-nums">{items.length}</span>
+                              </p>
+                              <span className="sm:hidden font-mono text-[11px] text-[#52525E] dark:text-[#9A9AA4] tabular-nums">
+                                {items.length}
+                              </span>
+                              {categoryFilter === 'all' && !searchQuery.trim() && !formatFilter && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setCollapsedCatalogCats((prev) => ({
+                                      ...prev,
+                                      [category]: !prev[category],
+                                    }))
+                                  }
+                                  aria-expanded={!isSectionCollapsed}
+                                  aria-label={t(category)}
+                                  className="inline-flex items-center gap-1 px-2 h-7 rounded-[8px] bg-[#F5F5F7] dark:bg-[#161718] border border-[#131316]/8 dark:border-white/10 text-[11px] text-[#3A3A44] dark:text-[#9A9AA4] hover:text-[#131316] dark:hover:text-[#F5F5F7]"
+                                >
+                                  <ChevronDown
+                                    className={`w-3.5 h-3.5 transition-transform duration-150 ${
+                                      isSectionCollapsed ? '' : 'rotate-180'
+                                    }`}
+                                  />
+                                </button>
+                              )}
+                            </div>
                           </div>
 
-                          {catalogView === 'list' ? (
+                          {!isSectionCollapsed && (catalogView === 'list' ? (
                             /* Clean Luma List View */
                             <div className="border border-[#131316]/8 dark:border-white/8 rounded-[18px] bg-[#F5F5F7] dark:bg-[#161718] overflow-hidden divide-y divide-[#131316]/6 dark:divide-white/6">
                               {items.map((tool: ToolDefinition) => {
@@ -2282,6 +3286,11 @@ export default function App() {
                                     </a>
 
                                     <div className="flex items-center gap-3 shrink-0">
+                                      {savedPresetTools.includes(tool.id) && (
+                                        <span className="hidden sm:inline font-mono text-[10px] font-medium text-[#4A6E16] dark:text-[#B8F25C]">
+                                          {tx('Пресет')}
+                                        </span>
+                                      )}
                                       <span className="hidden sm:inline font-mono text-[11px] text-[#52525E] dark:text-[#71717A] tabular-nums">
                                         {getToolFormats(tool, lang)}
                                       </span>
@@ -2320,12 +3329,13 @@ export default function App() {
                             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                               {items.map((tool: ToolDefinition) => {
                                 const isFav = favoriteIds.includes(tool.id);
+                                const hasPreset = savedPresetTools.includes(tool.id);
                                 const loc = getToolText(tool, lang);
 
                                 return (
                                   <div
                                     key={tool.id}
-                                    className="relative group rounded-[18px] border border-[#131316]/8 dark:border-white/8 bg-[#F5F5F7] dark:bg-[#161718] hover:bg-white dark:hover:bg-[#1E201E] hover:border-[#131316]/16 dark:hover:border-white/16 hover:shadow-[0_12px_30px_-14px_rgba(19,19,22,0.16)] transition-all duration-150"
+                                    className="relative group rounded-[18px] border border-[#131316]/8 dark:border-white/8 bg-[#F5F5F7] dark:bg-[#161718] hover:bg-white dark:hover:bg-[#1E201E] hover:border-[#4A6E16]/35 dark:hover:border-[#B8F25C]/35 hover:shadow-[0_12px_30px_-14px_rgba(19,19,22,0.16)] transition-all duration-150"
                                   >
                                     <a
                                       href={`/${tool.id}`}
@@ -2340,10 +3350,15 @@ export default function App() {
                                       className="p-4 text-start flex flex-col justify-between gap-2 h-full rounded-[18px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#131316] dark:focus-visible:ring-[#B8F25C]"
                                     >
                                       <div className="space-y-1.5">
-                                        <div className="flex items-center justify-between gap-2 pe-6 font-mono text-[11px] text-[#52525E] dark:text-[#71717A]">
+                                        <div className="flex items-center gap-1.5 pe-6 font-mono text-[11px] text-[#52525E] dark:text-[#71717A] min-w-0">
                                           <span className="truncate">
                                             {loc.categoryLabel} · {getToolFormats(tool, lang)}
                                           </span>
+                                          {hasPreset && (
+                                            <span className="text-[#4A6E16] dark:text-[#B8F25C] shrink-0">
+                                              · {tx('Пресет')}
+                                            </span>
+                                          )}
                                         </div>
 
                                         <h3 className="text-[14px] font-semibold text-[#131316] dark:text-[#F5F5F7] group-hover:text-[#4A6E16] dark:group-hover:text-[#B8F25C] truncate transition-colors duration-150">
@@ -2373,7 +3388,7 @@ export default function App() {
                                 );
                               })}
                             </div>
-                          )}
+                          ))}
                         </section>
                       );
                     })}
@@ -2381,84 +3396,315 @@ export default function App() {
                 )}
               </div>
             ) : (
-              /* Focused Distraction-Free Tool Workspace */
-              <div key={activeDef.id} className="space-y-4 animate-panel-in">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <a
-                    href="/"
-                    onClick={(e) => {
-                      if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
-                        e.preventDefault();
-                        selectCategory('all', false);
-                      }
-                    }}
-                    className="inline-flex items-center gap-1.5 text-xs font-medium text-[#3A3A44] dark:text-[#9A9AA4] hover:text-[#131316] dark:hover:text-[#F5F5F7] transition-colors duration-150"
-                  >
-                    <ArrowLeft className="w-3.5 h-3.5 rtl:rotate-180" />
-                    {t('backToAll')}
-                  </a>
-
-                  <button
-                    type="button"
-                    onClick={(e) => toggleFavorite(activeDef.id, e)}
-                    className={`inline-flex items-center gap-1.5 px-3 h-8 text-xs font-medium rounded-[10px] border transition-colors duration-150 ${
-                      favoriteIds.includes(activeDef.id)
-                        ? 'bg-[#B8F25C]/25 text-[#4A6E16] border-[#4A6E16]/30 dark:bg-[#B8F25C]/15 dark:text-[#B8F25C] dark:border-[#B8F25C]/30'
-                        : 'bg-[#F5F5F7] dark:bg-[#161718] text-[#3A3A44] dark:text-[#9A9AA4] border-[#131316]/8 dark:border-white/10 hover:text-[#131316] dark:hover:text-[#F5F5F7]'
-                    }`}
-                  >
-                    <Star
-                      className={`w-3.5 h-3.5 ${
-                        favoriteIds.includes(activeDef.id) ? 'fill-[#B8F25C] text-[#4A6E16] dark:text-[#B8F25C]' : ''
-                      }`}
-                    />
-                    <span>
-                      {favoriteIds.includes(activeDef.id) ? t('removeFavorite') : t('addFavorite')}
-                    </span>
-                  </button>
-                </div>
-
-                {/* Horizontal Sibling Quick Switcher */}
-                <div className="flex items-center gap-1 p-1 bg-[#F5F5F7] dark:bg-[#161718] border border-[#131316]/8 dark:border-white/8 rounded-[14px] overflow-x-auto no-scrollbar max-w-full">
-                  {siblingTools.map((sib) => {
-                    const SiblingIcon = TOOL_ICONS[sib.id];
-                    const active = sib.id === activeDef.id;
-                    return (
-                      <a
-                        key={sib.id}
-                        href={`/${sib.id}`}
-                        ref={
-                          active
-                            ? (el) => {
-                                el?.scrollIntoView({ block: 'nearest', inline: 'center' });
-                              }
-                            : undefined
-                        }
-                        onMouseEnter={() => preloadTool(sib.id)}
-                        onFocus={() => preloadTool(sib.id)}
-                        onClick={(e) => {
-                          if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
-                            e.preventDefault();
-                            openTool(sib.id);
-                          }
-                        }}
-                        className={`inline-flex items-center gap-1.5 px-3 h-7.5 text-xs font-medium rounded-[10px] transition-colors duration-150 whitespace-nowrap shrink-0 ${
-                          active
-                            ? 'bg-white dark:bg-[#1F211F] text-[#131316] dark:text-[#B8F25C] border border-[#131316]/8 dark:border-white/12 shadow-[0_1px_2px_rgba(0,0,0,0.05)] font-semibold'
-                            : 'text-[#3A3A44] dark:text-[#9A9AA4] hover:text-[#131316] dark:hover:text-[#F5F5F7]'
-                        }`}
+              /* Focused Distraction-Free Tool Workspace Header */
+              <div className="space-y-4">
+                {sortedOpenTabs.length > 0 && (
+                  <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar p-1 rounded-[13px] border border-[#131316]/8 dark:border-white/10 bg-[#F5F5F7] dark:bg-[#161718]">
+                    {sortedOpenTabs.map((tabId) => {
+                      const def = TOOLS.find((item) => item.id === tabId);
+                      if (!def) return null;
+                      const TabIcon = TOOL_ICONS[def.id];
+                      const isTabCurrent = tabId === activeDef.id;
+                      const isPinned = pinnedTabs.includes(tabId);
+                      return (
+                        <div
+                          key={tabId}
+                          className={`group inline-flex items-center rounded-[9px] text-xs shrink-0 transition-colors ${
+                            isTabCurrent
+                              ? 'bg-[#141813] text-[#F5F5F7] dark:bg-[#B8F25C] dark:text-[#131316] font-semibold shadow-sm'
+                              : isPinned
+                                ? 'bg-white dark:bg-[#1F211F] text-[#131316] dark:text-[#F5F5F7] border border-[#4A6E16]/35 dark:border-[#B8F25C]/35'
+                                : 'bg-white/75 dark:bg-[#1F211F] text-[#3A3A44] dark:text-[#9A9AA4] border border-[#131316]/8 dark:border-white/10 hover:text-[#131316] dark:hover:text-[#F5F5F7]'
+                          }`}
+                        >
+                          <button
+                            type="button"
+                            onClick={() => openTool(tabId)}
+                            className="inline-flex items-center gap-1.5 ps-2.5 pe-1.5 h-7.5 whitespace-nowrap"
+                          >
+                            <TabIcon
+                              className={`w-3.5 h-3.5 ${
+                                isTabCurrent
+                                  ? 'text-[#B8F25C] dark:text-[#131316]'
+                                  : 'text-[#4A6E16] dark:text-[#B8F25C]'
+                              }`}
+                            />
+                            <span>{getToolText(def, lang).shortTitle}</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={(e) => togglePinTab(tabId, e)}
+                            aria-label={isPinned ? tx('Открепить вкладку') : tx('Закрепить вкладку')}
+                            title={isPinned ? tx('Открепить вкладку') : tx('Закрепить вкладку')}
+                            className={`p-1 rounded-md transition-colors ${
+                              isPinned
+                                ? isTabCurrent
+                                  ? 'text-[#B8F25C] dark:text-[#131316]'
+                                  : 'text-[#4A6E16] dark:text-[#B8F25C]'
+                                : isTabCurrent
+                                  ? 'text-[#9A9AA4] dark:text-[#131316]/65 sm:opacity-0 sm:group-hover:opacity-100'
+                                  : 'text-[#9898A6] dark:text-[#52525E] sm:opacity-0 sm:group-hover:opacity-100 hover:text-[#4A6E16] dark:hover:text-[#B8F25C]'
+                            }`}
+                          >
+                            {isPinned ? <PinOff className="w-3 h-3" /> : <Pin className="w-3 h-3" />}
+                          </button>
+                          {!isPinned && (
+                            <button
+                              type="button"
+                              onClick={(e) => closeTab(tabId, e)}
+                              aria-label={t('close')}
+                              className={`p-1 me-1 rounded-md transition-colors ${
+                                isTabCurrent
+                                  ? 'text-[#9A9AA4] hover:text-white dark:text-[#131316]/70 dark:hover:text-[#131316]'
+                                  : 'text-[#52525E] hover:text-[#131316] dark:text-[#71717A] dark:hover:text-[#F5F5F7]'
+                              }`}
+                            >
+                              <X className="w-3 h-3" />
+                            </button>
+                          )}
+                        </div>
+                      );
+                    })}
+                    <button
+                      type="button"
+                      onClick={() => setPaletteOpen(true)}
+                      aria-label={t('quickSearch')}
+                      title={t('quickSearch')}
+                      className="w-7.5 h-7.5 rounded-[9px] inline-flex items-center justify-center text-[#3A3A44] dark:text-[#9A9AA4] hover:bg-white dark:hover:bg-[#1F211F] hover:text-[#131316] dark:hover:text-[#F5F5F7] shrink-0 transition-colors"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                    </button>
+                    {openTabs.some((id) => !pinnedTabs.includes(id)) && openTabs.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={closeAllTabs}
+                        className="ms-auto px-2.5 h-7.5 rounded-[9px] text-[11px] font-medium text-[#52525E] hover:text-red-600 dark:text-[#9A9AA4] dark:hover:text-red-400 hover:bg-white dark:hover:bg-[#1F211F] whitespace-nowrap shrink-0 transition-colors"
                       >
-                        <SiblingIcon className="w-3.5 h-3.5 opacity-80" />
-                        <span>{getToolText(sib, lang).shortTitle}</span>
-                      </a>
-                    );
-                  })}
+                        {pinnedTabs.length > 0 ? tx('Закрыть незакреплённые') : tx('Закрыть все')}
+                      </button>
+                    )}
+                  </div>
+                )}
+
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5 text-xs text-[#3A3A44] dark:text-[#9A9AA4] min-w-0">
+                    <a
+                      href="/"
+                      onClick={(e) => {
+                        if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+                          e.preventDefault();
+                          selectCategory('all', false);
+                        }
+                      }}
+                      className="inline-flex items-center gap-1.5 font-medium hover:text-[#131316] dark:hover:text-[#F5F5F7] transition-colors duration-150 shrink-0"
+                    >
+                      <ArrowLeft className="w-3.5 h-3.5 rtl:rotate-180" />
+                      <span>{t('backToAll')}</span>
+                    </a>
+
+                    {siblingTools.length > 1 && (
+                      <div className="relative" ref={siblingMenuRef}>
+                        <button
+                          type="button"
+                          onClick={() => setSiblingMenuOpen((prev) => !prev)}
+                          aria-expanded={siblingMenuOpen}
+                          className="inline-flex items-center gap-1 px-2 h-7 rounded-[8px] bg-[#F5F5F7] dark:bg-[#161718] border border-[#131316]/8 dark:border-white/10 hover:border-[#4A6E16]/45 dark:hover:border-[#B8F25C]/45 text-xs font-medium text-[#131316] dark:text-[#F5F5F7] transition-colors"
+                        >
+                          <span className="text-[#4A6E16] dark:text-[#B8F25C] truncate max-w-[140px]">
+                            {t(activeDef.category)}
+                          </span>
+                          <span className="font-mono text-[10px] text-[#52525E] dark:text-[#9A9AA4] tabular-nums">
+                            {activeSiblingIdx + 1}/{siblingTools.length}
+                          </span>
+                          <ChevronDown className="w-3 h-3 text-[#52525E]" />
+                        </button>
+
+                        {siblingMenuOpen && (
+                          <div className="animate-modal-in absolute start-0 mt-1.5 w-64 max-h-72 overflow-y-auto thin-scrollbar rounded-[14px] border border-[#131316]/12 dark:border-white/12 bg-white dark:bg-[#161718] shadow-[0_18px_40px_-14px_rgba(19,19,22,0.3)] p-1.5 z-40 space-y-0.5">
+                            {siblingTools.map((sib) => {
+                              const SibIcon = TOOL_ICONS[sib.id];
+                              const active = sib.id === activeDef.id;
+                              return (
+                                <button
+                                  key={sib.id}
+                                  type="button"
+                                  onMouseEnter={() => preloadTool(sib.id)}
+                                  onClick={() => {
+                                    setSiblingMenuOpen(false);
+                                    openTool(sib.id);
+                                  }}
+                                  className={`w-full px-2.5 py-1.5 rounded-[9px] flex items-center gap-2 text-xs text-start transition-colors ${
+                                    active
+                                      ? 'bg-[#B8F25C]/25 dark:bg-[#B8F25C]/15 text-[#4A6E16] dark:text-[#B8F25C] font-semibold'
+                                      : 'text-[#3A3A44] dark:text-[#D4D4D8] hover:bg-[#F5F5F7] dark:hover:bg-[#1F211F]'
+                                  }`}
+                                >
+                                  <SibIcon className="w-3.5 h-3.5 shrink-0 opacity-80" />
+                                  <span className="truncate">{getToolText(sib, lang).shortTitle}</span>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    {prevSiblingTool && nextSiblingTool && (
+                      <div className="inline-flex items-center rounded-[10px] border border-[#131316]/8 dark:border-white/10 bg-[#F5F5F7] dark:bg-[#161718] p-0.5">
+                        <button
+                          type="button"
+                          onMouseEnter={() => preloadTool(prevSiblingTool.id)}
+                          onClick={() => openTool(prevSiblingTool.id)}
+                          aria-label={tx('Предыдущий инструмент в категории')}
+                          title={`${getToolText(prevSiblingTool, lang).shortTitle} (Alt+[)`}
+                          className="w-7 h-7 rounded-[8px] inline-flex items-center justify-center text-[#3A3A44] dark:text-[#9A9AA4] hover:bg-white dark:hover:bg-[#1F211F] hover:text-[#131316] dark:hover:text-[#F5F5F7] transition-colors"
+                        >
+                          <ChevronLeft className="w-3.5 h-3.5 rtl:rotate-180" />
+                        </button>
+                        <button
+                          type="button"
+                          onMouseEnter={() => preloadTool(nextSiblingTool.id)}
+                          onClick={() => openTool(nextSiblingTool.id)}
+                          aria-label={tx('Следующий инструмент в категории')}
+                          title={`${getToolText(nextSiblingTool, lang).shortTitle} (Alt+])`}
+                          className="w-7 h-7 rounded-[8px] inline-flex items-center justify-center text-[#3A3A44] dark:text-[#9A9AA4] hover:bg-white dark:hover:bg-[#1F211F] hover:text-[#131316] dark:hover:text-[#F5F5F7] transition-colors"
+                        >
+                          <ChevronRight className="w-3.5 h-3.5 rtl:rotate-180" />
+                        </button>
+                      </div>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={() => setCompactToolHeader((prev) => !prev)}
+                      className={`inline-flex items-center gap-1.5 px-3 h-8 text-xs font-medium rounded-[10px] border transition-colors duration-150 ${
+                        compactToolHeader
+                          ? 'bg-[#B8F25C]/25 text-[#4A6E16] border-[#4A6E16]/30 dark:bg-[#B8F25C]/15 dark:text-[#B8F25C] dark:border-[#B8F25C]/30'
+                          : 'bg-[#F5F5F7] dark:bg-[#161718] text-[#3A3A44] dark:text-[#9A9AA4] border-[#131316]/8 dark:border-white/10 hover:text-[#131316] dark:hover:text-[#F5F5F7]'
+                      }`}
+                      title={compactToolHeader ? tx('Показать полную шапку') : tx('Компактная шапка')}
+                    >
+                      {compactToolHeader ? (
+                        <PanelTopOpen className="w-3.5 h-3.5 text-[#4A6E16] dark:text-[#B8F25C]" />
+                      ) : (
+                        <PanelTopClose className="w-3.5 h-3.5" />
+                      )}
+                      <span className="hidden sm:inline">
+                        {compactToolHeader ? tx('Полная шапка') : tx('Компактно')}
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setToolShareOpen(true)}
+                      className="inline-flex items-center gap-1.5 px-3 h-8 text-xs font-medium rounded-[10px] border bg-[#F5F5F7] dark:bg-[#161718] text-[#3A3A44] dark:text-[#9A9AA4] border-[#131316]/8 dark:border-white/10 hover:text-[#131316] dark:hover:text-[#F5F5F7] transition-colors duration-150"
+                      title={tx('Поделиться инструментом')}
+                    >
+                      <QrCode className="w-3.5 h-3.5 text-[#4A6E16] dark:text-[#B8F25C]" />
+                      <span className="hidden sm:inline">{tx('Поделиться')}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={(e) => toggleFavorite(activeDef.id, e)}
+                      className={`inline-flex items-center gap-1.5 px-3 h-8 text-xs font-medium rounded-[10px] border transition-colors duration-150 ${
+                        favoriteIds.includes(activeDef.id)
+                          ? 'bg-[#B8F25C]/25 text-[#4A6E16] border-[#4A6E16]/30 dark:bg-[#B8F25C]/15 dark:text-[#B8F25C] dark:border-[#B8F25C]/30'
+                          : 'bg-[#F5F5F7] dark:bg-[#161718] text-[#3A3A44] dark:text-[#9A9AA4] border-[#131316]/8 dark:border-white/10 hover:text-[#131316] dark:hover:text-[#F5F5F7]'
+                      }`}
+                    >
+                      <Star
+                        className={`w-3.5 h-3.5 ${
+                          favoriteIds.includes(activeDef.id) ? 'fill-[#B8F25C] text-[#4A6E16] dark:text-[#B8F25C]' : ''
+                        }`}
+                      />
+                      <span className="hidden sm:inline">
+                        {favoriteIds.includes(activeDef.id) ? t('removeFavorite') : t('addFavorite')}
+                      </span>
+                    </button>
+                  </div>
                 </div>
+
+                {/* Horizontal Sibling Quick Switcher with Left/Right Scroll Arrows (hidden on mobile & compact mode) */}
+                {!compactToolHeader && (
+                  <div className="hidden md:flex relative items-center gap-1 p-1 bg-[#F5F5F7] dark:bg-[#161718] border border-[#131316]/8 dark:border-white/8 rounded-[14px]">
+                    <button
+                      type="button"
+                      aria-label={tx('Прокрутить влево')}
+                      onClick={() => siblingStripRef.current?.scrollBy({ left: -240, behavior: 'smooth' })}
+                      className="hidden sm:inline-flex w-7 h-7.5 items-center justify-center rounded-[9px] text-[#3A3A44] dark:text-[#9A9AA4] hover:bg-white dark:hover:bg-[#1F211F] hover:text-[#131316] dark:hover:text-[#F5F5F7] shrink-0 transition-colors"
+                    >
+                      <ChevronLeft className="w-3.5 h-3.5 rtl:rotate-180" />
+                    </button>
+                    <div
+                      ref={siblingStripRef}
+                      className="flex-1 flex items-center gap-1 overflow-x-auto no-scrollbar min-w-0"
+                    >
+                      {siblingTools.map((sib) => {
+                        const SiblingIcon = TOOL_ICONS[sib.id];
+                        const active = sib.id === activeDef.id;
+                        return (
+                          <a
+                            key={sib.id}
+                            href={`/${sib.id}`}
+                            ref={
+                              active
+                                ? (el) => {
+                                    el?.scrollIntoView({ block: 'nearest', inline: 'center' });
+                                  }
+                                : undefined
+                            }
+                            onMouseEnter={() => preloadTool(sib.id)}
+                            onFocus={() => preloadTool(sib.id)}
+                            onClick={(e) => {
+                              if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+                                e.preventDefault();
+                                openTool(sib.id);
+                              }
+                            }}
+                            className={`inline-flex items-center gap-1.5 px-3 h-7.5 text-xs font-medium rounded-[10px] transition-colors duration-150 whitespace-nowrap shrink-0 ${
+                              active
+                                ? 'bg-white dark:bg-[#1F211F] text-[#131316] dark:text-[#B8F25C] border border-[#131316]/8 dark:border-white/12 shadow-[0_1px_2px_rgba(0,0,0,0.05)] font-semibold'
+                                : 'text-[#3A3A44] dark:text-[#9A9AA4] hover:text-[#131316] dark:hover:text-[#F5F5F7]'
+                            }`}
+                          >
+                            <SiblingIcon className="w-3.5 h-3.5 opacity-80" />
+                            <span>{getToolText(sib, lang).shortTitle}</span>
+                          </a>
+                        );
+                      })}
+                    </div>
+                    <button
+                      type="button"
+                      aria-label={tx('Прокрутить вправо')}
+                      onClick={() => siblingStripRef.current?.scrollBy({ left: 240, behavior: 'smooth' })}
+                      className="hidden sm:inline-flex w-7 h-7.5 items-center justify-center rounded-[9px] text-[#3A3A44] dark:text-[#9A9AA4] hover:bg-white dark:hover:bg-[#1F211F] hover:text-[#131316] dark:hover:text-[#F5F5F7] shrink-0 transition-colors"
+                    >
+                      <ChevronRight className="w-3.5 h-3.5 rtl:rotate-180" />
+                    </button>
+                  </div>
+                )}
 
                 {(() => {
                   const ActiveIcon = TOOL_ICONS[activeDef.id];
                   const loc = getToolText(activeDef, lang);
-                  return (
+                  return compactToolHeader ? (
+                    <div className="px-4 py-2.5 rounded-[16px] border border-[#131316]/8 dark:border-white/8 bg-[#F5F5F7] dark:bg-[#161718] flex flex-wrap items-center justify-between gap-2.5">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div className="w-7.5 h-7.5 rounded-full bg-white dark:bg-[#1F211F] border border-[#131316]/8 dark:border-white/10 text-[#4A6E16] dark:text-[#B8F25C] flex items-center justify-center shrink-0">
+                          <ActiveIcon className="w-3.5 h-3.5" />
+                        </div>
+                        <h1 className="font-display text-base font-bold tracking-[-0.02em] text-[#131316] dark:text-[#F5F5F7] truncate">
+                          {loc.title}
+                        </h1>
+                      </div>
+                      <span className="font-mono text-[11px] text-[#52525E] dark:text-[#9A9AA4] truncate">
+                        {getToolFormats(activeDef, lang)}
+                      </span>
+                    </div>
+                  ) : (
                     <div className="px-5 py-4 rounded-[20px] border border-[#131316]/8 dark:border-white/8 bg-[#F5F5F7] dark:bg-[#161718] flex flex-wrap items-center justify-between gap-3">
                       <div className="flex items-start gap-3.5 min-w-0">
                         <div className="w-9 h-9 rounded-full bg-white dark:bg-[#1F211F] border border-[#131316]/8 dark:border-white/10 shadow-[0_1px_2px_rgba(0,0,0,0.04)] text-[#4A6E16] dark:text-[#B8F25C] flex items-center justify-center shrink-0 mt-0.5">
@@ -2481,22 +3727,39 @@ export default function App() {
                     </div>
                   );
                 })()}
+              </div>
+            )}
 
-                <ToolErrorBoundary
-                  resetKey={activeDef.id}
-                  errorText={t('toolLoadError')}
-                  retryText={t('retry')}
+            {/* Persistent Multi-Tab Mounted Tool Workspaces */}
+            {openTabs.map((tabId) => {
+              const isTabActive = Boolean(activeDef && tabId === activeDef.id && !isStatsRoute && !legalPage);
+              return (
+                <div
+                  key={tabId}
+                  className={isTabActive ? 'block mt-4 animate-panel-in' : 'hidden'}
+                  aria-hidden={!isTabActive}
                 >
-                  <Suspense
-                    fallback={
-                      <div className="p-8 text-center border border-[#131316]/8 dark:border-white/8 rounded-[20px] bg-[#F5F5F7] dark:bg-[#161718] text-xs text-[#3A3A44] dark:text-[#9A9AA4]">
-                        {t('loading')}
-                      </div>
-                    }
+                  <ToolErrorBoundary
+                    resetKey={tabId}
+                    errorText={t('toolLoadError')}
+                    retryText={t('retry')}
                   >
-                    <div className="luma-workspace">{renderActiveTool(activeDef.id)}</div>
-                  </Suspense>
-                </ToolErrorBoundary>
+                    <Suspense
+                      fallback={
+                        <div className="p-8 text-center border border-[#131316]/8 dark:border-white/8 rounded-[20px] bg-[#F5F5F7] dark:bg-[#161718] text-xs text-[#3A3A44] dark:text-[#9A9AA4]">
+                          {t('loading')}
+                        </div>
+                      }
+                    >
+                      <div className="luma-workspace">{renderActiveTool(tabId)}</div>
+                    </Suspense>
+                  </ToolErrorBoundary>
+                </div>
+              );
+            })}
+
+            {activeDef && !isStatsRoute && !legalPage && (
+              <div className="mt-4 space-y-4">
 
                 {lastOutput && (
                   <div className="rounded-[18px] border border-[#4A6E16]/25 dark:border-[#B8F25C]/25 bg-[#F5F5F7] dark:bg-[#161718] p-3.5 sm:p-4 flex flex-col gap-2.5 animate-panel-in">
@@ -2817,7 +4080,15 @@ export default function App() {
                   {active && (
                     <span className="absolute top-0 inset-x-4 h-0.5 bg-[#4A6E16] dark:bg-[#B8F25C] rounded-full" />
                   )}
-                  <Icon className="w-4 h-4" />
+                  <span className="relative">
+                    <Icon className="w-4 h-4" />
+                    {id === 'recent' && sessionOutputs.length > 0 && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute -top-0.5 -end-1 w-2 h-2 rounded-full bg-[#B8F25C] ring-2 ring-white dark:ring-[#0E0F0E]"
+                      />
+                    )}
+                  </span>
                   <span className="text-[10px] font-medium leading-none truncate max-w-full px-1">
                     {label}
                   </span>
@@ -2849,6 +4120,14 @@ export default function App() {
             open={true}
             onClose={() => setMobileSheet('none')}
             recentTools={recentTools}
+            favoriteTools={favoriteTools}
+            sessionOutputs={sessionOutputs}
+            sessionZipBusy={sessionZipBusy}
+            canShareFiles={canWebShareFiles}
+            onDownloadAllSessionZip={() => void handleDownloadAllSessionZip()}
+            onShareSessionFile={(file) => void handleShareSessionFile(file)}
+            onClearSession={clearSessionOutputs}
+            onOpenToolWithFiles={(id, files) => void openToolWithFiles(id, files)}
             onSelectTool={(id) => openTool(id)}
             onOpenServices={() => setMobileSheet('services')}
             onClearHistory={clearHistory}
@@ -2866,6 +4145,7 @@ export default function App() {
             onToggleShowRecentBar={setShowRecentBar}
             recentCount={recentIds.length}
             onClearHistory={clearHistory}
+            onResetAllData={resetAllUserData}
             lang={lang}
             onSelectLang={setLang}
             onOpenFeedback={(mode) => setFeedbackModalMode(mode)}
@@ -2883,10 +4163,12 @@ export default function App() {
             onToggleShowRecentBar={setShowRecentBar}
             recentCount={recentIds.length}
             onClearHistory={clearHistory}
+            onResetAllData={resetAllUserData}
             lang={lang}
             onSelectLang={setLang}
             onOpenFeedback={(mode) => setFeedbackModalMode(mode)}
             onOpenLegal={openLegalPage}
+            onOpenShortcuts={() => setShortcutsOpen(true)}
           />
         )}
 
@@ -2903,6 +4185,22 @@ export default function App() {
             open={true}
             onClose={() => setPaletteOpen(false)}
             onSelect={(id) => openTool(id)}
+            onRunPipeline={handleRunPipelineFromPalette}
+            recentIds={recentIds}
+            favoriteIds={favoriteIds}
+            onToggleFavorite={toggleFavorite}
+            actions={paletteActions}
+          />
+        )}
+
+        <KeyboardShortcutsModal open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
+
+        {toolShareOpen && activeDef && (
+          <ToolShareModal
+            open={true}
+            onClose={() => setToolShareOpen(false)}
+            title={getToolText(activeDef, lang).title}
+            url={window.location.href}
           />
         )}
 
@@ -2922,6 +4220,160 @@ export default function App() {
             open={true}
             onClose={() => setDonateOpen(false)}
           />
+        )}
+
+        {sessionTrayOpen && (
+          <div
+            className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-[#131316]/40 dark:bg-[#080908]/75 backdrop-blur-sm"
+            onClick={() => setSessionTrayOpen(false)}
+            role="dialog"
+            aria-modal="true"
+            aria-label={tx('Файлы сессии')}
+          >
+            <div
+              className="animate-modal-in w-full sm:max-w-lg bg-white dark:bg-[#161718] border-t sm:border border-[#131316]/12 dark:border-white/12 rounded-t-[22px] sm:rounded-[22px] shadow-[0_24px_64px_-16px_rgba(19,19,22,0.28)] overflow-hidden pb-safe"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="w-9 h-1 bg-[#131316]/15 dark:bg-white/15 rounded-full mx-auto mt-2.5 sm:hidden" />
+              <div className="px-5 py-4 border-b border-[#131316]/8 dark:border-white/8 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2 min-w-0">
+                  <FolderArchive className="w-4 h-4 text-[#4A6E16] dark:text-[#B8F25C] shrink-0" />
+                  <h2 className="font-display text-sm font-bold text-[#131316] dark:text-[#F5F5F7] truncate">
+                    {tx('Файлы сессии')} ({sessionOutputs.length})
+                  </h2>
+                </div>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  {sessionOutputs.length > 1 && (
+                    <button
+                      type="button"
+                      disabled={sessionZipBusy}
+                      onClick={() => void handleDownloadAllSessionZip()}
+                      className="inline-flex items-center gap-1.5 px-2.5 h-7.5 text-[11px] font-semibold luma-btn-dark rounded-[9px] disabled:opacity-60"
+                    >
+                      {sessionZipBusy ? (
+                        <Loader2 className="w-3 h-3 animate-spin text-[#B8F25C] dark:text-[#131316]" />
+                      ) : (
+                        <Archive className="w-3 h-3 text-[#B8F25C] dark:text-[#131316]" />
+                      )}
+                      <span>{tx('Всё в ZIP')}</span>
+                    </button>
+                  )}
+                  {sessionOutputs.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => clearSessionOutputs()}
+                      className="inline-flex items-center gap-1 px-2.5 h-7 text-[11px] font-medium text-[#3A3A44] hover:text-red-600 dark:text-[#9A9AA4] dark:hover:text-red-400 rounded-lg hover:bg-[#F5F5F7] dark:hover:bg-[#1F211F] transition-colors"
+                    >
+                      <Trash2 className="w-3 h-3" />
+                      <span>{t('clear')}</span>
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setSessionTrayOpen(false)}
+                    aria-label={t('close')}
+                    className="w-8 h-8 flex items-center justify-center text-[#3A3A44] hover:text-[#131316] dark:text-[#9A9AA4] dark:hover:text-[#F5F5F7] rounded-[10px] hover:bg-[#F5F5F7] dark:hover:bg-[#1F211F]"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+
+              <div className="max-h-[65vh] overflow-y-auto thin-scrollbar divide-y divide-[#131316]/6 dark:divide-white/6">
+                {sessionOutputs.length === 0 ? (
+                  <div className="py-10 px-5 text-center text-xs text-[#3A3A44] dark:text-[#9A9AA4]">
+                    {tx('Скачанные за текущую сессию файлы появятся здесь для быстрого доступа.')}
+                  </div>
+                ) : (
+                  sessionOutputs.map((rec) => {
+                    let canShareThis = false;
+                    if (canWebShareFiles) {
+                      try {
+                        canShareThis = navigator.canShare({ files: [rec.file] });
+                      } catch {
+                        canShareThis = false;
+                      }
+                    }
+                    return (
+                    <div key={rec.id} className="p-4 space-y-2.5">
+                      <div className="flex items-center justify-between gap-2.5">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <span className="font-mono text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-[#141813] text-[#B8F25C] dark:bg-[#B8F25C] dark:text-[#131316] shrink-0">
+                            {rec.ext}
+                          </span>
+                          <div className="min-w-0">
+                            <p className="text-xs font-semibold text-[#131316] dark:text-[#F5F5F7] truncate">
+                              {rec.name}
+                            </p>
+                            <p className="font-mono text-[11px] text-[#52525E] dark:text-[#9A9AA4] tabular-nums">
+                              {rec.sizeLabel}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          {canShareThis && (
+                            <button
+                              type="button"
+                              onClick={() => void handleShareSessionFile(rec.file)}
+                              aria-label={tx('Поделиться')}
+                              title={tx('Поделиться')}
+                              className="w-8 h-8 inline-flex items-center justify-center rounded-[9px] bg-[#F5F5F7] dark:bg-[#1F211F] border border-[#131316]/10 dark:border-white/12 text-[#131316] dark:text-[#F5F5F7] hover:border-[#4A6E16]/50 dark:hover:border-[#B8F25C]/50 transition-colors"
+                            >
+                              <Share2 className="w-3.5 h-3.5 text-[#4A6E16] dark:text-[#B8F25C]" />
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const url = URL.createObjectURL(rec.file);
+                              const a = document.createElement('a');
+                              a.href = url;
+                              a.download = rec.name;
+                              document.body.appendChild(a);
+                              a.click();
+                              document.body.removeChild(a);
+                              setTimeout(() => URL.revokeObjectURL(url), 1000);
+                            }}
+                            className="inline-flex items-center gap-1.5 px-3 h-8 text-xs font-semibold luma-btn-dark rounded-[9px] shrink-0"
+                          >
+                            <Download className="w-3.5 h-3.5 text-[#B8F25C] dark:text-[#131316]" />
+                            <span>{tx('Скачать')}</span>
+                          </button>
+                        </div>
+                      </div>
+
+                      {rec.matchedIds.length > 0 && (
+                        <div className="flex flex-wrap gap-1.5">
+                          {rec.matchedIds.slice(0, 4).map((mId) => {
+                            const def = TOOLS.find((item) => item.id === mId);
+                            if (!def) return null;
+                            const MIcon = TOOL_ICONS[def.id];
+                            return (
+                              <button
+                                key={def.id}
+                                type="button"
+                                onClick={() => {
+                                  setSessionTrayOpen(false);
+                                  void openToolWithFiles(def.id, [rec.file]);
+                                }}
+                                className="px-2.5 h-7 rounded-[8px] border border-[#131316]/10 dark:border-white/12 bg-[#F5F5F7] dark:bg-[#1F211F] hover:border-[#4A6E16]/50 dark:hover:border-[#B8F25C]/50 inline-flex items-center gap-1.5 text-[11px] font-medium text-[#131316] dark:text-[#F5F5F7] transition-colors"
+                              >
+                                <MIcon className="w-3 h-3 text-[#4A6E16] dark:text-[#B8F25C]" />
+                                <span>{getToolText(def, lang).shortTitle}</span>
+                                <ArrowUpRight className="w-3 h-3 text-[#52525E]" />
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                    );
+                  })
+                )}
+              </div>
+            </div>
+          </div>
         )}
 
         {pasteToast && (
@@ -2970,6 +4422,34 @@ export default function App() {
                 })}
               </div>
             )}
+          </div>
+        )}
+
+        {showBackToTop && !pasteToast && (
+          <button
+            type="button"
+            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            aria-label={tx('Наверх')}
+            title={tx('Наверх')}
+            className="animate-modal-in fixed bottom-16 md:bottom-6 end-4 z-30 w-10 h-10 rounded-full luma-btn-dark flex items-center justify-center shadow-[0_12px_30px_-8px_rgba(19,19,22,0.45)]"
+          >
+            <ArrowUp className="w-4 h-4 text-[#B8F25C] dark:text-[#131316]" />
+          </button>
+        )}
+
+        {globalFileDrag && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none fixed inset-0 z-40 border-[3px] border-dashed border-[#B8F25C] bg-[#131316]/12 dark:bg-[#080908]/30 transition-opacity"
+          >
+            <div className="fixed top-16 left-1/2 -translate-x-1/2 px-4 py-2.5 rounded-[14px] bg-[#141813] text-[#F5F5F7] border border-[#B8F25C]/45 shadow-[0_18px_40px_-10px_rgba(0,0,0,0.5)] flex items-center gap-2.5 max-w-[92vw]">
+              <Upload className="w-4 h-4 text-[#B8F25C] shrink-0" />
+              <span className="text-xs font-semibold truncate">
+                {activeDef
+                  ? `${tx('Отпустите файл — добавим в')} «${getToolText(activeDef, lang).shortTitle}»`
+                  : tx('Отпустите файл в любом месте — InTab подберёт нужный инструмент')}
+              </span>
+            </div>
           </div>
         )}
 

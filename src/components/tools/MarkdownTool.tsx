@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Check, Copy, Download } from 'lucide-react';
+import { Check, Copy, Download, Sparkles } from 'lucide-react';
 import { copyToClipboard, downloadText } from '../../utils/format';
 import { consumePendingHandoffText } from '../../utils/fileHandoff';
 import { useLang } from '../../utils/langContext';
@@ -259,6 +259,17 @@ export const MarkdownTool: React.FC = () => {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-end gap-2">
+        <button
+          type="button"
+          onClick={() => {
+            setEdited(false);
+            setMd(SAMPLE_MD_BY_LANG[lang]);
+          }}
+          className="inline-flex items-center gap-1.5 px-3 min-h-[38px] text-xs font-medium bg-[#FCFCFD] dark:bg-[#16181E] border border-zinc-200 dark:border-zinc-800 rounded-xl hover:bg-zinc-50 dark:hover:bg-zinc-900"
+        >
+          <Sparkles className="w-3.5 h-3.5 text-[#4A6E16] dark:text-[#B8F25C]" />
+          <span>{tx('Загрузить пример')}</span>
+        </button>
         <button
           type="button"
           onClick={async () => {

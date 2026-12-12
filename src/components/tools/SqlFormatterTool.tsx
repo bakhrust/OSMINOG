@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { format as formatSql, SqlLanguage } from 'sql-formatter';
-import { Check, Copy, Download, Minimize2 } from 'lucide-react';
+import { Check, Copy, Download, Minimize2, Sparkles } from 'lucide-react';
 import { copyToClipboard, downloadText } from '../../utils/format';
 import { useLang } from '../../utils/langContext';
 
@@ -91,6 +91,18 @@ export const SqlFormatterTool: React.FC = () => {
           >
             <Minimize2 className="w-3.5 h-3.5" />
             {tx('В 1 строку')}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setMinified(false);
+              setInput(SAMPLE_SQL);
+            }}
+            className="inline-flex items-center gap-1.5 px-3 min-h-[38px] text-xs font-medium rounded-md border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+          >
+            <Sparkles className="w-3.5 h-3.5 text-[#4A6E16] dark:text-[#B8F25C]" />
+            <span>{tx('Загрузить пример')}</span>
           </button>
         </div>
 

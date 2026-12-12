@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { Sparkles } from 'lucide-react';
 import type { Lang } from '../../utils/i18n';
 import { useLang } from '../../utils/langContext';
 
@@ -138,8 +139,21 @@ export const RegexTool: React.FC = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className="bg-[#FCFCFD] dark:bg-[#121214] border border-stone-200 dark:border-zinc-800 rounded-xl overflow-hidden">
-          <div className="px-4 py-2.5 border-b border-stone-200 dark:border-zinc-800 text-xs font-medium text-stone-700 dark:text-zinc-300">
-            {tx('Тестовый текст')}
+          <div className="px-4 py-2 border-b border-stone-200 dark:border-zinc-800 flex items-center justify-between gap-2 text-xs font-medium text-stone-700 dark:text-zinc-300">
+            <span>{tx('Тестовый текст')}</span>
+            <button
+              type="button"
+              onClick={() => {
+                setPattern(PRESETS[0].pattern);
+                setFlags({ g: true, i: false, m: true });
+                setEdited(false);
+                setText(SAMPLE_TEXT_BY_LANG[lang]);
+              }}
+              className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium border border-stone-200 dark:border-zinc-700 hover:bg-stone-50 dark:hover:bg-zinc-800 rounded-md transition-colors"
+            >
+              <Sparkles className="w-3 h-3 text-[#4A6E16] dark:text-[#B8F25C]" />
+              <span>{tx('Загрузить пример')}</span>
+            </button>
           </div>
           <textarea
             value={text}

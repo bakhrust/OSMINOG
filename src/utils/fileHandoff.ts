@@ -2,6 +2,7 @@ import { ToolId } from '../types/tools';
 import { matchToolsForFile } from './fileMatch';
 
 export interface ToolOutputRecord {
+  id: string;
   file: File;
   name: string;
   ext: string;
@@ -10,10 +11,14 @@ export interface ToolOutputRecord {
   createdAt: number;
 }
 
+const MAX_SESSION_OUTPUTS = 12;
+
 let lastOutput: ToolOutputRecord | null = null;
+let sessionOutputs: ToolOutputRecord[] = [];
 let pendingHandoffFiles: File[] | null = null;
 let pendingHandoffText: string | null = null;
 const outputListeners = new Set<(record: ToolOutputRecord | null) => void>();
+const sessionListeners = new Set<(records: ToolOutputRecord[]) => void>();
 
 function formatQuickSize(bytes: number): string {
   if (bytes < 1024) return `${Math.max(1, bytes)} B`;
@@ -24,7 +29,8 @@ function formatQuickSize(bytes: number): string {
 
 export function recordToolOutput(file: File): void {
   const ext = (file.name.split('.').pop() || 'FILE').toUpperCase();
-  lastOutput = {
+  const record: ToolOutputRecord = {
+    id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
     file,
     name: file.name,
     ext,
@@ -32,7 +38,10 @@ export function recordToolOutput(file: File): void {
     matchedIds: matchToolsForFile(file.name, file.type),
     createdAt: Date.now(),
   };
+  lastOutput = record;
+  sessionOutputs = [record, ...sessionOutputs].slice(0, MAX_SESSION_OUTPUTS);
   outputListeners.forEach((listener) => listener(lastOutput));
+  sessionListeners.forEach((listener) => listener(sessionOutputs));
 }
 
 export function clearLastOutput(): void {
@@ -50,6 +59,20 @@ export function subscribeLastOutput(listener: (record: ToolOutputRecord | null) 
   listener(lastOutput);
   return () => {
     outputListeners.delete(listener);
+  };
+}
+
+export function clearSessionOutputs(): void {
+  if (sessionOutputs.length === 0) return;
+  sessionOutputs = [];
+  sessionListeners.forEach((listener) => listener(sessionOutputs));
+}
+
+export function subscribeSessionOutputs(listener: (records: ToolOutputRecord[]) => void): () => void {
+  sessionListeners.add(listener);
+  listener(sessionOutputs);
+  return () => {
+    sessionListeners.delete(listener);
   };
 }
 
@@ -75,18 +98,31 @@ export function consumePendingHandoffText(): string | null {
 
 type DropZonePasteHandler = (files: File[]) => void;
 
-const dropZoneHandlers: DropZonePasteHandler[] = [];
+interface DropZoneEntry {
+  handler: DropZonePasteHandler;
+  isActive?: () => boolean;
+}
 
-export function registerDropZoneHandler(handler: DropZonePasteHandler): () => void {
-  dropZoneHandlers.push(handler);
+const dropZoneHandlers: DropZoneEntry[] = [];
+
+export function registerDropZoneHandler(
+  handler: DropZonePasteHandler,
+  isActive?: () => boolean
+): () => void {
+  const entry: DropZoneEntry = { handler, isActive };
+  dropZoneHandlers.push(entry);
   return () => {
-    const idx = dropZoneHandlers.indexOf(handler);
+    const idx = dropZoneHandlers.indexOf(entry);
     if (idx !== -1) dropZoneHandlers.splice(idx, 1);
   };
 }
 
 export function dispatchPasteFiles(files: File[]): boolean {
   if (files.length === 0 || dropZoneHandlers.length === 0) return false;
-  dropZoneHandlers[0](files);
+  const activeEntry =
+    dropZoneHandlers.find((entry) => (entry.isActive ? entry.isActive() : true)) ??
+    dropZoneHandlers[0];
+  if (!activeEntry) return false;
+  activeEntry.handler(files);
   return true;
 }

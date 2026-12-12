@@ -16,7 +16,6 @@ import {
   ShieldCheck,
   Smartphone,
   Upload,
-  WifiOff,
 } from 'lucide-react';
 import { ToolCategory, ToolDefinition, ToolId, TOOLS, getToolFormats, getToolText } from '../types/tools';
 import { Lang } from '../utils/i18n';
@@ -25,6 +24,7 @@ import { preloadTool } from '../utils/toolLoaders';
 import { usePWAInstall } from '../utils/usePWAInstall';
 import { FeedbackMode, FounderSpotlightCard } from './FounderFeedback';
 import { InstallGuideModal } from './PWAInstallButton';
+import { WorkflowPipelines } from './WorkflowPipelines';
 
 type IconComponent = React.FC<{ className?: string }>;
 
@@ -90,7 +90,7 @@ interface LandingCopy {
 
 const LANDING_COPY: Record<Lang, LandingCopy> = {
   ru: {
-    kicker: '111 инструментов · Работает без интернета · 0 байт на сервер',
+    kicker: '111 инструментов · Локально в браузере · 0 байт на сервер',
     headlinePrimary: 'Один сервис для файлов, медиа и кода.',
     headlineMuted: 'Прямо у вас в браузере.',
     ctaPrimary: 'Выбрать инструмент',
@@ -126,16 +126,16 @@ const LANDING_COPY: Record<Lang, LandingCopy> = {
     bandTitle: 'Всё готово к работе.',
     bandMuted: 'Перейдите в каталог из 111 инструментов ниже.',
     bandCta: 'Открыть весь каталог',
-    pwaBadge: 'PWA · Без интернета',
+    pwaBadge: 'PWA · Отдельное окно',
     pwaTitle: 'Установите InTab как приложение',
-    pwaDesc: 'Открывается в отдельном окне без вкладок браузера и полностью работает без интернета — удобно в дороге, в самолёте и на рабочем столе.',
-    pwaPoints: ['Работает без интернета', 'На компьютер и телефон', 'Мгновенный старт в 1 клик'],
+    pwaDesc: 'Открывается в отдельном окне без вкладок браузера — удобно запускать с рабочего стола или главного экрана телефона.',
+    pwaPoints: ['Отдельное окно', 'На компьютер и телефон', 'Мгновенный старт в 1 клик'],
     pwaCta: 'Установить приложение',
-    pwaInstalled: 'Приложение установлено и готово к работе без сети',
-    heroOfflineChip: 'Скачать приложение (офлайн)',
+    pwaInstalled: 'Приложение установлено',
+    heroOfflineChip: 'Установить приложение',
   },
   en: {
-    kicker: '111 tools · Works offline · 0 bytes uploaded',
+    kicker: '111 tools · Local in browser · 0 bytes uploaded',
     headlinePrimary: 'One workspace for files, media & code.',
     headlineMuted: 'Running right in your browser.',
     ctaPrimary: 'Browse 111 Tools',
@@ -164,23 +164,23 @@ const LANDING_COPY: Record<Lang, LandingCopy> = {
     bentoFormatsLabel: 'Quick workflows:',
     bentoArchTitle: 'Local-first engine',
     bentoArchDesc: 'Files stay on your device: WebAssembly, Canvas, WebCodecs, and Web Crypto execute locally on your CPU.',
-    bentoMediaTitle: 'Video, photo & audio offline',
+    bentoMediaTitle: 'Video, photo & audio locally',
     bentoMediaDesc: 'Trim video, remove image backgrounds, convert HEIC, build GIFs, and strip EXIF metadata locally.',
     bentoDocsTitle: 'Documents, office & developer tools',
     bentoDocsDesc: 'Merge PDFs, convert Word to PDF, inspect Excel workbooks, build invoices, format JSON, and convert cURL.',
     bandTitle: 'Everything runs on your machine.',
     bandMuted: 'Explore the complete directory of 111 tools below.',
     bandCta: 'Explore full catalog',
-    pwaBadge: 'PWA · Works Offline',
+    pwaBadge: 'PWA · Standalone App',
     pwaTitle: 'Install InTab as an app',
-    pwaDesc: 'Launches in its own dedicated window and works completely without internet — ideal on flights, on the road, or straight from your desktop.',
-    pwaPoints: ['Works without internet', 'Desktop & mobile ready', 'Instant 1-click launch'],
+    pwaDesc: 'Launches in its own dedicated window without browser tabs — quick to open straight from your desktop or phone home screen.',
+    pwaPoints: ['Dedicated window', 'Desktop & mobile ready', 'Instant 1-click launch'],
     pwaCta: 'Install app',
-    pwaInstalled: 'App installed & ready to work offline',
-    heroOfflineChip: 'Install app (offline)',
+    pwaInstalled: 'App installed',
+    heroOfflineChip: 'Install app',
   },
   ja: {
-    kicker: '111個のツール · オフライン対応 · サーバー送信 0B',
+    kicker: '111個のツール · ブラウザ内処理 · サーバー送信 0B',
     headlinePrimary: 'ファイル・メディア・コードを一つの場所で。',
     headlineMuted: 'すべてブラウザ内で完結。',
     ctaPrimary: 'ツールを見る',
@@ -216,16 +216,16 @@ const LANDING_COPY: Record<Lang, LandingCopy> = {
     bandTitle: 'すぐに作業を始められます。',
     bandMuted: '下のカタログから111種類のツールを選べます。',
     bandCta: '全カタログを表示',
-    pwaBadge: 'PWA · オフライン動作',
+    pwaBadge: 'PWA · スタンドアロンアプリ',
     pwaTitle: 'InTab をアプリとしてインストール',
-    pwaDesc: 'インターネット接続がなくても単体アプリのように起動して動作します。移動中や飛行機内、PCのデスクトップ利用に最適です。',
-    pwaPoints: ['ネット接続なしで利用可能', 'PC・スマホ両対応', 'ワンクリック即時起動'],
+    pwaDesc: 'ブラウザのタブを使わずに独立ウィンドウで起動し、PCのデスクトップやスマホのホーム画面から素早く開けます。',
+    pwaPoints: ['独立ウィンドウ起動', 'PC・スマホ両対応', 'ワンクリック即時起動'],
     pwaCta: 'アプリをインストール',
-    pwaInstalled: 'アプリ導入済み・オフライン利用可能',
-    heroOfflineChip: 'アプリ版（オフライン）',
+    pwaInstalled: 'アプリ導入済み',
+    heroOfflineChip: 'アプリ版をインストール',
   },
   ko: {
-    kicker: '111개 도구 · 오프라인 작동 · 서버 전송 0B',
+    kicker: '111개 도구 · 브라우저 로컬 처리 · 서버 전송 0B',
     headlinePrimary: '파일, 미디어, 코드를 하나의 공간에서.',
     headlineMuted: '브라우저에서 바로 실행됩니다.',
     ctaPrimary: '도구 둘러보기',
@@ -261,16 +261,16 @@ const LANDING_COPY: Record<Lang, LandingCopy> = {
     bandTitle: '모든 준비가 완료되었습니다.',
     bandMuted: '아래 디렉토리에서 111개 도구를 바로 탐색하세요.',
     bandCta: '전체 카탈로그 보기',
-    pwaBadge: 'PWA · 오프라인 지원',
+    pwaBadge: 'PWA · 독립 앱 모드',
     pwaTitle: 'InTab을 앱으로 설치하세요',
-    pwaDesc: '인터넷 연결 없이도 독립 창에서 바로 실행되어 이동 중이나 비행기 안, 데스크톱에서 언제든 빠르게 작업할 수 있습니다.',
-    pwaPoints: ['인터넷 없이 작동', 'PC 및 모바일 지원', '원클릭 즉시 실행'],
+    pwaDesc: '브라우저 탭 없이 독립 창에서 바로 열려 PC 바탕화면이나 스마트폰 홈 화면에서 빠르게 실행할 수 있습니다.',
+    pwaPoints: ['독립 창 실행', 'PC 및 모바일 지원', '원클릭 즉시 실행'],
     pwaCta: '앱 설치하기',
-    pwaInstalled: '앱 설치됨 · 오프라인 사용 가능',
-    heroOfflineChip: '앱 설치 (오프라인)',
+    pwaInstalled: '앱 설치됨',
+    heroOfflineChip: '앱 설치',
   },
   ar: {
-    kicker: '111 أداة · يعمل بدون إنترنت · 0 بايت للخادم',
+    kicker: '111 أداة · معالجة محلية بالمتصفح · 0 بايت للخادم',
     headlinePrimary: 'مساحة واحدة للملفات والوسائط والبرمجة.',
     headlineMuted: 'تعمل مباشرة في متصفحك.',
     ctaPrimary: 'تصفح الأدوات',
@@ -306,16 +306,16 @@ const LANDING_COPY: Record<Lang, LandingCopy> = {
     bandTitle: 'كل شيء جاهز على جهازك.',
     bandMuted: 'استكشف الدليل الكامل الذي يضم 111 أداة أدناه.',
     bandCta: 'استعراض الكتالوج الكامل',
-    pwaBadge: 'PWA · يعمل دون إنترنت',
+    pwaBadge: 'PWA · تطبيق مستقل',
     pwaTitle: 'ثبّت InTab كتطبيق على جهازك',
-    pwaDesc: 'يفتح في نافذة مستقلة ويعمل بالكامل بدون اتصال بالإنترنت — مثالي أثناء السفر أو مباشرة من سطح المكتب والهاتف.',
-    pwaPoints: ['يعمل بدون إنترنت', 'للحاسوب والهاتف', 'تشغيل فوري بنقرة واحدة'],
+    pwaDesc: 'يفتح في نافذة مستقلة بدون تبويبات المتصفح — لسهولة التشغيل السريع من سطح المكتب أو شاشة الهاتف.',
+    pwaPoints: ['نافذة مستقلة', 'للحاسوب والهاتف', 'تشغيل فوري بنقرة واحدة'],
     pwaCta: 'تثبيت التطبيق',
-    pwaInstalled: 'التطبيق مثبت وجاهز للعمل دون إنترنت',
-    heroOfflineChip: 'تثبيت التطبيق (بدون إنترنت)',
+    pwaInstalled: 'التطبيق مثبت',
+    heroOfflineChip: 'تثبيت التطبيق',
   },
   zh: {
-    kicker: '111 款工具 · 支持离线使用 · 0 字节上传',
+    kicker: '111 款工具 · 浏览器本地处理 · 0 字节上传',
     headlinePrimary: '文件、媒体与代码，一站式工作台。',
     headlineMuted: '完全在浏览器本地运行。',
     ctaPrimary: '浏览 111 款工具',
@@ -351,16 +351,16 @@ const LANDING_COPY: Record<Lang, LandingCopy> = {
     bandTitle: '一切均已在本地就绪。',
     bandMuted: '向下探索完整的 111 款工具目录。',
     bandCta: '查看全部工具目录',
-    pwaBadge: 'PWA · 离线可用',
+    pwaBadge: 'PWA · 独立应用',
     pwaTitle: '将 InTab 安装为独立应用',
-    pwaDesc: '无需打开浏览器标签页，断网状态下也能在电脑或手机上秒级启动全部 111 款本地工具。',
-    pwaPoints: ['无网络照常使用', '适配电脑与手机', '桌面一键快速打开'],
+    pwaDesc: '无需打开浏览器标签页，在独立窗口中启动，方便从电脑桌面或手机主屏幕一键打开。',
+    pwaPoints: ['独立窗口启动', '适配电脑与手机', '桌面一键快速打开'],
     pwaCta: '安装应用',
-    pwaInstalled: '已安装应用 · 支持完全离线使用',
-    heroOfflineChip: '安装离线应用',
+    pwaInstalled: '已安装应用',
+    heroOfflineChip: '安装应用',
   },
   fr: {
-    kicker: '111 outils · Fonctionne hors ligne · 0 octet envoyé',
+    kicker: '111 outils · Local dans le navigateur · 0 octet envoyé',
     headlinePrimary: 'Un seul espace pour fichiers, médias et code.',
     headlineMuted: 'Directement dans votre navigateur.',
     ctaPrimary: 'Explorer les 111 outils',
@@ -389,20 +389,20 @@ const LANDING_COPY: Record<Lang, LandingCopy> = {
     bentoFormatsLabel: 'Raccourcis fréquents :',
     bentoArchTitle: 'Architecture 100 % locale',
     bentoArchDesc: 'WebAssembly, Canvas, WebCodecs et Web Crypto tournent sur votre appareil sans aucun transfert réseau.',
-    bentoMediaTitle: 'Vidéo, photo et audio hors ligne',
+    bentoMediaTitle: 'Vidéo, photo et audio en local',
     bentoMediaDesc: 'Découpez vos vidéos, supprimez l’arrière-plan, convertissez HEIC, créez des GIF et nettoyez les métadonnées EXIF.',
     bentoDocsTitle: 'Documents, bureautique et code',
     bentoDocsDesc: 'Fusion PDF, Word vers PDF, lecteur Excel, factures, formatage JSON et conversion cURL.',
     bandTitle: 'Tout s’exécute sur votre appareil.',
     bandMuted: 'Parcourez l’annuaire complet des 111 outils ci-dessous.',
     bandCta: 'Voir tout le catalogue',
-    pwaBadge: 'PWA · Hors ligne',
+    pwaBadge: 'PWA · Application dédiée',
     pwaTitle: 'Installer InTab en tant qu’application',
-    pwaDesc: 'S’ouvre dans sa propre fenêtre et fonctionne entièrement sans Internet — pratique en déplacement, en avion ou depuis votre bureau.',
-    pwaPoints: ['Fonctionne sans Internet', 'PC et smartphone', 'Lancement en 1 clic'],
+    pwaDesc: 'S’ouvre dans sa propre fenêtre sans onglets de navigateur — pratique à lancer depuis le bureau ou l’écran d’accueil.',
+    pwaPoints: ['Fenêtre dédiée', 'PC et smartphone', 'Lancement en 1 clic'],
     pwaCta: 'Installer l’app',
-    pwaInstalled: 'Application installée et prête hors ligne',
-    heroOfflineChip: 'Installer l’app (hors ligne)',
+    pwaInstalled: 'Application installée',
+    heroOfflineChip: 'Installer l’app',
   },
 };
 
@@ -705,7 +705,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         <section className="rounded-[24px] border border-[#4A6E16]/20 dark:border-[#B8F25C]/20 bg-gradient-to-br from-[#F5F5F7] via-[#F5F5F7] to-[#B8F25C]/15 dark:from-[#161718] dark:via-[#161718] dark:to-[#B8F25C]/8 p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
           <div className="space-y-2 max-w-2xl">
             <div className="inline-flex items-center gap-2 font-mono text-[11px] font-semibold text-[#4A6E16] dark:text-[#B8F25C]">
-              <WifiOff className="w-3.5 h-3.5 shrink-0" />
+              <Download className="w-3.5 h-3.5 shrink-0" />
               <span>{copy.pwaBadge}</span>
             </div>
             <h2 className="font-display text-lg sm:text-xl font-bold tracking-[-0.025em] text-[#131316] dark:text-[#F5F5F7]">
@@ -769,6 +769,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           onDragLeave={() => onSetDraggingFile(false)}
           onDrop={(e) => {
             e.preventDefault();
+            e.stopPropagation();
             onSetDraggingFile(false);
             const dropped = e.dataTransfer.files?.[0];
             if (dropped) onRouteFile(dropped);
@@ -1032,6 +1033,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           </div>
         </div>
       </section>
+
+      {/* 1-CLICK AUTOMATED WORKFLOW PIPELINES */}
+      <WorkflowPipelines />
 
       {/* FOUNDER SPOTLIGHT & SUGGEST TOOL / FEEDBACK SECTION */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">

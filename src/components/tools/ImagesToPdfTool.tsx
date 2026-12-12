@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { PDFDocument } from 'pdf-lib';
-import { ArrowDown, ArrowUp, Download, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, Download, GripVertical, Trash2 } from 'lucide-react';
 import { DropZone } from '../DropZone';
 import { downloadBlob, formatBytes } from '../../utils/format';
 import { useLang } from '../../utils/langContext';
@@ -24,6 +24,8 @@ export const ImagesToPdfTool: React.FC<ImagesToPdfToolProps> = ({ initialFiles }
   const [margin, setMargin] = useState<number>(24);
   const [building, setBuilding] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [dragIdx, setDragIdx] = useState<number | null>(null);
+  const [overIdx, setOverIdx] = useState<number | null>(null);
   const imagesRef = useRef<ImgEntry[]>([]);
 
   useEffect(() => {
@@ -62,6 +64,16 @@ export const ImagesToPdfTool: React.FC<ImagesToPdfToolProps> = ({ initialFiles }
       const copy = [...prev];
       const [item] = copy.splice(idx, 1);
       copy.splice(target, 0, item);
+      return copy;
+    });
+  };
+
+  const moveTo = (fromIdx: number, toIdx: number) => {
+    if (fromIdx === toIdx) return;
+    setImages((prev) => {
+      const copy = [...prev];
+      const [item] = copy.splice(fromIdx, 1);
+      copy.splice(toIdx, 0, item);
       return copy;
     });
   };
@@ -232,8 +244,44 @@ export const ImagesToPdfTool: React.FC<ImagesToPdfToolProps> = ({ initialFiles }
 
           <div className="divide-y divide-stone-100 dark:divide-zinc-800/80">
             {images.map((item, idx) => (
-              <div key={item.id} className="px-4 py-2.5 flex items-center justify-between gap-3">
+              <div
+                key={item.id}
+                draggable={images.length > 1}
+                onDragStart={(e) => {
+                  setDragIdx(idx);
+                  e.dataTransfer.effectAllowed = 'move';
+                  e.dataTransfer.setData('application/x-intab-reorder', String(idx));
+                }}
+                onDragOver={(e) => {
+                  if (dragIdx === null) return;
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setOverIdx(idx);
+                }}
+                onDrop={(e) => {
+                  if (dragIdx === null) return;
+                  e.preventDefault();
+                  e.stopPropagation();
+                  moveTo(dragIdx, idx);
+                  setDragIdx(null);
+                  setOverIdx(null);
+                }}
+                onDragEnd={() => {
+                  setDragIdx(null);
+                  setOverIdx(null);
+                }}
+                className={`px-4 py-2.5 flex items-center justify-between gap-3 transition-colors ${
+                  dragIdx === idx ? 'opacity-50' : ''
+                } ${
+                  overIdx === idx && dragIdx !== idx
+                    ? 'bg-[#B8F25C]/15 dark:bg-[#B8F25C]/10 border-t-2 border-t-[#4A6E16] dark:border-t-[#B8F25C]'
+                    : ''
+                }`}
+              >
                 <div className="flex items-center gap-3 min-w-0">
+                  {images.length > 1 && (
+                    <GripVertical className="w-4 h-4 text-stone-400 cursor-grab active:cursor-grabbing shrink-0" />
+                  )}
                   <span className="w-6 text-xs font-mono text-stone-400 tabular-nums shrink-0">
                     {String(idx + 1).padStart(2, '0')}
                   </span>

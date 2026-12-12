@@ -4,6 +4,7 @@ import {
   Check,
   Copy,
   Globe,
+  Keyboard,
   Lightbulb,
   Mail,
   MessageSquare,
@@ -394,6 +395,8 @@ interface DesktopSettingsModalProps {
   onSelectLang: (lang: Lang) => void;
   onOpenFeedback: (mode: FeedbackMode) => void;
   onOpenLegal: (kind: LegalPageKind) => void;
+  onOpenShortcuts?: () => void;
+  onResetAllData?: () => void;
 }
 
 export const DesktopSettingsModal: React.FC<DesktopSettingsModalProps> = ({
@@ -409,11 +412,19 @@ export const DesktopSettingsModal: React.FC<DesktopSettingsModalProps> = ({
   onSelectLang,
   onOpenFeedback,
   onOpenLegal,
+  onOpenShortcuts,
+  onResetAllData,
 }) => {
-  const { t } = useLang();
+  const { t, tx } = useLang();
+  const [confirmReset, setConfirmReset] = useState(false);
+  const [resetDone, setResetDone] = useState(false);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      setConfirmReset(false);
+      setResetDone(false);
+      return;
+    }
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
@@ -569,6 +580,60 @@ export const DesktopSettingsModal: React.FC<DesktopSettingsModalProps> = ({
               <span>{t('clearHistoryLabel')}</span>
               <span className="font-mono text-[#3A3A44] dark:text-[#9A9AA4] tabular-nums">{recentCount}</span>
             </button>
+
+            {onOpenShortcuts && (
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  onOpenShortcuts();
+                }}
+                className="w-full h-9 px-3 flex items-center justify-between text-xs font-medium text-[#131316] dark:text-[#F5F5F7] bg-[#F5F5F7] dark:bg-[#1F211F] border border-[#131316]/8 dark:border-white/10 hover:border-[#4A6E16]/45 dark:hover:border-[#B8F25C]/45 rounded-[12px] transition-colors duration-150"
+              >
+                <span className="inline-flex items-center gap-2">
+                  <Keyboard className="w-3.5 h-3.5 text-[#4A6E16] dark:text-[#B8F25C]" />
+                  <span>{tx('Горячие клавиши')}</span>
+                </span>
+                <kbd className="luma-kbd">?</kbd>
+              </button>
+            )}
+
+            {onResetAllData && (
+              !confirmReset ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setConfirmReset(true);
+                    setResetDone(false);
+                  }}
+                  className="w-full h-9 px-3 flex items-center justify-between text-xs font-medium text-[#3A3A44] hover:text-red-600 dark:text-[#9A9AA4] dark:hover:text-red-400 bg-[#F5F5F7] dark:bg-[#1F211F] border border-[#131316]/8 dark:border-white/10 rounded-[12px] transition-colors duration-150"
+                >
+                  <span>{resetDone ? tx('Настройки и пресеты сброшены') : tx('Сбросить настройки и пресеты')}</span>
+                  {resetDone && <Check className="w-3.5 h-3.5 text-[#4A6E16] dark:text-[#B8F25C]" />}
+                </button>
+              ) : (
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onResetAllData();
+                      setConfirmReset(false);
+                      setResetDone(true);
+                    }}
+                    className="flex-1 h-9 px-3 text-xs font-semibold text-white bg-red-600 hover:bg-red-700 rounded-[12px] transition-colors"
+                  >
+                    {tx('Подтвердить сброс')}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmReset(false)}
+                    className="h-9 px-3 text-xs font-medium text-[#3A3A44] dark:text-[#9A9AA4] bg-[#F5F5F7] dark:bg-[#1F211F] border border-[#131316]/10 dark:border-white/10 rounded-[12px]"
+                  >
+                    {tx('Отмена')}
+                  </button>
+                </div>
+              )
+            )}
           </div>
 
           <div className="grid grid-cols-2 gap-2 pt-3 border-t border-[#131316]/8 dark:border-white/8">

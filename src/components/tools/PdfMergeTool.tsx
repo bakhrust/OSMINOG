@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { PDFDocument } from 'pdf-lib';
-import { ArrowDown, ArrowUp, Download, FileText, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, Download, FileText, GripVertical, Trash2 } from 'lucide-react';
 import { DropZone } from '../DropZone';
 import { downloadBlob, formatBytes } from '../../utils/format';
 import { useLang } from '../../utils/langContext';
@@ -20,6 +20,8 @@ export const PdfMergeTool: React.FC<PdfMergeToolProps> = ({ initialFiles }) => {
   const [pdfs, setPdfs] = useState<PdfItem[]>([]);
   const [merging, setMerging] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [dragIdx, setDragIdx] = useState<number | null>(null);
+  const [overIdx, setOverIdx] = useState<number | null>(null);
 
   const addFiles = async (files: File[]) => {
     setError(null);
@@ -66,6 +68,16 @@ export const PdfMergeTool: React.FC<PdfMergeToolProps> = ({ initialFiles }) => {
     });
   };
 
+  const moveTo = (fromIdx: number, toIdx: number) => {
+    if (fromIdx === toIdx) return;
+    setPdfs((prev) => {
+      const copy = [...prev];
+      const [item] = copy.splice(fromIdx, 1);
+      copy.splice(toIdx, 0, item);
+      return copy;
+    });
+  };
+
   const handleMerge = async () => {
     if (pdfs.length < 2) return;
     setMerging(true);
@@ -97,7 +109,7 @@ export const PdfMergeTool: React.FC<PdfMergeToolProps> = ({ initialFiles }) => {
         multiple
         compact={pdfs.length > 0}
         title="Добавьте PDF-документы для объединения"
-        subtitle="Перетащите несколько файлов · Порядок страниц можно менять кнопками вверх/вниз"
+        subtitle="Перетащите несколько файлов · Порядок документов можно менять перетаскиванием или кнопками"
         onFiles={addFiles}
       />
 
@@ -128,8 +140,44 @@ export const PdfMergeTool: React.FC<PdfMergeToolProps> = ({ initialFiles }) => {
 
           <div className="divide-y divide-stone-100 dark:divide-zinc-800/80">
             {pdfs.map((item, idx) => (
-              <div key={item.id} className="px-4 py-3 flex items-center justify-between gap-4">
+              <div
+                key={item.id}
+                draggable={pdfs.length > 1}
+                onDragStart={(e) => {
+                  setDragIdx(idx);
+                  e.dataTransfer.effectAllowed = 'move';
+                  e.dataTransfer.setData('application/x-intab-reorder', String(idx));
+                }}
+                onDragOver={(e) => {
+                  if (dragIdx === null) return;
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setOverIdx(idx);
+                }}
+                onDrop={(e) => {
+                  if (dragIdx === null) return;
+                  e.preventDefault();
+                  e.stopPropagation();
+                  moveTo(dragIdx, idx);
+                  setDragIdx(null);
+                  setOverIdx(null);
+                }}
+                onDragEnd={() => {
+                  setDragIdx(null);
+                  setOverIdx(null);
+                }}
+                className={`px-4 py-3 flex items-center justify-between gap-4 transition-colors ${
+                  dragIdx === idx ? 'opacity-50' : ''
+                } ${
+                  overIdx === idx && dragIdx !== idx
+                    ? 'bg-[#B8F25C]/15 dark:bg-[#B8F25C]/10 border-t-2 border-t-[#4A6E16] dark:border-t-[#B8F25C]'
+                    : ''
+                }`}
+              >
                 <div className="flex items-center gap-3 min-w-0">
+                  {pdfs.length > 1 && (
+                    <GripVertical className="w-4 h-4 text-stone-400 cursor-grab active:cursor-grabbing shrink-0" />
+                  )}
                   <span className="w-6 text-xs font-mono text-stone-400 tabular-nums shrink-0">
                     {String(idx + 1).padStart(2, '0')}
                   </span>

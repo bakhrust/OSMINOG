@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Check, Copy, Download } from 'lucide-react';
+import { Check, Copy, Download, Sparkles } from 'lucide-react';
 import { copyToClipboard, downloadText } from '../../utils/format';
 import { consumePendingHandoffText } from '../../utils/fileHandoff';
 import type { Lang } from '../../utils/i18n';
@@ -166,7 +166,7 @@ export const CsvJsonTool: React.FC = () => {
           </button>
         </div>
 
-        <div className="flex items-center gap-2 text-xs">
+        <div className="flex flex-wrap items-center gap-2 text-xs">
           <span className="text-zinc-500">{tx('Разделитель:')}</span>
           <select
             value={delimiter}
@@ -177,6 +177,19 @@ export const CsvJsonTool: React.FC = () => {
             <option value=";">{tx('Точка с запятой (;)')}</option>
             <option value={'\t'}>{tx('Табуляция (TSV)')}</option>
           </select>
+          <button
+            type="button"
+            onClick={() => {
+              setDirection('csv2json');
+              setDelimiter(',');
+              setEdited(false);
+              setInput(SAMPLE_CSV_BY_LANG[lang]);
+            }}
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 font-medium border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 rounded-lg transition-colors"
+          >
+            <Sparkles className="w-3.5 h-3.5 text-[#4A6E16] dark:text-[#B8F25C]" />
+            <span>{tx('Загрузить пример')}</span>
+          </button>
         </div>
       </div>
 

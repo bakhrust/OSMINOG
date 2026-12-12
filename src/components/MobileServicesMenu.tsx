@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, Check, ChevronRight, Search, X } from 'lucide-react';
 import { getToolFormats, getToolText, ToolCategory, ToolId, TOOLS } from '../types/tools';
 import { useLang } from '../utils/langContext';
+import { matchesToolSearch } from '../utils/smartSearch';
 
 interface CategoryConfig {
   id: ToolCategory;
@@ -28,7 +29,7 @@ export const MobileServicesMenu: React.FC<MobileServicesMenuProps> = ({
   categories,
   toolIcons,
 }) => {
-  const { lang, t } = useLang();
+  const { lang, t, tx } = useLang();
   const [selectedCat, setSelectedCat] = useState<ToolCategory | null>(null);
   const [localQuery, setLocalQuery] = useState('');
 
@@ -61,21 +62,13 @@ export const MobileServicesMenu: React.FC<MobileServicesMenuProps> = ({
     [activeTool]
   );
 
-  const q = localQuery.trim().toLowerCase();
+  const q = localQuery.trim();
 
   const filteredTools = useMemo(() => {
     if (q) {
       return TOOLS.filter((tool) => {
         if (selectedCat && tool.category !== selectedCat) return false;
-        const loc = getToolText(tool, lang);
-        return (
-          tool.title.toLowerCase().includes(q) ||
-          loc.title.toLowerCase().includes(q) ||
-          loc.shortTitle.toLowerCase().includes(q) ||
-          loc.description.toLowerCase().includes(q) ||
-          tool.formats.toLowerCase().includes(q) ||
-          tool.keywords.some((k) => k.toLowerCase().includes(q))
-        );
+        return matchesToolSearch(tool, q, lang);
       });
     }
     if (selectedCat) {
@@ -157,6 +150,23 @@ export const MobileServicesMenu: React.FC<MobileServicesMenuProps> = ({
             </button>
           )}
         </div>
+        {!localQuery.trim() && !selectedCat && (
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-2">
+            {['Сжать фото', 'Убрать фон', 'Склеить PDF', 'Снять пароль', 'Достать звук'].map((phrase) => {
+              const label = tx(phrase);
+              return (
+                <button
+                  key={phrase}
+                  type="button"
+                  onClick={() => setLocalQuery(label)}
+                  className="px-2.5 h-7 rounded-[8px] bg-[#F5F5F7] dark:bg-[#161718] border border-[#131316]/8 dark:border-white/10 text-[11px] font-medium text-[#131316] dark:text-[#F5F5F7] whitespace-nowrap shrink-0 active:bg-[#B8F25C]/25"
+                >
+                  {label}
+                </button>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       {/* Content: Either Clean 10-Row Category List OR Clean Tool Tap List */}

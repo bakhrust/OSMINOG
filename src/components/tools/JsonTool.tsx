@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Check, Copy, Download, Trash2 } from 'lucide-react';
+import { Check, Copy, Download, Sparkles, Trash2 } from 'lucide-react';
 import { copyToClipboard, downloadText } from '../../utils/format';
 import { consumePendingHandoffText } from '../../utils/fileHandoff';
 import { useLang } from '../../utils/langContext';
@@ -140,6 +140,15 @@ export const JsonTool: React.FC = () => {
             <option value={2}>{tx('2 пробела')}</option>
             <option value={4}>{tx('4 пробела')}</option>
           </select>
+          <button
+            type="button"
+            onClick={() => setInput(SAMPLE_JSON)}
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium border border-stone-200 dark:border-zinc-700 hover:bg-stone-50 dark:hover:bg-zinc-800 rounded-lg transition-colors"
+            title={tx('Загрузить пример')}
+          >
+            <Sparkles className="w-3.5 h-3.5 text-[#4A6E16] dark:text-[#B8F25C]" />
+            <span>{tx('Загрузить пример')}</span>
+          </button>
           <button
             type="button"
             onClick={() => setInput('')}

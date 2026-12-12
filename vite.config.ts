@@ -109,6 +109,7 @@ export default defineConfig(() => {
           'pwa-512x512.png',
           'pwa-maskable-512x512.png',
           'og-preview.jpg',
+          'sw-share.js',
         ],
         manifest: {
           id: '/',
@@ -141,8 +142,64 @@ export default defineConfig(() => {
               purpose: 'maskable',
             },
           ],
+          shortcuts: [
+            {
+              name: 'Compress Images',
+              short_name: 'Compress',
+              url: '/image-compress',
+              icons: [{ src: '/pwa-192x192.png', sizes: '192x192', type: 'image/png' }],
+            },
+            {
+              name: 'Merge PDF',
+              short_name: 'Merge PDF',
+              url: '/pdf-merge',
+              icons: [{ src: '/pwa-192x192.png', sizes: '192x192', type: 'image/png' }],
+            },
+            {
+              name: 'Word to PDF',
+              short_name: 'Word → PDF',
+              url: '/word-to-pdf',
+              icons: [{ src: '/pwa-192x192.png', sizes: '192x192', type: 'image/png' }],
+            },
+            {
+              name: 'Remove Background',
+              short_name: 'Cutout BG',
+              url: '/image-bg-remove',
+              icons: [{ src: '/pwa-192x192.png', sizes: '192x192', type: 'image/png' }],
+            },
+          ],
+          file_handlers: [
+            {
+              action: '/',
+              accept: {
+                'application/pdf': ['.pdf'],
+                'image/*': ['.png', '.jpg', '.jpeg', '.webp', '.svg', '.heic', '.heif', '.gif'],
+                'application/vnd.openxmlformats-officedocument.wordprocessingml.document': ['.docx'],
+                'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx', '.xls'],
+                'text/csv': ['.csv'],
+                'application/json': ['.json'],
+              },
+            },
+          ],
+          share_target: {
+            action: '/share-target',
+            method: 'POST',
+            enctype: 'multipart/form-data',
+            params: {
+              title: 'title',
+              text: 'text',
+              url: 'url',
+              files: [
+                {
+                  name: 'files',
+                  accept: ['image/*', 'application/pdf', 'video/*', 'audio/*', 'text/*', '.docx', '.xlsx', '.csv', '.json', '.heic'],
+                },
+              ],
+            },
+          },
         },
         workbox: {
+          importScripts: ['/sw-share.js'],
           globPatterns: [
             'index.html',
             'assets/**/*.{js,mjs,css,woff,woff2,wasm}',
@@ -150,11 +207,12 @@ export default defineConfig(() => {
             'apple-touch-icon.png',
             'icon.svg',
             'og-preview.jpg',
+            'sw-share.js',
           ],
           globIgnores: ['**/node_modules/**/*', 'sw.js', 'workbox-*.js'],
           maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
           navigateFallback: '/index.html',
-          navigateFallbackDenylist: [/^\/api\//],
+          navigateFallbackDenylist: [/^\/api\//, /^\/share-target$/],
           runtimeCaching: [
             {
               urlPattern: ({sameOrigin, request, url}) =>

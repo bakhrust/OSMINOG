@@ -56,7 +56,7 @@ export const InstallGuideModal: React.FC<InstallGuideModalProps> = ({ open, isIO
         </div>
 
         <p className="text-xs text-[#3A3A44] dark:text-[#D4D4D8] leading-relaxed">
-          {tx('После установки все 111 инструментов будут открываться в отдельном окне и работать даже без интернета.')}
+          {tx('После установки все 111 инструментов будут открываться в отдельном окне и работать прямо на устройстве.')}
         </p>
 
         {isIOS ? (
@@ -113,7 +113,7 @@ export const PWAInstallButton: React.FC<{ variant?: 'header' | 'menu' }> = ({
       <button
         type="button"
         onClick={() => void handleClick()}
-        title={tx('Установить приложение для работы офлайн')}
+        title={tx('Установить как приложение')}
         className={
           variant === 'menu'
             ? 'w-full inline-flex items-center justify-center gap-2 px-3 h-9 text-xs font-medium text-[#131316] dark:text-[#F5F5F7] bg-[#F5F5F7] dark:bg-[#1F211F] border border-[#131316]/12 dark:border-white/14 rounded-[11px] hover:border-[#4A6E16]/50 dark:hover:border-[#B8F25C]/50 transition-colors'
@@ -198,7 +198,7 @@ export const PWAInstallNotification: React.FC = () => {
             <div className="min-w-0">
               <div className="flex items-center gap-1.5 mb-0.5">
                 <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#B8F25C]">
-                  {tx('Работает офлайн')}
+                  {tx('Быстрый запуск')}
                 </span>
               </div>
               <h3 className="font-display text-[13px] font-bold text-white leading-snug">
@@ -218,7 +218,7 @@ export const PWAInstallNotification: React.FC = () => {
         </div>
 
         <p className="text-[11px] text-[#D4D4D8] leading-relaxed">
-          {tx('Открывается без браузера в отдельном окне, работает без интернета и не занимает место в облаке.')}
+          {tx('Открывается в отдельном окне без вкладок браузера и обрабатывает файлы прямо на устройстве.')}
         </p>
 
         <div className="flex items-center gap-2">
@@ -258,7 +258,7 @@ export const OfflineIndicator: React.FC = () => {
       className="fixed bottom-[68px] md:bottom-4 start-4 z-50 flex items-center gap-2 rounded-[12px] bg-[#131316] text-[#F5F5F7] border border-[#B8F25C]/40 px-3 py-2 text-xs font-medium shadow-lg"
     >
       <WifiOff className="w-3.5 h-3.5 text-[#B8F25C] shrink-0" />
-      <span>{tx('Офлайн-режим — инструменты работают локально')}</span>
+      <span>{tx('Нет подключения к интернету')}</span>
     </div>
   );
 };

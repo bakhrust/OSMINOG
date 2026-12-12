@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
+import JSZip from 'jszip';
 import { PDFDocument } from 'pdf-lib';
 import { encryptPDF } from '@pdfsmaller/pdf-encrypt-lite';
 import * as pdfjsLib from 'pdfjs-dist';
 import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
-import { Download, Eye, EyeOff, Lock, Unlock } from 'lucide-react';
+import { Archive, Download, Eye, EyeOff, Lock, Trash2, Unlock } from 'lucide-react';
 import { DropZone } from '../DropZone';
 import { downloadBlob, formatBytes } from '../../utils/format';
 import { useLang } from '../../utils/langContext';
@@ -13,7 +14,7 @@ pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
 export const PdfProtectTool: React.FC = () => {
   const { tx } = useLang();
   const [mode, setMode] = useState<'lock' | 'unlock'>('lock');
-  const [file, setFile] = useState<File | null>(null);
+  const [files, setFiles] = useState<File[]>([]);
   const [password, setPassword] = useState('');
   const [ownerPassword, setOwnerPassword] = useState('');
   const [showPass, setShowPass] = useState(false);
@@ -21,20 +22,69 @@ export const PdfProtectTool: React.FC = () => {
   const [progress, setProgress] = useState('');
   const [error, setError] = useState('');
 
-  const handleFiles = (files: File[]) => {
-    const f = files[0];
-    if (!f) return;
-    if (f.type !== 'application/pdf' && !f.name.toLowerCase().endsWith('.pdf')) {
+  const handleFiles = (incoming: File[]) => {
+    const valid = incoming.filter((f) => f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf'));
+    if (valid.length === 0) {
       setError('Пожалуйста, выберите PDF-файл.');
       return;
     }
     setError('');
     setProgress('');
-    setFile(f);
+    setFiles((prev) => [...prev, ...valid]);
+  };
+
+  const processSinglePdf = async (file: File, idx: number, total: number): Promise<Blob> => {
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    if (mode === 'lock') {
+      if (total > 1) setProgress(`${idx + 1} / ${total}`);
+      const doc = await PDFDocument.load(bytes);
+      const cleanBytes = await doc.save();
+      const encrypted = await Promise.resolve(
+        encryptPDF(cleanBytes, password.trim(), ownerPassword.trim() || password.trim())
+      );
+      return new Blob([new Uint8Array(encrypted)], { type: 'application/pdf' });
+    }
+
+    const loadingTask = pdfjsLib.getDocument({
+      data: bytes,
+      password: password.trim(),
+    });
+    const srcDoc = await loadingTask.promise;
+    const outDoc = await PDFDocument.create();
+
+    for (let p = 1; p <= srcDoc.numPages; p += 1) {
+      setProgress(total > 1 ? `${idx + 1}/${total} · ${p}/${srcDoc.numPages}` : `${p} / ${srcDoc.numPages}`);
+      const page = await srcDoc.getPage(p);
+      const viewport = page.getViewport({ scale: 2 });
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(viewport.width);
+      canvas.height = Math.round(viewport.height);
+      const ctx = canvas.getContext('2d');
+      if (!ctx) continue;
+
+      await page.render({ canvasContext: ctx, viewport, canvas }).promise;
+      const imgBlob = await new Promise<Blob | null>((resolve) =>
+        canvas.toBlob(resolve, 'image/jpeg', 0.92)
+      );
+      if (!imgBlob) continue;
+      const jpgBytes = new Uint8Array(await imgBlob.arrayBuffer());
+      const jpgImg = await outDoc.embedJpg(jpgBytes);
+      const origVp = page.getViewport({ scale: 1 });
+      const pdfPage = outDoc.addPage([origVp.width, origVp.height]);
+      pdfPage.drawImage(jpgImg, {
+        x: 0,
+        y: 0,
+        width: origVp.width,
+        height: origVp.height,
+      });
+    }
+
+    const outBytes = await outDoc.save();
+    return new Blob([new Uint8Array(outBytes)], { type: 'application/pdf' });
   };
 
   const handleProcess = async () => {
-    if (!file) return;
+    if (files.length === 0) return;
     if (!password.trim()) {
       setError('Введите пароль.');
       return;
@@ -45,56 +95,21 @@ export const PdfProtectTool: React.FC = () => {
     setProgress('');
 
     try {
-      const bytes = new Uint8Array(await file.arrayBuffer());
-
-      if (mode === 'lock') {
-        const doc = await PDFDocument.load(bytes);
-        const cleanBytes = await doc.save();
-        const encrypted = await Promise.resolve(
-          encryptPDF(cleanBytes, password.trim(), ownerPassword.trim() || password.trim())
-        );
-        const blob = new Blob([new Uint8Array(encrypted)], { type: 'application/pdf' });
-        downloadBlob(blob, file.name.replace(/\.pdf$/i, '') + '-protected.pdf');
-        setProgress('Готово! Защищённый PDF скачан.');
+      if (files.length === 1) {
+        const blob = await processSinglePdf(files[0], 0, 1);
+        const suffix = mode === 'lock' ? '-protected.pdf' : '-unlocked.pdf';
+        downloadBlob(blob, files[0].name.replace(/\.pdf$/i, '') + suffix);
+        setProgress(mode === 'lock' ? 'Готово! Защищённый PDF скачан.' : 'Готово! Пароль снят, файл скачан.');
       } else {
-        const loadingTask = pdfjsLib.getDocument({
-          data: bytes,
-          password: password.trim(),
-        });
-        const srcDoc = await loadingTask.promise;
-        const outDoc = await PDFDocument.create();
-
-        for (let p = 1; p <= srcDoc.numPages; p += 1) {
-          setProgress(`${p} / ${srcDoc.numPages}`);
-          const page = await srcDoc.getPage(p);
-          const viewport = page.getViewport({ scale: 2 });
-          const canvas = document.createElement('canvas');
-          canvas.width = Math.round(viewport.width);
-          canvas.height = Math.round(viewport.height);
-          const ctx = canvas.getContext('2d');
-          if (!ctx) continue;
-
-          await page.render({ canvasContext: ctx, viewport, canvas }).promise;
-          const imgBlob = await new Promise<Blob | null>((resolve) =>
-            canvas.toBlob(resolve, 'image/jpeg', 0.92)
-          );
-          if (!imgBlob) continue;
-          const jpgBytes = new Uint8Array(await imgBlob.arrayBuffer());
-          const jpgImg = await outDoc.embedJpg(jpgBytes);
-          const origVp = page.getViewport({ scale: 1 });
-          const pdfPage = outDoc.addPage([origVp.width, origVp.height]);
-          pdfPage.drawImage(jpgImg, {
-            x: 0,
-            y: 0,
-            width: origVp.width,
-            height: origVp.height,
-          });
+        const zip = new JSZip();
+        const suffix = mode === 'lock' ? '-protected.pdf' : '-unlocked.pdf';
+        for (let i = 0; i < files.length; i++) {
+          const blob = await processSinglePdf(files[i], i, files.length);
+          zip.file(`${i + 1}_${files[i].name.replace(/\.pdf$/i, '')}${suffix}`, blob);
         }
-
-        const outBytes = await outDoc.save();
-        const blob = new Blob([new Uint8Array(outBytes)], { type: 'application/pdf' });
-        downloadBlob(blob, file.name.replace(/\.pdf$/i, '') + '-unlocked.pdf');
-        setProgress('Готово! Пароль снят, файл скачан.');
+        const zipBlob = await zip.generateAsync({ type: 'blob' });
+        downloadBlob(zipBlob, mode === 'lock' ? 'intab-pdf-protected.zip' : 'intab-pdf-unlocked.zip');
+        setProgress('Готово! Архив с PDF-файлами скачан.');
       }
     } catch {
       setError(
@@ -146,17 +161,41 @@ export const PdfProtectTool: React.FC = () => {
 
       <DropZone
         accept="application/pdf,.pdf"
-        compact={Boolean(file)}
+        multiple
+        compact={files.length > 0}
         title={mode === 'lock' ? 'Выберите PDF для установки пароля' : 'Выберите защищённый PDF для снятия пароля'}
         subtitle="Шифрование и расшифровка происходят локально на вашем устройстве"
         onFiles={handleFiles}
       />
 
-      {file && (
+      {files.length > 0 && (
         <div className="rounded-[10px] border border-zinc-200 dark:border-zinc-800 bg-[#FCFCFD] dark:bg-[#16181E] p-5 space-y-4">
-          <div className="flex items-center justify-between gap-3 text-xs border-b border-zinc-200 dark:border-zinc-800 pb-3">
-            <span className="font-semibold text-zinc-900 dark:text-zinc-100 truncate">{file.name}</span>
-            <span className="font-mono text-zinc-500 shrink-0 tabular-nums">{formatBytes(file.size)}</span>
+          <div className="space-y-1.5 border-b border-zinc-200 dark:border-zinc-800 pb-3">
+            <div className="flex items-center justify-between gap-2 text-xs">
+              <span className="text-zinc-500">
+                {tx('Файлов:')} <strong className="text-zinc-900 dark:text-zinc-100">{files.length}</strong>
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setFiles([]);
+                  setProgress('');
+                  setError('');
+                }}
+                className="inline-flex items-center gap-1 text-xs text-red-600 hover:underline"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                <span>{tx('Очистить всё')}</span>
+              </button>
+            </div>
+            <div className="max-h-28 overflow-y-auto space-y-1">
+              {files.map((f, i) => (
+                <div key={`${f.name}-${i}`} className="flex items-center justify-between gap-3 text-xs">
+                  <span className="font-medium text-zinc-900 dark:text-zinc-100 truncate">{f.name}</span>
+                  <span className="font-mono text-zinc-500 shrink-0 tabular-nums">{formatBytes(f.size)}</span>
+                </div>
+              ))}
+            </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -214,13 +253,17 @@ export const PdfProtectTool: React.FC = () => {
           <button
             type="button"
             disabled={busy || !password.trim()}
-            onClick={handleProcess}
+            onClick={() => void handleProcess()}
             className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold text-white bg-[#1D4ED8] hover:bg-[#1E40AF] dark:bg-[#3B82F6] dark:hover:bg-[#2563EB] disabled:opacity-45 rounded-xl transition-colors"
           >
-            <Download className="w-4 h-4" />
+            {files.length > 1 ? <Archive className="w-4 h-4" /> : <Download className="w-4 h-4" />}
             <span>
               {busy
                 ? tx('Обработка...')
+                : files.length > 1
+                ? mode === 'lock'
+                  ? tx('Зашифровать всё и скачать ZIP')
+                  : tx('Снять пароль и скачать ZIP')
                 : mode === 'lock'
                 ? tx('Зашифровать и скачать PDF')
                 : tx('Снять пароль и скачать PDF')}

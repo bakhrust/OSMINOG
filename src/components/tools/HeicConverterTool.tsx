@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Download, Image as ImageIcon, Trash2 } from 'lucide-react';
+import JSZip from 'jszip';
+import { Archive, Download, Trash2 } from 'lucide-react';
 import { DropZone } from '../DropZone';
 import { downloadBlob, formatBytes, replaceFileExtension } from '../../utils/format';
 import { useLang } from '../../utils/langContext';
@@ -19,6 +20,7 @@ export const HeicConverterTool: React.FC = () => {
   const [items, setItems] = useState<LoadedHeic[]>([]);
   const [outputFormat, setOutputFormat] = useState<'image/jpeg' | 'image/png' | 'image/webp'>('image/jpeg');
   const [quality, setQuality] = useState(0.9);
+  const [busyZip, setBusyZip] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const handleFiles = async (files: File[]) => {
@@ -60,7 +62,7 @@ export const HeicConverterTool: React.FC = () => {
       } catch {
         // fallback reader
         loaded.push({
-          id: `${file.name}-${Date.now()}`,
+          id: `${file.name}-${Date.now()}-${Math.random()}`,
           file,
           name: file.name,
           size: file.size,
@@ -73,7 +75,7 @@ export const HeicConverterTool: React.FC = () => {
     setItems((prev) => [...prev, ...loaded]);
   };
 
-  const convertAndDownload = async (item: LoadedHeic) => {
+  const renderItemBlob = async (item: LoadedHeic): Promise<{ blob: Blob; ext: string } | null> => {
     const img = new Image();
     img.crossOrigin = 'anonymous';
     img.src = item.dataUrl;
@@ -93,21 +95,43 @@ export const HeicConverterTool: React.FC = () => {
     ctx.drawImage(img, 0, 0);
 
     const ext = outputFormat === 'image/png' ? 'png' : outputFormat === 'image/webp' ? 'webp' : 'jpg';
-    canvas.toBlob(
-      (blob) => {
-        if (blob) {
-          downloadBlob(blob, replaceFileExtension(item.name, ext));
-        }
-      },
-      outputFormat,
-      quality
+    const blob = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob((b) => resolve(b), outputFormat, quality)
     );
+    return blob ? { blob, ext } : null;
+  };
+
+  const convertAndDownload = async (item: LoadedHeic) => {
+    const out = await renderItemBlob(item);
+    if (out) {
+      downloadBlob(out.blob, replaceFileExtension(item.name, out.ext));
+    }
+  };
+
+  const downloadAllZip = async () => {
+    if (items.length === 0 || busyZip) return;
+    setBusyZip(true);
+    try {
+      const zip = new JSZip();
+      for (let i = 0; i < items.length; i++) {
+        const out = await renderItemBlob(items[i]);
+        if (out) {
+          zip.file(`${i + 1}_${replaceFileExtension(items[i].name, out.ext)}`, out.blob);
+        }
+      }
+      const zipBlob = await zip.generateAsync({ type: 'blob' });
+      downloadBlob(zipBlob, 'intab-heic-converted.zip');
+    } finally {
+      setBusyZip(false);
+    }
   };
 
   return (
     <div className="space-y-6">
       <DropZone
         accept="image/heic,image/heif,.heic,.heif,image/*"
+        multiple
+        compact={items.length > 0}
         title={tx('Загрузите фотографии HEIC / HEIF')}
         subtitle={tx('Конвертация в стандартные JPEG, PNG или WebP происходит мгновенно в браузере')}
         onFiles={handleFiles}
@@ -127,7 +151,7 @@ export const HeicConverterTool: React.FC = () => {
                 <label className="block text-xs text-zinc-500 mb-1">{tx('Формат результата')}</label>
                 <select
                   value={outputFormat}
-                  onChange={(e) => setOutputFormat(e.target.value as any)}
+                  onChange={(e) => setOutputFormat(e.target.value as 'image/jpeg' | 'image/png' | 'image/webp')}
                   className="px-3 py-1.5 text-xs bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-lg"
                 >
                   <option value="image/jpeg">JPEG (.jpg)</option>
@@ -151,14 +175,30 @@ export const HeicConverterTool: React.FC = () => {
               )}
             </div>
 
-            <button
-              type="button"
-              onClick={() => setItems([])}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs text-red-600 hover:bg-red-50 dark:hover:bg-red-950/50 rounded-lg transition-colors"
-            >
-              <Trash2 className="w-3.5 h-3.5" />
-              {tx('Очистить всё')}
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              {items.length > 1 && (
+                <button
+                  type="button"
+                  disabled={busyZip}
+                  onClick={() => void downloadAllZip()}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-white bg-zinc-950 hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 disabled:opacity-50 rounded-lg transition-colors whitespace-nowrap"
+                >
+                  <Archive className="w-3.5 h-3.5" />
+                  <span>{busyZip ? tx('Обработка...') : tx('Скачать всё (ZIP)')}</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  items.forEach((it) => URL.revokeObjectURL(it.dataUrl));
+                  setItems([]);
+                }}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs text-red-600 hover:bg-red-50 dark:hover:bg-red-950/50 rounded-lg transition-colors"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                {tx('Очистить всё')}
+              </button>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
@@ -178,7 +218,7 @@ export const HeicConverterTool: React.FC = () => {
                 </div>
                 <button
                   type="button"
-                  onClick={() => convertAndDownload(item)}
+                  onClick={() => void convertAndDownload(item)}
                   className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-white bg-[#1D4ED8] hover:bg-[#1E40AF] dark:bg-[#3B82F6] dark:hover:bg-[#2563EB] rounded-lg transition-colors"
                 >
                   <Download className="w-3.5 h-3.5" />
