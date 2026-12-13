@@ -81,8 +81,7 @@ export function applyPageSeo({
     const u = new URL(origin);
     const isPrivateHost =
       u.hostname === 'localhost' ||
-      u.hostname === '127.0.0.1' ||
-      u.hostname.startsWith('ais-dev-');
+      u.hostname === '127.0.0.1';
     if (!isPrivateHost && u.protocol === 'https:') {
       ogImageUrl = `${u.origin}/og-preview.jpg`;
     }

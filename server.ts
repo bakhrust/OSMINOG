@@ -19,14 +19,19 @@ import {
 } from './src/utils/seoMeta.ts';
 
 function resolveRequestBaseUrl(req: Request): string {
-  if (process.env.APP_URL) {
-    return normalizeBaseUrl(process.env.APP_URL);
-  }
   const forwardedProto = req.get('x-forwarded-proto')?.split(',')[0]?.trim();
   const host = req.get('x-forwarded-host')?.split(',')[0]?.trim() || req.get('host');
-  if (host) {
+  if (
+    host &&
+    !host.startsWith('localhost') &&
+    !host.startsWith('127.0.0.1') &&
+    !host.startsWith('0.0.0.0')
+  ) {
     const proto = forwardedProto || req.protocol || 'https';
     return normalizeBaseUrl(`${proto}://${host}`);
+  }
+  if (process.env.APP_URL) {
+    return normalizeBaseUrl(process.env.APP_URL);
   }
   return DEFAULT_APP_URL;
 }
@@ -125,6 +130,20 @@ async function startServer() {
     const baseUrl = resolveRequestBaseUrl(req);
     const xml = buildSitemapXml(baseUrl);
     res.type('application/xml; charset=utf-8').send(xml);
+  });
+
+  app.get('/og-preview.jpg', (_req, res) => {
+    const distOg = path.resolve(process.cwd(), 'dist', 'og-preview.jpg');
+    const publicOg = path.resolve(process.cwd(), 'public', 'og-preview.jpg');
+    const filePath = isProd && fs.existsSync(distOg) ? distOg : publicOg;
+    if (!fs.existsSync(filePath)) {
+      res.status(404).end();
+      return;
+    }
+    res.setHeader('Content-Type', 'image/jpeg');
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Cache-Control', 'public, max-age=86400');
+    res.sendFile(filePath);
   });
 
   if (!isProd) {

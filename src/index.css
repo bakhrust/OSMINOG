@@ -2,16 +2,16 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-display: 'Onest', 'Manrope', 'Golos Text', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-sans: 'Golos Text', 'Onest', 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-display: 'Onest Variable', 'Onest', 'Manrope Variable', 'Manrope', 'Golos Text Variable', 'Golos Text', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: 'Golos Text Variable', 'Golos Text', 'Onest Variable', 'Onest', 'Manrope Variable', 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 @layer base {
   :root {
-    --font-display: 'Onest', 'Manrope', 'Golos Text', -apple-system, BlinkMacSystemFont, sans-serif;
-    --font-sans: 'Golos Text', 'Onest', 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
-    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    --font-display: 'Onest Variable', 'Onest', 'Manrope Variable', 'Manrope', 'Golos Text Variable', 'Golos Text', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-sans: 'Golos Text Variable', 'Golos Text', 'Onest Variable', 'Onest', 'Manrope Variable', 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
     --paper: #FFFFFF;
     --card: #F5F5F7;
@@ -44,7 +44,6 @@
   html {
     font-family: var(--font-sans);
     scroll-behavior: smooth;
-    font-feature-settings: "cv11", "ss01";
     background-color: var(--paper);
     color: var(--ink);
   }

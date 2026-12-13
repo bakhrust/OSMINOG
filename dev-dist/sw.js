@@ -67,24 +67,11 @@ if (!self.define) {
     });
   };
 }
-define(['./workbox-0f6cd090'], (function (workbox) { 'use strict';
+define(['./workbox-a6eaec8c'], (function (workbox) { 'use strict';
 
+  importScripts("/sw-share.js");
   self.skipWaiting();
   workbox.clientsClaim();
-  /**
-   * The precacheAndRoute() method efficiently caches and responds to
-   * requests for URLs in the manifest.
-   * See https://goo.gl/S9QRab
-   */
-  workbox.precacheAndRoute([{
-    "url": "/index.html",
-    "revision": "0.ps3upjhfth8"
-  }], {});
-  workbox.cleanupOutdatedCaches();
-  workbox.registerRoute(new workbox.NavigationRoute(workbox.createHandlerBoundToURL("/index.html"), {
-    allowlist: [/^\/(?!api\/|@|src\/|node_modules\/).*$/],
-    denylist: [/^\/api\//]
-  }));
   workbox.registerRoute(({
     sameOrigin,
     request,

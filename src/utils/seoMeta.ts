@@ -764,8 +764,7 @@ export function injectSeoIntoHtml(
     const u = new URL(meta.canonicalUrl);
     const isPrivateHost =
       u.hostname === 'localhost' ||
-      u.hostname === '127.0.0.1' ||
-      u.hostname.startsWith('ais-dev-');
+      u.hostname === '127.0.0.1';
     if (!isPrivateHost && u.protocol === 'https:') {
       ogImageUrl = `${u.origin}/og-preview.jpg`;
     }

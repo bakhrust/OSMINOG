@@ -15,7 +15,8 @@ import {
 } from './src/utils/seoMeta.ts';
 import {SEO_TOOL_ALIASES} from './src/utils/seoRoutes.ts';
 
-export default defineConfig(() => {
+export default defineConfig(({command}) => {
+  const isBuild = command === 'build';
   return {
     plugins: [
       react(),
@@ -211,8 +212,8 @@ export default defineConfig(() => {
           ],
           globIgnores: ['**/node_modules/**/*', 'sw.js', 'workbox-*.js'],
           maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
-          navigateFallback: '/index.html',
-          navigateFallbackDenylist: [/^\/api\//, /^\/share-target$/],
+          navigateFallback: isBuild ? '/index.html' : undefined,
+          navigateFallbackDenylist: isBuild ? [/^\/api\//, /^\/share-target$/] : undefined,
           runtimeCaching: [
             {
               urlPattern: ({sameOrigin, request, url}) =>
@@ -283,6 +284,7 @@ export default defineConfig(() => {
         devOptions: {
           enabled: true,
           type: 'classic',
+          navigateFallback: undefined,
           navigateFallbackAllowlist: [/^\/(?!api\/|@|src\/|node_modules\/).*$/],
         },
       }),

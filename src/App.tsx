@@ -354,26 +354,22 @@ class ToolErrorBoundary extends Component<
 
 type IconComponent = React.FC<{ className?: string }>;
 
-const InTabMark: React.FC<{ className?: string }> = ({ className = 'w-4 h-4' }) => (
+const InTabMark: React.FC<{ className?: string }> = ({ className = 'w-7 h-7' }) => (
   <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
     <rect
-      x="3.2"
-      y="4.5"
-      width="17.6"
-      height="15"
-      rx="4.2"
-      stroke="currentColor"
-      strokeWidth="2"
-      className="text-[#131316] dark:text-[#F5F5F7]"
+      x="1.25"
+      y="1.25"
+      width="21.5"
+      height="21.5"
+      rx="6"
+      strokeWidth="1"
+      className="fill-[#131316] dark:fill-[#1D201C] stroke-[#131316]/12 dark:stroke-[#B8F25C]/25"
     />
-    <rect
-      x="6.5"
-      y="7.6"
-      width="6.5"
-      height="2.8"
-      rx="1.4"
-      className="fill-[#4A6E16] dark:fill-[#B8F25C]"
-    />
+    <rect x="4.75" y="4.75" width="9" height="3" rx="1.5" fill="#B8F25C" />
+    <rect x="15" y="4.75" width="4.25" height="3" rx="1.5" fill="#F5F5F7" fillOpacity="0.28" />
+    <rect x="4.75" y="9.75" width="3" height="9.25" rx="1.4" fill="#F5F5F7" />
+    <rect x="9.75" y="9.75" width="9.5" height="2.9" rx="1.4" fill="#F5F5F7" />
+    <rect x="13.05" y="9.75" width="2.9" height="9.25" rx="1.4" fill="#F5F5F7" />
   </svg>
 );
 
@@ -2067,9 +2063,7 @@ export default function App() {
               className="font-display text-sm font-bold tracking-tight text-[#131316] dark:text-[#F5F5F7] inline-flex items-center gap-2.5 hover:opacity-85 transition-opacity duration-150 whitespace-nowrap shrink-0"
               title={t('brand')}
             >
-              <span className="w-8 h-8 rounded-full border border-[#131316]/10 dark:border-white/12 bg-white dark:bg-[#1F211F] shadow-[0_1px_2px_rgba(0,0,0,0.05)] flex items-center justify-center shrink-0">
-                <InTabMark className="w-4.5 h-4.5" />
-              </span>
+              <InTabMark className="w-7 h-7 shrink-0" />
               {!sidebarCollapsed && (
                 <span className="flex items-baseline gap-1.5">
                   <span className="text-[15px]">{t('brand')}</span>
@@ -2450,9 +2444,7 @@ export default function App() {
                   }}
                   className="lg:hidden font-display text-sm font-bold tracking-tight text-[#131316] dark:text-[#F5F5F7] inline-flex items-center gap-2 whitespace-nowrap shrink-0"
                 >
-                  <span className="w-7 h-7 rounded-full border border-[#131316]/10 dark:border-white/12 bg-[#F5F5F7] dark:bg-[#1F211F] flex items-center justify-center shrink-0">
-                    <InTabMark className="w-4 h-4" />
-                  </span>
+                  <InTabMark className="w-6.5 h-6.5 shrink-0" />
                   <span>{t('brand')}</span>
                 </a>
 
@@ -3956,7 +3948,7 @@ export default function App() {
                 {/* Brand & Contacts */}
                 <div className="sm:col-span-2 lg:col-span-5 space-y-3">
                   <div className="flex items-center gap-2.5">
-                    <InTabMark className="w-5 h-5" />
+                    <InTabMark className="w-6 h-6 shrink-0" />
                     <span className="font-display text-sm font-bold text-[#131316] dark:text-[#F5F5F7]">
                       {t('brand')}
                     </span>
