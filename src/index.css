@@ -1,10 +1,16 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
+@theme {
+  --font-display: 'Onest', 'Manrope', 'Golos Text', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: 'Golos Text', 'Onest', 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
 @layer base {
   :root {
-    --font-display: 'Bricolage Grotesque', 'Plus Jakarta Sans', 'Golos Text', -apple-system, BlinkMacSystemFont, sans-serif;
-    --font-sans: 'Plus Jakarta Sans', 'Golos Text', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-display: 'Onest', 'Manrope', 'Golos Text', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-sans: 'Golos Text', 'Onest', 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
     --paper: #FFFFFF;
