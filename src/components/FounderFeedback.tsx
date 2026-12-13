@@ -183,15 +183,17 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
   initialMode,
   onClose,
 }) => {
-  const { t } = useLang();
+  const { t, tx } = useLang();
   const [mode, setMode] = useState<FeedbackMode>(initialMode);
   const [subject, setSubject] = useState('');
   const [message, setMessage] = useState('');
   const [sentNotice, setSentNotice] = useState(false);
+  const [copiedText, setCopiedText] = useState(false);
 
   useEffect(() => {
     setMode(initialMode);
     setSentNotice(false);
+    setCopiedText(false);
   }, [initialMode, open]);
 
   useEffect(() => {
@@ -205,12 +207,25 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
 
   if (!open) return null;
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const buildMailFields = () => {
     const prefix = mode === 'suggest' ? '[InTab Tool Idea]' : '[InTab Feedback]';
     const mailSubject = `${prefix} ${subject.trim() || (mode === 'suggest' ? t('suggestToolBtn') : t('feedbackBtn'))}`;
     const mailBody = message.trim() || subject.trim() || '';
     const fullCopy = `${mailSubject}\n\n${mailBody}\n\nTo: ${FOUNDER_EMAIL}`;
+    return { mailSubject, mailBody, fullCopy };
+  };
+
+  const handleCopyMessage = async () => {
+    const { fullCopy } = buildMailFields();
+    if (await copyToClipboard(fullCopy)) {
+      setCopiedText(true);
+      window.setTimeout(() => setCopiedText(false), 1800);
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const { mailSubject, mailBody, fullCopy } = buildMailFields();
 
     await copyToClipboard(fullCopy);
     setSentNotice(true);
@@ -340,13 +355,26 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
             </div>
           )}
 
-          <div className="flex flex-wrap sm:flex-nowrap items-stretch sm:items-center gap-2 pt-1">
+          <div className="flex flex-wrap items-stretch sm:items-center gap-2 pt-1">
             <button
               type="submit"
               className="w-full sm:w-auto sm:flex-1 inline-flex items-center justify-center gap-2 px-4 min-h-[42px] text-xs font-semibold luma-btn-dark rounded-[12px] whitespace-nowrap"
             >
               <Send className="w-3.5 h-3.5 text-[#B8F25C] dark:text-[#131316]" />
               <span>{t('feedbackSendEmail')}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => void handleCopyMessage()}
+              className={`flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 min-h-[42px] text-xs font-medium border rounded-[12px] transition-colors duration-150 whitespace-nowrap ${
+                copiedText
+                  ? 'bg-[#B8F25C]/25 text-[#4A6E16] dark:text-[#B8F25C] border-[#4A6E16]/35 dark:border-[#B8F25C]/40'
+                  : 'text-[#131316] dark:text-[#F5F5F7] bg-[#F5F5F7] dark:bg-[#1F211F] hover:bg-[#ECECEF] dark:hover:bg-[#272A27] border-[#131316]/10 dark:border-white/10'
+              }`}
+            >
+              {copiedText ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+              <span>{copiedText ? t('donateCopied') : tx('Копировать текст')}</span>
             </button>
 
             <a

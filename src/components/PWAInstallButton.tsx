@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Check, Download, Monitor, Smartphone, WifiOff, X } from 'lucide-react';
 import { useLang } from '../utils/langContext';
 import { useOnlineStatus, usePWAInstall } from '../utils/usePWAInstall';
@@ -24,22 +25,22 @@ export const InstallGuideModal: React.FC<InstallGuideModalProps> = ({ open, isIO
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [open, onClose]);
 
-  if (!open) return null;
+  if (!open || typeof document === 'undefined') return null;
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-[#131316]/40 dark:bg-[#080908]/75 backdrop-blur-sm"
+      className="fixed inset-0 z-[90] flex items-end sm:items-center justify-center sm:p-4 bg-[#131316]/45 dark:bg-[#080908]/75 backdrop-blur-sm"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
     >
       <div
-        className="animate-modal-in w-full sm:max-w-md rounded-t-[22px] sm:rounded-[20px] bg-white dark:bg-[#161718] border-t sm:border border-[#131316]/12 dark:border-white/12 p-5 shadow-2xl space-y-4 pb-safe"
+        className="animate-modal-in w-full sm:max-w-md max-h-[calc(100dvh-1.5rem)] overflow-y-auto rounded-t-[22px] sm:rounded-[20px] bg-white dark:bg-[#161718] border-t sm:border border-[#131316]/12 dark:border-white/12 p-5 pb-[max(1.25rem,env(safe-area-inset-bottom,0px))] shadow-2xl space-y-4"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 min-w-0">
-            <span className="w-8 h-8 rounded-full bg-[#B8F25C]/25 dark:bg-[#B8F25C]/15 text-[#4A6E16] dark:text-[#B8F25C] flex items-center justify-center shrink-0">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span className="w-8 h-8 rounded-[10px] bg-[#B8F25C]/25 dark:bg-[#B8F25C]/15 text-[#4A6E16] dark:text-[#B8F25C] flex items-center justify-center shrink-0">
               {isIOS ? <Smartphone className="w-4 h-4" /> : <Monitor className="w-4 h-4" />}
             </span>
             <h3 className="font-display text-base font-bold text-[#131316] dark:text-[#F5F5F7] truncate">
@@ -49,7 +50,8 @@ export const InstallGuideModal: React.FC<InstallGuideModalProps> = ({ open, isIO
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 text-[#52525E] hover:text-[#131316] dark:text-[#9A9AA4] dark:hover:text-white rounded-lg"
+            aria-label={tx('Закрыть')}
+            className="p-1.5 text-[#52525E] hover:text-[#131316] dark:text-[#9A9AA4] dark:hover:text-white rounded-lg shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
@@ -80,12 +82,13 @@ export const InstallGuideModal: React.FC<InstallGuideModalProps> = ({ open, isIO
         <button
           type="button"
           onClick={onClose}
-          className="w-full h-9.5 rounded-[11px] luma-btn-dark text-xs font-semibold"
+          className="w-full h-10 rounded-[11px] luma-btn-dark text-xs font-semibold"
         >
           {tx('Понятно')}
         </button>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
 

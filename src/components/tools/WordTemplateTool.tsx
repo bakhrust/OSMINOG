@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import JSZip from 'jszip';
 import { Document, Packer, Paragraph, TextRun } from 'docx';
-import { Download, FileText, RotateCcw } from 'lucide-react';
+import { Download, FileText, RotateCcw, Sparkles } from 'lucide-react';
 import { DropZone } from '../DropZone';
 import { downloadBlob, replaceFileExtension } from '../../utils/format';
 import { useLang } from '../../utils/langContext';
@@ -204,8 +204,8 @@ export const WordTemplateTool: React.FC = () => {
     }
   };
 
-  const downloadSampleTemplate = async () => {
-    const [title, line1, line2, line3, line4] = SAMPLE_LINES_BY_LANG[lang];
+  const buildSampleTemplateBlob = async () => {
+    const [title, line1, line2, line3, line4] = SAMPLE_LINES_BY_LANG[lang] ?? SAMPLE_LINES_BY_LANG.en;
     const doc = new Document({
       sections: [
         {
@@ -234,8 +234,20 @@ export const WordTemplateTool: React.FC = () => {
         },
       ],
     });
-    const blob = await Packer.toBlob(doc);
+    return Packer.toBlob(doc);
+  };
+
+  const downloadSampleTemplate = async () => {
+    const blob = await buildSampleTemplateBlob();
     downloadBlob(blob, 'template-sample-intab.docx');
+  };
+
+  const loadSampleTemplate = async () => {
+    const blob = await buildSampleTemplateBlob();
+    const sampleFile = new File([blob], 'template-sample-intab.docx', {
+      type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    });
+    await handleFile([sampleFile]);
   };
 
   const generateFilledDocx = async () => {
@@ -270,7 +282,15 @@ export const WordTemplateTool: React.FC = () => {
             subtitle="Автоматически найдём все переменные вида {{ФИО}}, {{Дата}}, {{Сумма}} и сохраним исходное оформление"
             onFiles={handleFile}
           />
-          <div className="flex justify-end">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <button
+              type="button"
+              onClick={() => void loadSampleTemplate()}
+              className="inline-flex items-center gap-1.5 px-3.5 min-h-[34px] text-xs font-medium text-[#3A3A44] dark:text-[#9A9AA4] hover:text-[#131316] dark:hover:text-[#F5F5F7] bg-[#F5F5F7] dark:bg-[#161718] border border-[#131316]/10 dark:border-white/10 hover:border-[#4A6E16]/45 dark:hover:border-[#B8F25C]/45 rounded-[10px] transition-colors"
+            >
+              <Sparkles className="w-3.5 h-3.5 text-[#4A6E16] dark:text-[#B8F25C]" />
+              <span>{tx('Попробовать с примером')}</span>
+            </button>
             <button
               type="button"
               onClick={downloadSampleTemplate}

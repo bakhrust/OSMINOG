@@ -82,19 +82,24 @@ export function usePWAInstall() {
 
   const install = async () => {
     if (!deferredPrompt) return false;
-    await deferredPrompt.prompt();
-    const { outcome } = await deferredPrompt.userChoice;
-    if (outcome === 'accepted') {
-      setIsInstalled(true);
-      setDeferredPrompt(null);
-      try {
-        localStorage.setItem(PWA_INSTALLED_KEY, '1');
-      } catch {
-        // ignore storage errors
+    try {
+      await deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      if (outcome === 'accepted') {
+        setIsInstalled(true);
+        setDeferredPrompt(null);
+        try {
+          localStorage.setItem(PWA_INSTALLED_KEY, '1');
+        } catch {
+          // ignore storage errors
+        }
+        return true;
       }
-      return true;
+      return false;
+    } catch {
+      setDeferredPrompt(null);
+      return false;
     }
-    return false;
   };
 
   return {

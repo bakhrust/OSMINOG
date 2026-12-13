@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Circle, Download, Mic, Monitor, Square, Volume2 } from 'lucide-react';
 import { downloadBlob, formatBytes } from '../../utils/format';
 import { useLang } from '../../utils/langContext';
+import { pickSupportedVideoMime } from '../../utils/videoEngine';
 
 export const ScreenRecorderTool: React.FC = () => {
   const { tx } = useLang();
@@ -10,34 +11,39 @@ export const ScreenRecorderTool: React.FC = () => {
   const [includeSystemAudio, setIncludeSystemAudio] = useState(true);
   const [elapsedSec, setElapsedSec] = useState(0);
   const [recordedBlob, setRecordedBlob] = useState<Blob | null>(null);
+  const [recordedExt, setRecordedExt] = useState<'webm' | 'mp4'>('webm');
   const [recordedUrl, setRecordedUrl] = useState('');
   const [error, setError] = useState('');
 
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const streamsRef = useRef<MediaStream[]>([]);
+  const audioCtxRef = useRef<AudioContext | null>(null);
   const timerRef = useRef<number | null>(null);
   const liveVideoRef = useRef<HTMLVideoElement>(null);
-
-  useEffect(() => {
-    return () => {
-      if (timerRef.current) window.clearInterval(timerRef.current);
-      streamsRef.current.forEach((s) => s.getTracks().forEach((t) => t.stop()));
-      if (recordedUrl) URL.revokeObjectURL(recordedUrl);
-    };
-  }, [recordedUrl]);
 
   const stopAllStreams = () => {
     streamsRef.current.forEach((s) => s.getTracks().forEach((t) => t.stop()));
     streamsRef.current = [];
+    if (audioCtxRef.current && audioCtxRef.current.state !== 'closed') {
+      audioCtxRef.current.close().catch(() => {});
+    }
+    audioCtxRef.current = null;
     if (timerRef.current) {
       window.clearInterval(timerRef.current);
       timerRef.current = null;
     }
   };
 
+  useEffect(() => {
+    return () => {
+      stopAllStreams();
+      if (recordedUrl) URL.revokeObjectURL(recordedUrl);
+    };
+  }, [recordedUrl]);
+
   const startRecording = async () => {
     setError('');
-    if (!navigator.mediaDevices?.getDisplayMedia) {
+    if (!navigator.mediaDevices?.getDisplayMedia || typeof MediaRecorder === 'undefined') {
       setError('Ваш браузер не поддерживает запись экрана.');
       return;
     }
@@ -64,7 +70,10 @@ export const ScreenRecorderTool: React.FC = () => {
 
       let combinedStream: MediaStream;
       if (audioTracks.length > 1) {
-        const audioCtx = new AudioContext();
+        const AudioCtx =
+          window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+        const audioCtx = new AudioCtx();
+        audioCtxRef.current = audioCtx;
         const dest = audioCtx.createMediaStreamDestination();
         audioTracks.forEach((track) => {
           const src = audioCtx.createMediaStreamSource(new MediaStream([track]));
@@ -80,10 +89,12 @@ export const ScreenRecorderTool: React.FC = () => {
       }
 
       const chunks: BlobPart[] = [];
-      const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
-        ? 'video/webm;codecs=vp9'
-        : 'video/webm';
-      const recorder = new MediaRecorder(combinedStream, { mimeType });
+      const picked = pickSupportedVideoMime();
+      const recorder = MediaRecorder.isTypeSupported(picked.mimeType)
+        ? new MediaRecorder(combinedStream, { mimeType: picked.mimeType })
+        : new MediaRecorder(combinedStream);
+      const activeMime = recorder.mimeType || picked.mimeType;
+      const activeExt: 'webm' | 'mp4' = activeMime.includes('mp4') ? 'mp4' : 'webm';
       mediaRecorderRef.current = recorder;
 
       recorder.ondataavailable = (ev) => {
@@ -91,9 +102,10 @@ export const ScreenRecorderTool: React.FC = () => {
       };
 
       recorder.onstop = () => {
-        const blob = new Blob(chunks, { type: mimeType });
+        const blob = new Blob(chunks, { type: activeMime });
         if (recordedUrl) URL.revokeObjectURL(recordedUrl);
         setRecordedBlob(blob);
+        setRecordedExt(activeExt);
         setRecordedUrl(URL.createObjectURL(blob));
         setRecording(false);
         stopAllStreams();
@@ -210,13 +222,13 @@ export const ScreenRecorderTool: React.FC = () => {
                 {tx('Запись готова')}
               </span>
               <span className="font-mono text-zinc-500 tabular-nums">
-                {formatBytes(recordedBlob.size)} · WebM
+                {formatBytes(recordedBlob.size)} · {recordedExt.toUpperCase()}
               </span>
             </div>
             <video src={recordedUrl} controls className="w-full max-h-[380px] rounded-xl bg-black" />
             <button
               type="button"
-              onClick={() => downloadBlob(recordedBlob, `intab-screen-${Date.now()}.webm`)}
+              onClick={() => downloadBlob(recordedBlob, `intab-screen-${Date.now()}.${recordedExt}`)}
               className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold text-white bg-zinc-950 dark:bg-zinc-100 dark:text-zinc-950 rounded-xl"
             >
               <Download className="w-4 h-4" />

@@ -1,8 +1,9 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { PDFDocument } from 'pdf-lib';
 import { Download, Loader2, Plus, Trash2 } from 'lucide-react';
 import { downloadBlob } from '../../utils/format';
 import { formatMoney } from '../../utils/rubWords';
+import type { Lang } from '../../utils/i18n';
 import { useLang } from '../../utils/langContext';
 
 interface ReceiptItem {
@@ -12,22 +13,61 @@ interface ReceiptItem {
   price: number;
 }
 
+const getDefaultReceipt = (lang: Lang) =>
+  lang === 'ru'
+    ? {
+        receiptNo: 'Ч-0048',
+        seller: 'ИП Соколова Марина Андреевна',
+        inn: '772401234567',
+        address: 'г. Москва, ул. Тверская, д. 14',
+        buyer: 'Частный клиент',
+        currency: '₽',
+        items: [
+          { id: '1', name: 'Клавиатура механическая компактная', qty: 1, price: 6900 },
+          { id: '2', name: 'Кабель USB-C плетёный 1.5 м', qty: 2, price: 650 },
+        ],
+      }
+    : {
+        receiptNo: 'R-0048',
+        seller: 'Northstar Studio LLC',
+        inn: '94-3829104',
+        address: '548 Market St, San Francisco, CA',
+        buyer: 'Walk-in Client',
+        currency: '$',
+        items: [
+          { id: '1', name: 'Compact Mechanical Keyboard', qty: 1, price: 89 },
+          { id: '2', name: 'Braided USB-C Cable 1.5m', qty: 2, price: 14 },
+        ],
+      };
+
 export const ReceiptGenTool: React.FC = () => {
-  const { tx } = useLang();
-  const [receiptNo, setReceiptNo] = useState('Ч-0048');
+  const { lang, tx } = useLang();
+  const initial = getDefaultReceipt(lang);
+  const [receiptNo, setReceiptNo] = useState(initial.receiptNo);
   const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
-  const [seller, setSeller] = useState('ИП Соколова Марина Андреевна');
-  const [inn, setInn] = useState('772401234567');
-  const [address, setAddress] = useState('г. Москва, ул. Тверская, д. 14');
-  const [buyer, setBuyer] = useState('Частный клиент');
+  const [seller, setSeller] = useState(initial.seller);
+  const [inn, setInn] = useState(initial.inn);
+  const [address, setAddress] = useState(initial.address);
+  const [buyer, setBuyer] = useState(initial.buyer);
   const [paymentMethod, setPaymentMethod] = useState<'card' | 'cash' | 'sbp'>('card');
   const [discountPct, setDiscountPct] = useState(0);
-  const [currency, setCurrency] = useState('₽');
-  const [items, setItems] = useState<ReceiptItem[]>([
-    { id: '1', name: 'Клавиатура механическая компактная', qty: 1, price: 6900 },
-    { id: '2', name: 'Кабель USB-C плетёный 1.5 м', qty: 2, price: 650 },
-  ]);
+  const [currency, setCurrency] = useState(initial.currency);
+  const [items, setItems] = useState<ReceiptItem[]>(initial.items);
+  const [edited, setEdited] = useState(false);
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (!edited) {
+      const next = getDefaultReceipt(lang);
+      setReceiptNo(next.receiptNo);
+      setSeller(next.seller);
+      setInn(next.inn);
+      setAddress(next.address);
+      setBuyer(next.buyer);
+      setCurrency(next.currency);
+      setItems(next.items);
+    }
+  }, [lang, edited]);
 
   const subtotal = useMemo(
     () => items.reduce((sum, r) => sum + (Number(r.qty) || 0) * (Number(r.price) || 0), 0),
@@ -155,7 +195,10 @@ export const ReceiptGenTool: React.FC = () => {
             <input
               type="text"
               value={receiptNo}
-              onChange={(e) => setReceiptNo(e.target.value)}
+              onChange={(e) => {
+                setEdited(true);
+                setReceiptNo(e.target.value);
+              }}
               className="w-full rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-2.5 py-1.5 font-mono"
             />
           </div>
@@ -164,7 +207,10 @@ export const ReceiptGenTool: React.FC = () => {
             <input
               type="date"
               value={date}
-              onChange={(e) => setDate(e.target.value)}
+              onChange={(e) => {
+                setEdited(true);
+                setDate(e.target.value);
+              }}
               className="w-full rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-2.5 py-1.5 font-mono"
             />
           </div>
@@ -172,7 +218,10 @@ export const ReceiptGenTool: React.FC = () => {
             <label className="block text-zinc-500 mb-1">{tx('Валюта')}</label>
             <select
               value={currency}
-              onChange={(e) => setCurrency(e.target.value)}
+              onChange={(e) => {
+                setEdited(true);
+                setCurrency(e.target.value);
+              }}
               className="w-full rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-2.5 py-1.5 font-mono"
             >
               <option value="₽">₽ (RUB)</option>
@@ -189,7 +238,10 @@ export const ReceiptGenTool: React.FC = () => {
             <input
               type="text"
               value={seller}
-              onChange={(e) => setSeller(e.target.value)}
+              onChange={(e) => {
+                setEdited(true);
+                setSeller(e.target.value);
+              }}
               className="w-full rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-2.5 py-1.5"
             />
           </div>
@@ -198,7 +250,10 @@ export const ReceiptGenTool: React.FC = () => {
             <input
               type="text"
               value={inn}
-              onChange={(e) => setInn(e.target.value)}
+              onChange={(e) => {
+                setEdited(true);
+                setInn(e.target.value);
+              }}
               className="w-full rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-2.5 py-1.5 font-mono"
             />
           </div>
@@ -207,7 +262,10 @@ export const ReceiptGenTool: React.FC = () => {
             <input
               type="text"
               value={address}
-              onChange={(e) => setAddress(e.target.value)}
+              onChange={(e) => {
+                setEdited(true);
+                setAddress(e.target.value);
+              }}
               className="w-full rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-2.5 py-1.5"
             />
           </div>
@@ -216,7 +274,10 @@ export const ReceiptGenTool: React.FC = () => {
             <input
               type="text"
               value={buyer}
-              onChange={(e) => setBuyer(e.target.value)}
+              onChange={(e) => {
+                setEdited(true);
+                setBuyer(e.target.value);
+              }}
               className="w-full rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-2.5 py-1.5"
             />
           </div>
@@ -227,7 +288,10 @@ export const ReceiptGenTool: React.FC = () => {
             <label className="block text-zinc-500 mb-1">{tx('Способ оплаты')}</label>
             <select
               value={paymentMethod}
-              onChange={(e) => setPaymentMethod(e.target.value as 'card' | 'cash' | 'sbp')}
+              onChange={(e) => {
+                setEdited(true);
+                setPaymentMethod(e.target.value as 'card' | 'cash' | 'sbp');
+              }}
               className="w-full rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-2.5 py-1.5"
             >
               <option value="card">{tx('Банковская карта')}</option>
@@ -242,7 +306,10 @@ export const ReceiptGenTool: React.FC = () => {
               min={0}
               max={100}
               value={discountPct}
-              onChange={(e) => setDiscountPct(Number(e.target.value))}
+              onChange={(e) => {
+                setEdited(true);
+                setDiscountPct(Number(e.target.value));
+              }}
               className="w-full rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-2.5 py-1.5 font-mono"
             />
           </div>
@@ -253,12 +320,18 @@ export const ReceiptGenTool: React.FC = () => {
             <span className="font-medium text-zinc-700 dark:text-zinc-300">{tx('Позиции чека')}</span>
             <button
               type="button"
-              onClick={() =>
+              onClick={() => {
+                setEdited(true);
                 setItems((prev) => [
                   ...prev,
-                  { id: `${Date.now()}`, name: tx('Новый товар / услуга'), qty: 1, price: 1000 },
-                ])
-              }
+                  {
+                    id: `${Date.now()}`,
+                    name: tx('Новый товар / услуга'),
+                    qty: 1,
+                    price: currency === '₽' || currency === '₸' ? 1000 : 25,
+                  },
+                ]);
+              }}
               className="px-2.5 py-1 rounded-md bg-blue-600 text-white text-[11px] font-medium flex items-center gap-1"
             >
               <Plus className="w-3 h-3" />
@@ -271,34 +344,40 @@ export const ReceiptGenTool: React.FC = () => {
               <input
                 type="text"
                 value={item.name}
-                onChange={(e) =>
-                  setItems((prev) => prev.map((it) => (it.id === item.id ? { ...it, name: e.target.value } : it)))
-                }
+                onChange={(e) => {
+                  setEdited(true);
+                  setItems((prev) => prev.map((it) => (it.id === item.id ? { ...it, name: e.target.value } : it)));
+                }}
                 className="col-span-6 rounded border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-2 py-1.5"
               />
               <input
                 type="number"
                 min={1}
                 value={item.qty}
-                onChange={(e) =>
-                  setItems((prev) => prev.map((it) => (it.id === item.id ? { ...it, qty: Number(e.target.value) } : it)))
-                }
+                onChange={(e) => {
+                  setEdited(true);
+                  setItems((prev) => prev.map((it) => (it.id === item.id ? { ...it, qty: Number(e.target.value) } : it)));
+                }}
                 className="col-span-2 rounded border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-2 py-1.5 font-mono"
               />
               <input
                 type="number"
                 min={0}
                 value={item.price}
-                onChange={(e) =>
+                onChange={(e) => {
+                  setEdited(true);
                   setItems((prev) =>
                     prev.map((it) => (it.id === item.id ? { ...it, price: Number(e.target.value) } : it))
-                  )
-                }
+                  );
+                }}
                 className="col-span-3 rounded border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-2 py-1.5 font-mono"
               />
               <button
                 type="button"
-                onClick={() => setItems((prev) => prev.filter((it) => it.id !== item.id))}
+                onClick={() => {
+                  setEdited(true);
+                  setItems((prev) => prev.filter((it) => it.id !== item.id));
+                }}
                 disabled={items.length <= 1}
                 className="col-span-1 text-zinc-400 hover:text-red-500 disabled:opacity-30 flex justify-center"
               >

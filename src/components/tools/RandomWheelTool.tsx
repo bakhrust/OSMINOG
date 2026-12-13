@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Dices, RotateCw, Shuffle, Sparkles } from 'lucide-react';
+import type { Lang } from '../../utils/i18n';
 import { useLang } from '../../utils/langContext';
 
 const WHEEL_COLORS = [
@@ -13,13 +14,32 @@ const WHEEL_COLORS = [
   '#DB2777',
 ];
 
+const SAMPLE_ITEMS_BY_LANG: Record<Lang, string> = {
+  ru: 'Пицца\nСуши\nБургеры\nПаста\nСалат\nРамен',
+  en: 'Pizza\nSushi\nBurgers\nPasta\nSalad\nRamen',
+  ja: 'ピザ\n寿司\nバーガー\nパスタ\nサラダ\nラーメン',
+  ko: '피자\n초밥\n버거\n파스타\n샐러드\n라멘',
+  ar: 'بيتزا\nسوشي\nبرغر\nباستا\nسلطة\nرامن',
+  zh: '披萨\n寿司\n汉堡\n意面\n沙拉\n拉面',
+  fr: 'Pizza\nSushi\nBurgers\nPâtes\nSalade\nRamen',
+};
+
 export const RandomWheelTool: React.FC = () => {
-  const { tx } = useLang();
+  const { lang, tx } = useLang();
   const [tab, setTab] = useState<'wheel' | 'numbers' | 'teams'>('wheel');
-  const [itemsText, setItemsText] = useState('Пицца\nСуши\nБургеры\nПаста\nСалат\nРамен');
+  const [itemsText, setItemsText] = useState(() => SAMPLE_ITEMS_BY_LANG[lang]);
+  const [edited, setEdited] = useState(false);
   const [rotation, setRotation] = useState(0);
   const [spinning, setSpinning] = useState(false);
   const [winner, setWinner] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!edited) {
+      setItemsText(SAMPLE_ITEMS_BY_LANG[lang]);
+      setWinner(null);
+      setShuffledList([]);
+    }
+  }, [lang, edited]);
 
   // Numbers generator
   const [minVal, setMinVal] = useState(1);
@@ -203,7 +223,10 @@ export const RandomWheelTool: React.FC = () => {
             </label>
             <textarea
               value={itemsText}
-              onChange={(e) => setItemsText(e.target.value)}
+              onChange={(e) => {
+                setEdited(true);
+                setItemsText(e.target.value);
+              }}
               className="w-full flex-1 min-h-[280px] p-3 text-sm bg-zinc-50 dark:bg-[#101114] border border-zinc-200 dark:border-zinc-800 rounded-xl resize-none focus:outline-none focus:border-[#1D4ED8] dark:focus:border-[#3B82F6]"
             />
           </div>
@@ -285,7 +308,10 @@ export const RandomWheelTool: React.FC = () => {
             <label className="text-xs font-semibold block">{tx('Исходный список')}</label>
             <textarea
               value={itemsText}
-              onChange={(e) => setItemsText(e.target.value)}
+              onChange={(e) => {
+                setEdited(true);
+                setItemsText(e.target.value);
+              }}
               className="w-full h-56 p-3 text-sm bg-zinc-50 dark:bg-[#101114] border border-zinc-200 dark:border-zinc-800 rounded-xl resize-none focus:outline-none"
             />
             <button

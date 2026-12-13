@@ -149,8 +149,29 @@ async function startServer() {
   if (!isProd) {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
-      server: { middlewareMode: true },
+      server: { middlewareMode: true, hmr: false, ws: false },
       appType: 'spa',
+    });
+
+    app.get('/@vite/client', async (req, res, next) => {
+      try {
+        const result = await vite.transformRequest(req.originalUrl || '/@vite/client');
+        if (!result) {
+          return next();
+        }
+        const safeCode = result.code
+          .replace('await wsTransport.connect(handlers);', 'return;')
+          .replace('wsTransport.send(data);', 'return;');
+        res
+          .status(200)
+          .set({
+            'Content-Type': 'application/javascript; charset=utf-8',
+            'Cache-Control': 'no-cache',
+          })
+          .send(safeCode);
+      } catch (err) {
+        next(err);
+      }
     });
 
     app.use(async (req, res, next) => {

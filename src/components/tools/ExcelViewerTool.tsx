@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import * as XLSX from 'xlsx';
-import { Download, Plus, Search, Trash2 } from 'lucide-react';
+import { Download, Plus, Search, Sparkles, Trash2 } from 'lucide-react';
 import { DropZone } from '../DropZone';
 import { downloadBlob, formatBytes, replaceFileExtension } from '../../utils/format';
 import { useLang } from '../../utils/langContext';
@@ -142,6 +142,48 @@ export const ExcelViewerTool: React.FC = () => {
     );
   };
 
+  const loadSampleWorkbook = async () => {
+    const isRu = lang === 'ru';
+    const wb = XLSX.utils.book_new();
+    const sheet1 = XLSX.utils.aoa_to_sheet(
+      isRu
+        ? [
+            ['Статья бюджета', 'Отдел', 'План (₽)', 'Факт (₽)', 'Статус'],
+            ['Дизайн-система', 'Продукт', 120000, 115000, 'Готово'],
+            ['Инфраструктура CDN', 'Разработка', 85000, 79000, 'Готово'],
+            ['ProductHunt запуск', 'Маркетинг', 60000, 48000, 'В работе'],
+            ['Локализация (7 языков)', 'Контент', 45000, 45000, 'Готово'],
+          ]
+        : [
+            ['Budget Item', 'Team', 'Plan ($)', 'Actual ($)', 'Status'],
+            ['Design System', 'Product', 4500, 4200, 'Done'],
+            ['Edge CDN & Hosting', 'Engineering', 1800, 1650, 'Done'],
+            ['ProductHunt Launch', 'Marketing', 2400, 1950, 'Active'],
+            ['7-Language Localization', 'Content', 1200, 1200, 'Done'],
+          ]
+    );
+    const sheet2 = XLSX.utils.aoa_to_sheet(
+      isRu
+        ? [
+            ['Метрика', 'Неделя 1', 'Неделя 2', 'Неделя 3'],
+            ['Визиты', 1420, 2890, 5410],
+            ['Обработано файлов', 3180, 6720, 12950],
+          ]
+        : [
+            ['Metric', 'Week 1', 'Week 2', 'Week 3'],
+            ['Visits', 1420, 2890, 5410],
+            ['Files processed', 3180, 6720, 12950],
+          ]
+    );
+    XLSX.utils.book_append_sheet(wb, sheet1, isRu ? 'Бюджет' : 'Budget');
+    XLSX.utils.book_append_sheet(wb, sheet2, isRu ? 'Рост' : 'Growth');
+    const out = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+    const file = new File([out], 'sample-launch-report.xlsx', {
+      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    });
+    await loadWorkbook([file]);
+  };
+
   return (
     <div className="space-y-6">
       <DropZone
@@ -151,6 +193,19 @@ export const ExcelViewerTool: React.FC = () => {
         subtitle="Просмотр всех листов, поиск, редактирование ячеек и экспорт"
         onFiles={loadWorkbook}
       />
+
+      {sheetNames.length === 0 && (
+        <div className="flex justify-center">
+          <button
+            type="button"
+            onClick={() => void loadSampleWorkbook()}
+            className="inline-flex items-center gap-1.5 px-3.5 min-h-[34px] text-xs font-medium text-[#3A3A44] dark:text-[#9A9AA4] hover:text-[#131316] dark:hover:text-[#F5F5F7] bg-[#F5F5F7] dark:bg-[#161718] border border-[#131316]/10 dark:border-white/10 hover:border-[#4A6E16]/45 dark:hover:border-[#B8F25C]/45 rounded-[10px] transition-colors"
+          >
+            <Sparkles className="w-3.5 h-3.5 text-[#4A6E16] dark:text-[#B8F25C]" />
+            <span>{tx('Попробовать с примером')}</span>
+          </button>
+        </div>
+      )}
 
       {error && (
         <div className="px-4 py-3 text-xs text-red-700 dark:text-red-400 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/50 rounded-xl">

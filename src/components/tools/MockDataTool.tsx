@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import * as XLSX from 'xlsx';
 import { Check, Copy, Download, Plus, RefreshCw, Trash2 } from 'lucide-react';
 import { copyToClipboard, downloadBlob, downloadText } from '../../utils/format';
@@ -22,13 +22,19 @@ interface FieldCol {
   kind: FieldKind;
 }
 
-const FIRST_NAMES = ['Алексей', 'Дмитрий', 'Максим', 'Артём', 'Иван', 'Анна', 'Мария', 'Елена', 'Ольга', 'Дарья'];
-const LAST_NAMES = ['Смирнов', 'Иванов', 'Кузнецов', 'Попов', 'Соколов', 'Лебедев', 'Козлов', 'Новиков', 'Морозов', 'Волков'];
+const FIRST_NAMES_RU = ['Алексей', 'Дмитрий', 'Максим', 'Артём', 'Иван', 'Анна', 'Мария', 'Елена', 'Ольга', 'Дарья'];
+const LAST_NAMES_RU = ['Смирнов', 'Иванов', 'Кузнецов', 'Попов', 'Соколов', 'Лебедев', 'Козлов', 'Новиков', 'Морозов', 'Волков'];
 const PATRONYMICS_M = ['Александрович', 'Сергеевич', 'Андреевич', 'Дмитриевич', 'Николаевич'];
 const PATRONYMICS_F = ['Александровна', 'Сергеевна', 'Андреевна', 'Дмитриевна', 'Николаевна'];
-const CITIES = ['Москва', 'Санкт-Петербург', 'Казань', 'Екатеринбург', 'Новосибирск', 'Нижний Новгород', 'Краснодар', 'Самара', 'Тюмень'];
+const CITIES_RU = ['Москва', 'Санкт-Петербург', 'Казань', 'Екатеринбург', 'Новосибирск', 'Нижний Новгород', 'Краснодар', 'Самара', 'Тюмень'];
+
+const FIRST_NAMES_INTL = ['Alex', 'Daniel', 'Liam', 'Lucas', 'Noah', 'Emily', 'Sophia', 'Maya', 'Hannah', 'Claire'];
+const LAST_NAMES_INTL = ['Mercer', 'Carter', 'Bennett', 'Brooks', 'Hayes', 'Foster', 'Sato', 'Kim', 'Laurent', 'Novak'];
+const CITIES_INTL = ['New York', 'London', 'Berlin', 'Tokyo', 'Seoul', 'Toronto', 'Paris', 'Singapore', 'Austin'];
+
 const STATUSES = ['new', 'paid', 'processing', 'shipped', 'done'];
-const DOMAINS = ['example.ru', 'mail-test.org', 'corp-demo.ru', 'intab.app'];
+const DOMAINS_RU = ['example.ru', 'mail-test.org', 'corp-demo.ru', 'intab.app'];
+const DOMAINS_INTL = ['example.com', 'acme-demo.org', 'studio.dev', 'intab.app'];
 
 const pick = <T,>(arr: T[]) => arr[Math.floor(Math.random() * arr.length)];
 
@@ -42,20 +48,29 @@ function generateInn10(): string {
   return `${digits.join('')}${check}`;
 }
 
-function generateValue(kind: FieldKind, rowIdx: number): string | number {
+function generateValue(kind: FieldKind, rowIdx: number, isRu: boolean): string | number {
   switch (kind) {
     case 'id':
       return rowIdx + 1;
     case 'fullName': {
-      const first = pick(FIRST_NAMES);
+      if (!isRu) {
+        return `${pick(FIRST_NAMES_INTL)} ${pick(LAST_NAMES_INTL)}`;
+      }
+      const first = pick(FIRST_NAMES_RU);
       const isFemale = ['Анна', 'Мария', 'Елена', 'Ольга', 'Дарья'].includes(first);
-      const last = pick(LAST_NAMES) + (isFemale ? 'а' : '');
+      const last = pick(LAST_NAMES_RU) + (isFemale ? 'а' : '');
       const pat = pick(isFemale ? PATRONYMICS_F : PATRONYMICS_M);
       return `${last} ${first} ${pat}`;
     }
     case 'email':
-      return `user${rowIdx + 1}_${Math.floor(100 + Math.random() * 900)}@${pick(DOMAINS)}`;
+      return `user${rowIdx + 1}_${Math.floor(100 + Math.random() * 900)}@${pick(isRu ? DOMAINS_RU : DOMAINS_INTL)}`;
     case 'phone': {
+      if (!isRu) {
+        const area = Math.floor(200 + Math.random() * 799);
+        const mid = Math.floor(200 + Math.random() * 799);
+        const tail = String(Math.floor(Math.random() * 10000)).padStart(4, '0');
+        return `+1 (${area}) ${mid}-${tail}`;
+      }
       const p1 = Math.floor(900 + Math.random() * 99);
       const p2 = Math.floor(100 + Math.random() * 899);
       const p3 = String(Math.floor(Math.random() * 100)).padStart(2, '0');
@@ -65,13 +80,15 @@ function generateValue(kind: FieldKind, rowIdx: number): string | number {
     case 'inn10':
       return generateInn10();
     case 'city':
-      return pick(CITIES);
+      return pick(isRu ? CITIES_RU : CITIES_INTL);
     case 'date': {
       const daysAgo = Math.floor(Math.random() * 365);
       return new Date(Date.now() - daysAgo * 86400000).toISOString().slice(0, 10);
     }
     case 'amount':
-      return Math.round((500 + Math.random() * 95000) / 10) * 10;
+      return isRu
+        ? Math.round((500 + Math.random() * 95000) / 10) * 10
+        : Math.round((15 + Math.random() * 2400) * 100) / 100;
     case 'status':
       return pick(STATUSES);
     case 'uuid':
@@ -79,21 +96,42 @@ function generateValue(kind: FieldKind, rowIdx: number): string | number {
   }
 }
 
+const getDefaultCols = (isRu: boolean): FieldCol[] =>
+  isRu
+    ? [
+        { id: 'c1', name: 'id', kind: 'id' },
+        { id: 'c2', name: 'full_name', kind: 'fullName' },
+        { id: 'c3', name: 'email', kind: 'email' },
+        { id: 'c4', name: 'phone', kind: 'phone' },
+        { id: 'c5', name: 'inn', kind: 'inn10' },
+        { id: 'c6', name: 'city', kind: 'city' },
+        { id: 'c7', name: 'amount', kind: 'amount' },
+      ]
+    : [
+        { id: 'c1', name: 'id', kind: 'id' },
+        { id: 'c2', name: 'full_name', kind: 'fullName' },
+        { id: 'c3', name: 'email', kind: 'email' },
+        { id: 'c4', name: 'phone', kind: 'phone' },
+        { id: 'c5', name: 'status', kind: 'status' },
+        { id: 'c6', name: 'city', kind: 'city' },
+        { id: 'c7', name: 'amount', kind: 'amount' },
+      ];
+
 export const MockDataTool: React.FC = () => {
-  const { tx } = useLang();
-  const [cols, setCols] = useState<FieldCol[]>([
-    { id: 'c1', name: 'id', kind: 'id' },
-    { id: 'c2', name: 'full_name', kind: 'fullName' },
-    { id: 'c3', name: 'email', kind: 'email' },
-    { id: 'c4', name: 'phone', kind: 'phone' },
-    { id: 'c5', name: 'inn', kind: 'inn10' },
-    { id: 'c6', name: 'city', kind: 'city' },
-    { id: 'c7', name: 'amount', kind: 'amount' },
-  ]);
+  const { lang, tx } = useLang();
+  const isRu = lang === 'ru';
+  const [cols, setCols] = useState<FieldCol[]>(() => getDefaultCols(isRu));
+  const [colsEdited, setColsEdited] = useState(false);
   const [count, setCount] = useState(50);
   const [tableName, setTableName] = useState('clients');
   const [seed, setSeed] = useState(1);
   const [copiedFmt, setCopiedFmt] = useState('');
+
+  useEffect(() => {
+    if (!colsEdited) {
+      setCols(getDefaultCols(isRu));
+    }
+  }, [isRu, colsEdited]);
 
   const rows = useMemo(() => {
     void seed;
@@ -102,11 +140,11 @@ export const MockDataTool: React.FC = () => {
       const rec: Record<string, string | number> = {};
       cols.forEach((c) => {
         const key = c.name.trim() || c.kind;
-        rec[key] = generateValue(c.kind, rowIdx);
+        rec[key] = generateValue(c.kind, rowIdx, isRu);
       });
       return rec;
     });
-  }, [cols, count, seed]);
+  }, [cols, count, seed, isRu]);
 
   const toCsv = () => {
     if (rows.length === 0) return '';
@@ -243,12 +281,13 @@ export const MockDataTool: React.FC = () => {
               </button>
               <button
                 type="button"
-                onClick={() =>
+                onClick={() => {
+                  setColsEdited(true);
                   setCols((prev) => [
                     ...prev,
                     { id: String(Date.now()), name: `col_${prev.length + 1}`, kind: 'status' },
-                  ])
-                }
+                  ]);
+                }}
                 className="inline-flex items-center gap-1 px-2.5 min-h-[30px] text-xs font-medium border border-zinc-200 dark:border-zinc-700 rounded-md"
               >
                 <Plus className="w-3.5 h-3.5" />
@@ -266,37 +305,42 @@ export const MockDataTool: React.FC = () => {
                 <input
                   type="text"
                   value={col.name}
-                  onChange={(e) =>
+                  onChange={(e) => {
+                    setColsEdited(true);
                     setCols((prev) =>
                       prev.map((c) => (c.id === col.id ? { ...c, name: e.target.value } : c))
-                    )
-                  }
+                    );
+                  }}
                   className="w-24 min-h-[30px] px-2 font-mono text-[11px] bg-[#FCFCFD] dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-700 rounded"
                 />
                 <select
                   value={col.kind}
-                  onChange={(e) =>
+                  onChange={(e) => {
+                    setColsEdited(true);
                     setCols((prev) =>
                       prev.map((c) => (c.id === col.id ? { ...c, kind: e.target.value as FieldKind } : c))
-                    )
-                  }
+                    );
+                  }}
                   className="flex-1 min-w-0 min-h-[30px] px-1.5 text-[11px] bg-[#FCFCFD] dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-700 rounded"
                 >
                   <option value="id">ID (1..N)</option>
-                  <option value="fullName">{tx('ФИО (RU)')}</option>
+                  <option value="fullName">{tx('ФИО / Имя')}</option>
                   <option value="email">Email</option>
-                  <option value="phone">{tx('Телефон +7')}</option>
+                  <option value="phone">{tx('Телефон')}</option>
                   <option value="inn10">{tx('ИНН (валидный)')}</option>
                   <option value="city">{tx('Город')}</option>
                   <option value="date">{tx('Дата')}</option>
-                  <option value="amount">{tx('Сумма (₽)')}</option>
+                  <option value="amount">{tx('Сумма')}</option>
                   <option value="status">{tx('Статус')}</option>
                   <option value="uuid">UUID v4</option>
                 </select>
                 <button
                   type="button"
                   disabled={cols.length === 1}
-                  onClick={() => setCols((prev) => prev.filter((c) => c.id !== col.id))}
+                  onClick={() => {
+                    setColsEdited(true);
+                    setCols((prev) => prev.filter((c) => c.id !== col.id));
+                  }}
                   className="p-1 text-zinc-400 hover:text-rose-500 disabled:opacity-30"
                 >
                   <Trash2 className="w-3.5 h-3.5" />

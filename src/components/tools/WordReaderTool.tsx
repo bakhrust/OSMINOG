@@ -1,13 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import JSZip from 'jszip';
-import { Check, Copy, Download, FileText } from 'lucide-react';
+import { Document, HeadingLevel, Packer, Paragraph, Table, TableCell, TableRow, TextRun } from 'docx';
+import { Check, Copy, Download, FileText, Sparkles } from 'lucide-react';
 import { DropZone } from '../DropZone';
 import { parseDocxFile, ParsedDocx } from '../../utils/docxParser';
 import { copyToClipboard, downloadBlob, downloadText, formatBytes, replaceFileExtension } from '../../utils/format';
 import { useLang } from '../../utils/langContext';
 
 export const WordReaderTool: React.FC = () => {
-  const { tx } = useLang();
+  const { lang, tx } = useLang();
   const [file, setFile] = useState<File | null>(null);
   const [parsed, setParsed] = useState<ParsedDocx | null>(null);
   const [tab, setTab] = useState<'preview' | 'text' | 'media'>('preview');
@@ -54,6 +55,67 @@ export const WordReaderTool: React.FC = () => {
     }
   };
 
+  const loadSampleDocx = async () => {
+    const isRu = lang === 'ru';
+    const doc = new Document({
+      title: isRu ? 'Бриф проекта — InTab' : 'Project Brief — InTab',
+      creator: 'InTab',
+      sections: [
+        {
+          children: [
+            new Paragraph({
+              heading: HeadingLevel.HEADING_1,
+              children: [new TextRun(isRu ? 'Краткий бриф продукта' : 'Product Launch Brief')],
+            }),
+            new Paragraph({
+              children: [
+                new TextRun(
+                  isRu
+                    ? 'Этот пример .docx создан прямо в браузере без обращения к серверу. Вы можете изучить структуру абзацев, таблицу и экспортировать текст в Markdown.'
+                    : 'This sample .docx document was generated locally in your browser with zero server calls. Inspect headings, tables, or export to Markdown and TXT.'
+                ),
+              ],
+            }),
+            new Paragraph({
+              heading: HeadingLevel.HEADING_2,
+              children: [new TextRun(isRu ? 'Ключевые этапы' : 'Launch Milestones')],
+            }),
+            new Table({
+              rows: [
+                new TableRow({
+                  children: [
+                    new TableCell({ children: [new Paragraph(isRu ? 'Этап' : 'Milestone')] }),
+                    new TableCell({ children: [new Paragraph(isRu ? 'Ответственный' : 'Owner')] }),
+                    new TableCell({ children: [new Paragraph(isRu ? 'Статус' : 'Status')] }),
+                  ],
+                }),
+                new TableRow({
+                  children: [
+                    new TableCell({ children: [new Paragraph(isRu ? 'Проверка инструментов' : 'Tool QA & Audit')] }),
+                    new TableCell({ children: [new Paragraph(isRu ? 'Команда разработки' : 'Engineering')] }),
+                    new TableCell({ children: [new Paragraph(isRu ? 'Завершено' : 'Completed')] }),
+                  ],
+                }),
+                new TableRow({
+                  children: [
+                    new TableCell({ children: [new Paragraph(isRu ? 'Публикация релиза' : 'ProductHunt Release')] }),
+                    new TableCell({ children: [new Paragraph(isRu ? 'Продукт' : 'Product')] }),
+                    new TableCell({ children: [new Paragraph(isRu ? 'Готово к старту' : 'Ready')] }),
+                  ],
+                }),
+              ],
+            }),
+          ],
+        },
+      ],
+    });
+    const blob = await Packer.toBlob(doc);
+    const sampleFile = new File([blob], 'sample-brief-intab.docx', {
+      type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    });
+    await loadDocx([sampleFile]);
+  };
+
   return (
     <div className="space-y-6">
       <DropZone
@@ -63,6 +125,19 @@ export const WordReaderTool: React.FC = () => {
         subtitle="Чтение структуры и таблиц, подсчёт слов, извлечение картинок и экспорт в Markdown"
         onFiles={loadDocx}
       />
+
+      {!parsed && (
+        <div className="flex justify-center">
+          <button
+            type="button"
+            onClick={() => void loadSampleDocx()}
+            className="inline-flex items-center gap-1.5 px-3.5 min-h-[34px] text-xs font-medium text-[#3A3A44] dark:text-[#9A9AA4] hover:text-[#131316] dark:hover:text-[#F5F5F7] bg-[#F5F5F7] dark:bg-[#161718] border border-[#131316]/10 dark:border-white/10 hover:border-[#4A6E16]/45 dark:hover:border-[#B8F25C]/45 rounded-[10px] transition-colors"
+          >
+            <Sparkles className="w-3.5 h-3.5 text-[#4A6E16] dark:text-[#B8F25C]" />
+            <span>{tx('Попробовать с примером')}</span>
+          </button>
+        </div>
+      )}
 
       {error && (
         <div className="px-4 py-3 text-xs text-red-700 dark:text-red-400 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/50 rounded-xl">

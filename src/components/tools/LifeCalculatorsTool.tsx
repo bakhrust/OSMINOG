@@ -1,6 +1,17 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Calculator, Globe, TrendingUp } from 'lucide-react';
+import type { Lang } from '../../utils/i18n';
 import { useLang } from '../../utils/langContext';
+
+const LOCALE_MAP: Record<Lang, string> = {
+  ru: 'ru-RU',
+  en: 'en-US',
+  ja: 'ja-JP',
+  ko: 'ko-KR',
+  ar: 'ar-EG',
+  zh: 'zh-CN',
+  fr: 'fr-FR',
+};
 
 const WORLD_ZONES = [
   { id: 'UTC', label: 'UTC' },
@@ -17,11 +28,13 @@ const WORLD_ZONES = [
 
 export const LifeCalculatorsTool: React.FC = () => {
   const { lang, tx } = useLang();
+  const isRu = lang === 'ru';
   const [tab, setTab] = useState<'loan' | 'compound' | 'timezone'>('loan');
+  const [edited, setEdited] = useState(false);
 
   // Loan / Mortgage
-  const [loanAmount, setLoanAmount] = useState(5000000);
-  const [loanRate, setLoanRate] = useState(14);
+  const [loanAmount, setLoanAmount] = useState(() => (isRu ? 5000000 : 250000));
+  const [loanRate, setLoanRate] = useState(() => (isRu ? 14 : 6.5));
   const [loanYears, setLoanYears] = useState(15);
 
   const loanStats = useMemo(() => {
@@ -42,9 +55,9 @@ export const LifeCalculatorsTool: React.FC = () => {
   }, [loanAmount, loanRate, loanYears]);
 
   // Compound Interest
-  const [principal, setPrincipal] = useState(100000);
-  const [monthlyAdd, setMonthlyAdd] = useState(15000);
-  const [annualYield, setAnnualYield] = useState(12);
+  const [principal, setPrincipal] = useState(() => (isRu ? 100000 : 10000));
+  const [monthlyAdd, setMonthlyAdd] = useState(() => (isRu ? 15000 : 500));
+  const [annualYield, setAnnualYield] = useState(() => (isRu ? 12 : 8));
   const [investYears, setInvestYears] = useState(10);
 
   const compoundStats = useMemo(() => {
@@ -65,7 +78,18 @@ export const LifeCalculatorsTool: React.FC = () => {
 
   // Timezones
   const [baseTime, setBaseTime] = useState('14:00');
-  const [baseZone, setBaseZone] = useState('Europe/Moscow');
+  const [baseZone, setBaseZone] = useState(() => (isRu ? 'Europe/Moscow' : 'America/New_York'));
+
+  useEffect(() => {
+    if (!edited) {
+      setLoanAmount(isRu ? 5000000 : 250000);
+      setLoanRate(isRu ? 14 : 6.5);
+      setPrincipal(isRu ? 100000 : 10000);
+      setMonthlyAdd(isRu ? 15000 : 500);
+      setAnnualYield(isRu ? 12 : 8);
+      setBaseZone(isRu ? 'Europe/Moscow' : 'America/New_York');
+    }
+  }, [isRu, edited]);
 
   const convertedZones = useMemo(() => {
     const [hh, mm] = baseTime.split(':').map((n) => Number(n) || 0);
@@ -82,7 +106,7 @@ export const LifeCalculatorsTool: React.FC = () => {
 
     return WORLD_ZONES.map((z) => ({
       ...z,
-      formatted: new Intl.DateTimeFormat(lang === 'ru' ? 'ru-RU' : 'en-US', {
+      formatted: new Intl.DateTimeFormat(LOCALE_MAP[lang], {
         timeZone: z.id,
         hour: '2-digit',
         minute: '2-digit',
@@ -127,7 +151,10 @@ export const LifeCalculatorsTool: React.FC = () => {
                 min={1000}
                 step={50000}
                 value={loanAmount}
-                onChange={(e) => setLoanAmount(Number(e.target.value) || 0)}
+                onChange={(e) => {
+                  setEdited(true);
+                  setLoanAmount(Number(e.target.value) || 0);
+                }}
                 className="w-full px-3 py-2.5 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-[#101114] font-mono text-sm"
               />
             </label>
@@ -139,7 +166,10 @@ export const LifeCalculatorsTool: React.FC = () => {
                 max={100}
                 step={0.5}
                 value={loanRate}
-                onChange={(e) => setLoanRate(Number(e.target.value) || 0)}
+                onChange={(e) => {
+                  setEdited(true);
+                  setLoanRate(Number(e.target.value) || 0);
+                }}
                 className="w-full px-3 py-2.5 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-[#101114] font-mono text-sm"
               />
             </label>
@@ -150,7 +180,10 @@ export const LifeCalculatorsTool: React.FC = () => {
                 min={1}
                 max={40}
                 value={loanYears}
-                onChange={(e) => setLoanYears(Number(e.target.value) || 1)}
+                onChange={(e) => {
+                  setEdited(true);
+                  setLoanYears(Number(e.target.value) || 1);
+                }}
                 className="w-full px-3 py-2.5 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-[#101114] font-mono text-sm"
               />
             </label>
@@ -160,19 +193,19 @@ export const LifeCalculatorsTool: React.FC = () => {
             <div className="p-4 rounded-xl bg-[#EEF3FE] dark:bg-[#17223B] border border-[#1D4ED8]/25 dark:border-[#3B82F6]/30">
               <p className="text-xs text-zinc-500 dark:text-zinc-400">{tx('Ежемесячный платёж')}</p>
               <p className="text-xl font-mono font-bold text-[#1D4ED8] dark:text-[#60A5FA] mt-1 tabular-nums">
-                {loanStats.monthly.toLocaleString()}
+                {loanStats.monthly.toLocaleString(LOCALE_MAP[lang])}
               </p>
             </div>
             <div className="p-4 rounded-xl bg-zinc-50 dark:bg-[#101114] border border-zinc-200 dark:border-zinc-800">
               <p className="text-xs text-zinc-500 dark:text-zinc-400">{tx('Переплата по процентам')}</p>
               <p className="text-xl font-mono font-bold text-zinc-900 dark:text-zinc-100 mt-1 tabular-nums">
-                {loanStats.overpayment.toLocaleString()}
+                {loanStats.overpayment.toLocaleString(LOCALE_MAP[lang])}
               </p>
             </div>
             <div className="p-4 rounded-xl bg-zinc-50 dark:bg-[#101114] border border-zinc-200 dark:border-zinc-800">
               <p className="text-xs text-zinc-500 dark:text-zinc-400">{tx('Общая сумма выплат')}</p>
               <p className="text-xl font-mono font-bold text-zinc-900 dark:text-zinc-100 mt-1 tabular-nums">
-                {loanStats.total.toLocaleString()}
+                {loanStats.total.toLocaleString(LOCALE_MAP[lang])}
               </p>
             </div>
           </div>
@@ -189,7 +222,10 @@ export const LifeCalculatorsTool: React.FC = () => {
                 min={0}
                 step={10000}
                 value={principal}
-                onChange={(e) => setPrincipal(Number(e.target.value) || 0)}
+                onChange={(e) => {
+                  setEdited(true);
+                  setPrincipal(Number(e.target.value) || 0);
+                }}
                 className="w-full px-3 py-2.5 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-[#101114] font-mono text-sm"
               />
             </label>
@@ -200,7 +236,10 @@ export const LifeCalculatorsTool: React.FC = () => {
                 min={0}
                 step={1000}
                 value={monthlyAdd}
-                onChange={(e) => setMonthlyAdd(Number(e.target.value) || 0)}
+                onChange={(e) => {
+                  setEdited(true);
+                  setMonthlyAdd(Number(e.target.value) || 0);
+                }}
                 className="w-full px-3 py-2.5 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-[#101114] font-mono text-sm"
               />
             </label>
@@ -212,7 +251,10 @@ export const LifeCalculatorsTool: React.FC = () => {
                 max={100}
                 step={0.5}
                 value={annualYield}
-                onChange={(e) => setAnnualYield(Number(e.target.value) || 0)}
+                onChange={(e) => {
+                  setEdited(true);
+                  setAnnualYield(Number(e.target.value) || 0);
+                }}
                 className="w-full px-3 py-2.5 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-[#101114] font-mono text-sm"
               />
             </label>
@@ -223,7 +265,10 @@ export const LifeCalculatorsTool: React.FC = () => {
                 min={1}
                 max={50}
                 value={investYears}
-                onChange={(e) => setInvestYears(Number(e.target.value) || 1)}
+                onChange={(e) => {
+                  setEdited(true);
+                  setInvestYears(Number(e.target.value) || 1);
+                }}
                 className="w-full px-3 py-2.5 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-[#101114] font-mono text-sm"
               />
             </label>
@@ -233,19 +278,19 @@ export const LifeCalculatorsTool: React.FC = () => {
             <div className="p-4 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/25 border border-emerald-200/70 dark:border-emerald-900/50">
               <p className="text-xs text-zinc-500 dark:text-zinc-400">{tx('Итоговый капитал')}</p>
               <p className="text-xl font-mono font-bold text-emerald-700 dark:text-emerald-400 mt-1 tabular-nums">
-                {compoundStats.finalBalance.toLocaleString()}
+                {compoundStats.finalBalance.toLocaleString(LOCALE_MAP[lang])}
               </p>
             </div>
             <div className="p-4 rounded-xl bg-zinc-50 dark:bg-[#101114] border border-zinc-200 dark:border-zinc-800">
               <p className="text-xs text-zinc-500 dark:text-zinc-400">{tx('Вложено собственных средств')}</p>
               <p className="text-xl font-mono font-bold text-zinc-900 dark:text-zinc-100 mt-1 tabular-nums">
-                {compoundStats.contributed.toLocaleString()}
+                {compoundStats.contributed.toLocaleString(LOCALE_MAP[lang])}
               </p>
             </div>
             <div className="p-4 rounded-xl bg-zinc-50 dark:bg-[#101114] border border-zinc-200 dark:border-zinc-800">
               <p className="text-xs text-zinc-500 dark:text-zinc-400">{tx('Начисленные проценты')}</p>
               <p className="text-xl font-mono font-bold text-[#1D4ED8] dark:text-[#60A5FA] mt-1 tabular-nums">
-                +{compoundStats.profit.toLocaleString()}
+                +{compoundStats.profit.toLocaleString(LOCALE_MAP[lang])}
               </p>
             </div>
           </div>
@@ -268,12 +313,15 @@ export const LifeCalculatorsTool: React.FC = () => {
               <span className="text-zinc-500 block">{tx('Исходный город / пояс')}</span>
               <select
                 value={baseZone}
-                onChange={(e) => setBaseZone(e.target.value)}
+                onChange={(e) => {
+                  setEdited(true);
+                  setBaseZone(e.target.value);
+                }}
                 className="w-full px-3 py-2.5 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-[#101114] text-xs"
               >
                 {WORLD_ZONES.map((z) => (
                   <option key={z.id} value={z.id}>
-                    {z.label}
+                    {tx(z.label)}
                   </option>
                 ))}
               </select>
@@ -290,7 +338,7 @@ export const LifeCalculatorsTool: React.FC = () => {
                     : 'bg-zinc-50 dark:bg-[#101114] border-zinc-200 dark:border-zinc-800'
                 }`}
               >
-                <p className="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">{z.label}</p>
+                <p className="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">{tx(z.label)}</p>
                 <p className="font-mono text-base font-bold text-zinc-950 dark:text-zinc-50 mt-1 tabular-nums">
                   {z.formatted}
                 </p>

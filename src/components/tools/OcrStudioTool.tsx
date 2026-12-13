@@ -16,17 +16,35 @@ const OCR_LANGS = [
   { code: 'fra+eng', label: 'Français + English' },
 ];
 
+const DEFAULT_OCR_LANG: Record<string, string> = {
+  ru: 'rus+eng',
+  en: 'eng',
+  ja: 'jpn+eng',
+  ko: 'kor+eng',
+  ar: 'ara+eng',
+  zh: 'chi_sim+eng',
+  fr: 'fra+eng',
+};
+
 export const OcrStudioTool: React.FC = () => {
-  const { tx } = useLang();
+  const { lang, tx } = useLang();
   const [imageUrl, setImageUrl] = useState('');
   const [fileName, setFileName] = useState('');
-  const [ocrLang, setOcrLang] = useState('rus+eng');
+  const [ocrLang, setOcrLang] = useState(() => DEFAULT_OCR_LANG[lang] || 'eng');
   const [text, setText] = useState('');
   const [confidence, setConfidence] = useState<number | null>(null);
   const [progress, setProgress] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [copied, setCopied] = useState(false);
+  const imageUrlRef = React.useRef('');
+  imageUrlRef.current = imageUrl;
+
+  React.useEffect(() => {
+    return () => {
+      if (imageUrlRef.current) URL.revokeObjectURL(imageUrlRef.current);
+    };
+  }, []);
 
   const runOcr = async (fileOrUrl: File | string, targetLang: string) => {
     setBusy(true);
@@ -71,6 +89,35 @@ export const OcrStudioTool: React.FC = () => {
     await runOcr(url, ocrLang);
   };
 
+  const handleLoadSample = async () => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 960;
+    canvas.height = 420;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.strokeStyle = '#E4E4E7';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(32, 32, 896, 356);
+    ctx.fillStyle = '#131316';
+    ctx.font = 'bold 34px system-ui, sans-serif';
+    ctx.fillText('INTAB INVOICE #2026-041', 64, 96);
+    ctx.font = '24px system-ui, sans-serif';
+    ctx.fillStyle = '#27272A';
+    ctx.fillText('Client: Northstar Labs Inc.', 64, 152);
+    ctx.fillText('Service: Local Browser Privacy Audit & UI Kit', 64, 196);
+    ctx.fillText('Total Due: $1,450.00 USD (Paid on Dec 13, 2026)', 64, 240);
+    ctx.fillStyle = '#52525B';
+    ctx.font = '20px monospace';
+    ctx.fillText('REF-CODE: INTAB-OCR-9842-LOCAL', 64, 310);
+
+    const blob = await new Promise<Blob | null>((res) => canvas.toBlob(res, 'image/png'));
+    if (!blob) return;
+    const sampleFile = new File([blob], 'sample-invoice-ocr.png', { type: 'image/png' });
+    await handleFiles([sampleFile]);
+  };
+
   const handleCopy = async () => {
     if (!text) return;
     const ok = await copyToClipboard(text);
@@ -109,6 +156,16 @@ export const OcrStudioTool: React.FC = () => {
               </option>
             ))}
           </select>
+          {!imageUrl && (
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => void handleLoadSample()}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#131316] dark:text-[#F5F5F7] bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 border border-zinc-200 dark:border-zinc-700 rounded-xl transition-colors"
+            >
+              <span>{tx('Попробовать с примером')}</span>
+            </button>
+          )}
           {imageUrl && (
             <button
               type="button"
@@ -122,16 +179,21 @@ export const OcrStudioTool: React.FC = () => {
           )}
         </div>
 
-        {imageUrl && (
-          <button
-            type="button"
-            onClick={resetAll}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-zinc-500 hover:text-red-600 rounded-xl transition-colors"
-          >
-            <Trash2 className="w-3.5 h-3.5" />
-            <span>{tx('Очистить')}</span>
-          </button>
-        )}
+        <div className="flex items-center gap-3">
+          <span className="text-[11px] text-zinc-500 hidden sm:inline">
+            {tx('Языковой пакет (~15 МБ) кешируется в браузере при первом запуске')}
+          </span>
+          {imageUrl && (
+            <button
+              type="button"
+              onClick={resetAll}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-zinc-500 hover:text-red-600 rounded-xl transition-colors"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+              <span>{tx('Очистить')}</span>
+            </button>
+          )}
+        </div>
       </div>
 
       <DropZone

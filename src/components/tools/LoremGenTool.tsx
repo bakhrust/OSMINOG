@@ -1,10 +1,10 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Download, RefreshCw } from 'lucide-react';
 import { CopyButton } from '../CopyButton';
 import { downloadBlob } from '../../utils/format';
 import { useLang } from '../../utils/langContext';
 
-type TextPreset = 'ru-tech' | 'ru-neutral' | 'latin';
+type TextPreset = 'ru-tech' | 'ru-neutral' | 'en-tech' | 'latin';
 type OutputUnit = 'paragraphs' | 'sentences' | 'list' | 'json';
 
 const SENTENCES_RU_TECH = [
@@ -29,6 +29,17 @@ const SENTENCES_RU_NEUTRAL = [
   'Спокойный темп работы позволяет сохранить ясность мыслей и избежать случайных неточностей в расчётах.',
 ];
 
+const SENTENCES_EN_TECH = [
+  'Local-first architecture processes documents and images directly on your device without sending sensitive files to external servers.',
+  'Clean interfaces rely on clear visual hierarchy, calm typography, and predictable interactions that stay out of your way.',
+  'Focused micro-utilities should finish everyday tasks in two clicks without accounts, paywalls, or distracting popups.',
+  'Streaming pipelines and in-memory workers keep frame conversion and PDF assembly responsive even on large batches.',
+  'Consistent exchange formats simplify sharing spreadsheets, reports, and configuration files across engineering teams.',
+  'Strict input validation prevents silent corruption and gives users clear feedback whenever a file needs attention.',
+  'Keyboard navigation and instant command search save meaningful time when switching across specialized browser tools.',
+  'High-contrast palettes and tabular monospace numerals keep dense financial tables effortless to scan.',
+];
+
 const SENTENCES_LATIN = [
   'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
   'Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.',
@@ -41,12 +52,19 @@ const SENTENCES_LATIN = [
 ];
 
 export const LoremGenTool: React.FC = () => {
-  const { tx } = useLang();
-  const [preset, setPreset] = useState<TextPreset>('ru-tech');
+  const { lang, tx } = useLang();
+  const [preset, setPreset] = useState<TextPreset>(() => (lang === 'ru' ? 'ru-tech' : 'en-tech'));
+  const [presetChanged, setPresetChanged] = useState(false);
   const [unit, setUnit] = useState<OutputUnit>('paragraphs');
   const [count, setCount] = useState(3);
   const [startLorem, setStartLorem] = useState(true);
   const [seed, setSeed] = useState(1);
+
+  useEffect(() => {
+    if (!presetChanged) {
+      setPreset(lang === 'ru' ? 'ru-tech' : 'en-tech');
+    }
+  }, [lang, presetChanged]);
 
   const output = useMemo(() => {
     const bank =
@@ -54,7 +72,9 @@ export const LoremGenTool: React.FC = () => {
         ? SENTENCES_RU_TECH
         : preset === 'ru-neutral'
           ? SENTENCES_RU_NEUTRAL
-          : SENTENCES_LATIN;
+          : preset === 'en-tech'
+            ? SENTENCES_EN_TECH
+            : SENTENCES_LATIN;
 
     const pickSentence = (index: number) => {
       if (preset === 'latin' && startLorem && index === 0) return SENTENCES_LATIN[0];
@@ -97,9 +117,13 @@ export const LoremGenTool: React.FC = () => {
             <label className="block text-zinc-500 dark:text-zinc-400 mb-1">{tx('Язык и стиль')}</label>
             <select
               value={preset}
-              onChange={(e) => setPreset(e.target.value as TextPreset)}
+              onChange={(e) => {
+                setPresetChanged(true);
+                setPreset(e.target.value as TextPreset);
+              }}
               className="w-full rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-2.5 py-2"
             >
+              <option value="en-tech">{tx('Английский (IT и продукт)')}</option>
               <option value="ru-tech">{tx('Русский (IT и продукт)')}</option>
               <option value="ru-neutral">{tx('Русский (нейтральный)')}</option>
               <option value="latin">{tx('Классический Lorem Ipsum')}</option>

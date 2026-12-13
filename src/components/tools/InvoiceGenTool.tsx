@@ -1,8 +1,9 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { PDFDocument } from 'pdf-lib';
 import { Download, Plus, Stamp, Trash2 } from 'lucide-react';
 import { downloadBlob } from '../../utils/format';
 import { amountInWordsRub, formatMoney } from '../../utils/rubWords';
+import type { Lang } from '../../utils/i18n';
 import { useLang } from '../../utils/langContext';
 
 interface InvoiceRow {
@@ -13,31 +14,89 @@ interface InvoiceRow {
   price: number;
 }
 
-export const InvoiceGenTool: React.FC = () => {
-  const { tx } = useLang();
-  const [number, setNumber] = useState('142');
-  const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
-  const [sellerName, setSellerName] = useState('ООО «ВЕКТОР ТЕХНОЛОГИЙ»');
-  const [sellerInn, setSellerInn] = useState('7707083893');
-  const [sellerKpp, setSellerKpp] = useState('770701001');
-  const [sellerAddress, setSellerAddress] = useState('127051, г. Москва, ул. Примерная, д. 10');
-  const [bankName, setBankName] = useState('ПАО СБЕРБАНК г. Москва');
-  const [bik, setBik] = useState('044525225');
-  const [rs, setRs] = useState('40702810938000000001');
-  const [ks, setKs] = useState('30101810400000000225');
+const getDefaultInvoice = (isRu: boolean) =>
+  isRu
+    ? {
+        number: '142',
+        sellerName: 'ООО «ВЕКТОР ТЕХНОЛОГИЙ»',
+        sellerInn: '7707083893',
+        sellerKpp: '770701001',
+        sellerAddress: '127051, г. Москва, ул. Примерная, д. 10',
+        bankName: 'ПАО СБЕРБАНК г. Москва',
+        bik: '044525225',
+        rs: '40702810938000000001',
+        ks: '30101810400000000225',
+        buyerName: 'ИП Смирнов Алексей Петрович',
+        buyerInn: '771200012345',
+        buyerAddress: 'г. Москва, пр-т Мира, д. 25',
+        rows: [
+          { id: '1', name: 'Разработка веб-интерфейса и настройка форм', unit: 'усл', qty: 1, price: 45000 },
+          { id: '2', name: 'Техническая поддержка (декабрь)', unit: 'мес', qty: 1, price: 15000 },
+        ],
+      }
+    : {
+        number: '142',
+        sellerName: 'Northstar Digital LLC',
+        sellerInn: '94-3829104',
+        sellerKpp: '',
+        sellerAddress: '548 Market St, San Francisco, CA 94104',
+        bankName: 'Mercury Bank, San Francisco',
+        bik: '121000358',
+        rs: '408910293847',
+        ks: 'CHASUS33',
+        buyerName: 'Acme Ventures Inc.',
+        buyerInn: '82-1940215',
+        buyerAddress: '350 5th Ave, New York, NY 10118',
+        rows: [
+          { id: '1', name: 'Web interface design & frontend build', unit: 'srv', qty: 1, price: 1800 },
+          { id: '2', name: 'Monthly maintenance & support', unit: 'mo', qty: 1, price: 450 },
+        ],
+      };
 
-  const [buyerName, setBuyerName] = useState('ИП Смирнов Алексей Петрович');
-  const [buyerInn, setBuyerInn] = useState('771200012345');
-  const [buyerAddress, setBuyerAddress] = useState('г. Москва, пр-т Мира, д. 25');
+export const InvoiceGenTool: React.FC = () => {
+  const { lang, tx } = useLang();
+  const isRu = lang === 'ru';
+  const currency = isRu ? '₽' : '$';
+  const init = getDefaultInvoice(isRu);
+  const [number, setNumber] = useState(init.number);
+  const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [sellerName, setSellerName] = useState(init.sellerName);
+  const [sellerInn, setSellerInn] = useState(init.sellerInn);
+  const [sellerKpp, setSellerKpp] = useState(init.sellerKpp);
+  const [sellerAddress, setSellerAddress] = useState(init.sellerAddress);
+  const [bankName, setBankName] = useState(init.bankName);
+  const [bik, setBik] = useState(init.bik);
+  const [rs, setRs] = useState(init.rs);
+  const [ks, setKs] = useState(init.ks);
+
+  const [buyerName, setBuyerName] = useState(init.buyerName);
+  const [buyerInn, setBuyerInn] = useState(init.buyerInn);
+  const [buyerAddress, setBuyerAddress] = useState(init.buyerAddress);
 
   const [vatRate, setVatRate] = useState<number>(0);
-  const [rows, setRows] = useState<InvoiceRow[]>([
-    { id: '1', name: 'Разработка веб-интерфейса и настройка форм', unit: 'усл', qty: 1, price: 45000 },
-    { id: '2', name: 'Техническая поддержка (декабрь)', unit: 'мес', qty: 1, price: 15000 },
-  ]);
+  const [rows, setRows] = useState<InvoiceRow[]>(init.rows);
+  const [edited, setEdited] = useState(false);
   const [stampUrl, setStampUrl] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const stampInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!edited) {
+      const next = getDefaultInvoice(isRu);
+      setSellerName(next.sellerName);
+      setSellerInn(next.sellerInn);
+      setSellerKpp(next.sellerKpp);
+      setSellerAddress(next.sellerAddress);
+      setBankName(next.bankName);
+      setBik(next.bik);
+      setRs(next.rs);
+      setKs(next.ks);
+      setBuyerName(next.buyerName);
+      setBuyerInn(next.buyerInn);
+      setBuyerAddress(next.buyerAddress);
+      setRows(next.rows);
+    }
+  }, [isRu, edited]);
 
   const subtotal = useMemo(
     () => rows.reduce((sum, r) => sum + (Number(r.qty) || 0) * (Number(r.price) || 0), 0),
@@ -46,19 +105,29 @@ export const InvoiceGenTool: React.FC = () => {
   const vatAmount = useMemo(() => (vatRate > 0 ? (subtotal * vatRate) / 100 : 0), [subtotal, vatRate]);
   const grandTotal = subtotal + vatAmount;
 
-  const formattedDateRu = useMemo(() => {
+  const formattedDate = useMemo(() => {
     const [y, m, d] = date.split('-').map(Number);
     if (!y || !m || !d) return date;
-    return new Date(y, m - 1, d).toLocaleDateString('ru-RU', {
+    const localeMap: Record<Lang, string> = {
+      ru: 'ru-RU',
+      en: 'en-US',
+      ja: 'ja-JP',
+      ko: 'ko-KR',
+      ar: 'ar-EG',
+      zh: 'zh-CN',
+      fr: 'fr-FR',
+    };
+    return new Date(y, m - 1, d).toLocaleDateString(localeMap[lang], {
       day: 'numeric',
       month: 'long',
       year: 'numeric',
     });
-  }, [date]);
+  }, [date, lang]);
 
   const handleStampUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0];
     if (!f) return;
+    const objUrl = URL.createObjectURL(f);
     const img = new Image();
     img.onload = () => {
       const c = document.createElement('canvas');
@@ -74,8 +143,10 @@ export const InvoiceGenTool: React.FC = () => {
       }
       ctx.putImageData(data, 0, 0);
       setStampUrl(c.toDataURL('image/png'));
+      URL.revokeObjectURL(objUrl);
     };
-    img.src = URL.createObjectURL(f);
+    img.onerror = () => URL.revokeObjectURL(objUrl);
+    img.src = objUrl;
     e.target.value = '';
   };
 
@@ -156,22 +227,27 @@ export const InvoiceGenTool: React.FC = () => {
       ctx.stroke();
 
       drawText(bankName, L + 12, y + 12, '500 20px "Golos Text", sans-serif');
-      drawText('Банк получателя', L + 12, y + 42, '400 15px "Golos Text", sans-serif');
-      drawText('БИК', splitX + 12, y + 7, '400 16px "Golos Text", sans-serif');
+      drawText(isRu ? 'Банк получателя' : tx('Банк'), L + 12, y + 42, '400 15px "Golos Text", sans-serif');
+      drawText(isRu ? 'БИК' : tx('БИК'), splitX + 12, y + 7, '400 16px "Golos Text", sans-serif');
       drawText(bik, smallSplit + 12, y + 7, '500 18px "JetBrains Mono", monospace');
-      drawText('Сч. №', splitX + 12, y + 41, '400 16px "Golos Text", sans-serif');
+      drawText(isRu ? 'Сч. №' : 'SWIFT', splitX + 12, y + 41, '400 16px "Golos Text", sans-serif');
       drawText(ks, smallSplit + 12, y + 41, '500 18px "JetBrains Mono", monospace');
 
-      drawText(`ИНН ${sellerInn}`, L + 12, y + 75, '500 18px "Golos Text", sans-serif');
+      drawText(`${tx('ИНН')} ${sellerInn}`, L + 12, y + 75, '500 18px "Golos Text", sans-serif');
       if (sellerKpp) drawText(`КПП ${sellerKpp}`, L + 260, y + 75, '500 18px "Golos Text", sans-serif');
       drawText(sellerName, L + 12, y + 114, '600 19px "Golos Text", sans-serif');
-      drawText('Получатель', L + 12, y + 146, '400 15px "Golos Text", sans-serif');
-      drawText('Сч. №', splitX + 12, y + 114, '400 16px "Golos Text", sans-serif');
+      drawText(isRu ? 'Получатель' : tx('Продавец / Компания'), L + 12, y + 146, '400 15px "Golos Text", sans-serif');
+      drawText(isRu ? 'Сч. №' : 'Acct #', splitX + 12, y + 114, '400 16px "Golos Text", sans-serif');
       drawText(rs, smallSplit + 12, y + 114, '500 18px "JetBrains Mono", monospace');
 
       // Title
       y += 216;
-      drawText(`Счёт на оплату № ${number} от ${formattedDateRu}`, L, y, '700 32px "Golos Text", sans-serif');
+      drawText(
+        isRu ? `Счёт на оплату № ${number} от ${formattedDate}` : `${tx('Счёт №')} ${number} · ${formattedDate}`,
+        L,
+        y,
+        '700 32px "Golos Text", sans-serif'
+      );
       y += 50;
       ctx.lineWidth = 3;
       ctx.beginPath();
@@ -181,22 +257,22 @@ export const InvoiceGenTool: React.FC = () => {
 
       // Parties
       y += 24;
-      drawText('Поставщик:', L, y, '600 18px "Golos Text", sans-serif');
+      drawText(isRu ? 'Поставщик:' : `${tx('Поставщик и банк')}:`, L, y, '600 18px "Golos Text", sans-serif');
       y = wrapText(
-        `${sellerName}, ИНН ${sellerInn}${sellerKpp ? `, КПП ${sellerKpp}` : ''}, ${sellerAddress}`,
-        L + 145,
+        `${sellerName}, ${tx('ИНН')} ${sellerInn}${sellerKpp ? `, КПП ${sellerKpp}` : ''}, ${sellerAddress}`,
+        L + 165,
         y,
-        CW - 145,
+        CW - 165,
         26,
         '400 18px "Golos Text", sans-serif'
       );
       y += 10;
-      drawText('Покупатель:', L, y, '600 18px "Golos Text", sans-serif');
+      drawText(`${tx('Покупатель')}:`, L, y, '600 18px "Golos Text", sans-serif');
       y = wrapText(
-        `${buyerName}, ИНН ${buyerInn}, ${buyerAddress}`,
-        L + 145,
+        `${buyerName}, ${tx('ИНН')} ${buyerInn}, ${buyerAddress}`,
+        L + 165,
         y,
-        CW - 145,
+        CW - 165,
         26,
         '400 18px "Golos Text", sans-serif'
       );
@@ -217,11 +293,11 @@ export const InvoiceGenTool: React.FC = () => {
         ctx.stroke();
       }
       drawText('№', colX[0] + 27, y + 12, '600 17px "Golos Text", sans-serif', 'center');
-      drawText('Товары (работы, услуги)', colX[1] + 12, y + 12, '600 17px "Golos Text", sans-serif');
-      drawText('Кол-во', colX[2] + 45, y + 12, '600 17px "Golos Text", sans-serif', 'center');
-      drawText('Ед.', colX[3] + 40, y + 12, '600 17px "Golos Text", sans-serif', 'center');
-      drawText('Цена', colX[5] - 10, y + 12, '600 17px "Golos Text", sans-serif', 'right');
-      drawText('Сумма', colX[6] - 10, y + 12, '600 17px "Golos Text", sans-serif', 'right');
+      drawText(tx('Наименование'), colX[1] + 12, y + 12, '600 17px "Golos Text", sans-serif');
+      drawText(tx('Кол-во'), colX[2] + 45, y + 12, '600 17px "Golos Text", sans-serif', 'center');
+      drawText(tx('Ед.'), colX[3] + 40, y + 12, '600 17px "Golos Text", sans-serif', 'center');
+      drawText(tx('Цена'), colX[5] - 10, y + 12, '600 17px "Golos Text", sans-serif', 'right');
+      drawText(tx('Сумма'), colX[6] - 10, y + 12, '600 17px "Golos Text", sans-serif', 'right');
 
       y += hdrH;
 
@@ -246,36 +322,40 @@ export const InvoiceGenTool: React.FC = () => {
 
       // Totals
       y += 24;
-      drawText('Итого:', R - 210, y, '600 19px "Golos Text", sans-serif', 'right');
-      drawText(`${formatMoney(subtotal)} ₽`, R, y, '600 19px "JetBrains Mono", monospace', 'right');
+      drawText(`${tx('Подытог')}:`, R - 210, y, '600 19px "Golos Text", sans-serif', 'right');
+      drawText(`${formatMoney(subtotal)} ${currency}`, R, y, '600 19px "JetBrains Mono", monospace', 'right');
       y += 30;
       drawText(
-        vatRate > 0 ? `В том числе / сверх НДС (${vatRate}%):` : 'Без налога (НДС):',
+        vatRate > 0 ? `${tx('НДС:')} ${vatRate}%` : `${tx('Без НДС')}:`,
         R - 210,
         y,
         '400 18px "Golos Text", sans-serif',
         'right'
       );
       drawText(
-        vatRate > 0 ? `${formatMoney(vatAmount)} ₽` : '—',
+        vatRate > 0 ? `${formatMoney(vatAmount)} ${currency}` : '—',
         R,
         y,
         '500 18px "JetBrains Mono", monospace',
         'right'
       );
       y += 32;
-      drawText('Всего к оплате:', R - 210, y, '700 21px "Golos Text", sans-serif', 'right');
-      drawText(`${formatMoney(grandTotal)} ₽`, R, y, '700 21px "JetBrains Mono", monospace', 'right');
+      drawText(tx('Итого к оплате:'), R - 210, y, '700 21px "Golos Text", sans-serif', 'right');
+      drawText(`${formatMoney(grandTotal)} ${currency}`, R, y, '700 21px "JetBrains Mono", monospace', 'right');
 
-      y += 50;
-      drawText(
-        `Всего наименований ${rows.length}, на сумму ${formatMoney(grandTotal)} руб.`,
-        L,
-        y,
-        '400 18px "Golos Text", sans-serif'
-      );
-      y += 28;
-      drawText(amountInWordsRub(grandTotal), L, y, '700 19px "Golos Text", sans-serif');
+      if (isRu) {
+        y += 50;
+        drawText(
+          `Всего наименований ${rows.length}, на сумму ${formatMoney(grandTotal)} руб.`,
+          L,
+          y,
+          '400 18px "Golos Text", sans-serif'
+        );
+        y += 28;
+        drawText(amountInWordsRub(grandTotal), L, y, '700 19px "Golos Text", sans-serif');
+      } else {
+        y += 50;
+      }
 
       // Signature line
       y += 72;
@@ -286,8 +366,12 @@ export const InvoiceGenTool: React.FC = () => {
       ctx.stroke();
 
       y += 42;
-      drawText('Руководитель ____________________', L, y, '600 19px "Golos Text", sans-serif');
-      drawText('Бухгалтер ____________________', L + 480, y, '600 19px "Golos Text", sans-serif');
+      if (isRu) {
+        drawText('Руководитель ____________________', L, y, '600 19px "Golos Text", sans-serif');
+        drawText('Бухгалтер ____________________', L + 480, y, '600 19px "Golos Text", sans-serif');
+      } else {
+        drawText(`${tx('Подпись продавца')}: ____________________`, L, y, '600 19px "Golos Text", sans-serif');
+      }
 
       if (stampUrl) {
         const sImg = await new Promise<HTMLImageElement>((res) => {
@@ -303,7 +387,7 @@ export const InvoiceGenTool: React.FC = () => {
       const pngBlob = await new Promise<Blob | null>((res) => canvas.toBlob(res, 'image/png'));
       if (!pngBlob) return;
       const pdf = await PDFDocument.create();
-      pdf.setTitle(`Счёт на оплату № ${number}`);
+      pdf.setTitle(isRu ? `Счёт на оплату № ${number}` : `Invoice #${number}`);
       const pngImg = await pdf.embedPng(await pngBlob.arrayBuffer());
       const page = pdf.addPage([595.28, 841.89]);
       page.drawImage(pngImg, { x: 0, y: 0, width: 595.28, height: 841.89 });
@@ -324,7 +408,10 @@ export const InvoiceGenTool: React.FC = () => {
               <input
                 type="text"
                 value={number}
-                onChange={(e) => setNumber(e.target.value)}
+                onChange={(e) => {
+                  setEdited(true);
+                  setNumber(e.target.value);
+                }}
                 className="w-24 min-h-[36px] px-2.5 font-mono bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-md"
               />
             </label>
@@ -333,7 +420,10 @@ export const InvoiceGenTool: React.FC = () => {
               <input
                 type="date"
                 value={date}
-                onChange={(e) => setDate(e.target.value)}
+                onChange={(e) => {
+                  setEdited(true);
+                  setDate(e.target.value);
+                }}
                 className="min-h-[36px] px-2.5 font-mono bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-md"
               />
             </label>
@@ -341,7 +431,10 @@ export const InvoiceGenTool: React.FC = () => {
               <span className="text-zinc-500">{tx('НДС:')}</span>
               <select
                 value={vatRate}
-                onChange={(e) => setVatRate(Number(e.target.value))}
+                onChange={(e) => {
+                  setEdited(true);
+                  setVatRate(Number(e.target.value));
+                }}
                 className="min-h-[36px] px-2.5 bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-md"
               >
                 <option value={0}>{tx('Без НДС')}</option>
@@ -388,7 +481,10 @@ export const InvoiceGenTool: React.FC = () => {
             <input
               type="text"
               value={sellerName}
-              onChange={(e) => setSellerName(e.target.value)}
+              onChange={(e) => {
+                setEdited(true);
+                setSellerName(e.target.value);
+              }}
               placeholder={tx('Название ООО / ИП')}
               className="w-full min-h-[36px] px-3 text-xs bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-md"
             />
@@ -396,14 +492,20 @@ export const InvoiceGenTool: React.FC = () => {
               <input
                 type="text"
                 value={sellerInn}
-                onChange={(e) => setSellerInn(e.target.value)}
+                onChange={(e) => {
+                  setEdited(true);
+                  setSellerInn(e.target.value);
+                }}
                 placeholder={tx('ИНН')}
                 className="min-h-[36px] px-3 font-mono text-xs bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-md"
               />
               <input
                 type="text"
                 value={sellerKpp}
-                onChange={(e) => setSellerKpp(e.target.value)}
+                onChange={(e) => {
+                  setEdited(true);
+                  setSellerKpp(e.target.value);
+                }}
                 placeholder={tx('КПП (необязательно)')}
                 className="min-h-[36px] px-3 font-mono text-xs bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-md"
               />
@@ -411,7 +513,10 @@ export const InvoiceGenTool: React.FC = () => {
             <input
               type="text"
               value={sellerAddress}
-              onChange={(e) => setSellerAddress(e.target.value)}
+              onChange={(e) => {
+                setEdited(true);
+                setSellerAddress(e.target.value);
+              }}
               placeholder={tx('Юридический адрес')}
               className="w-full min-h-[36px] px-3 text-xs bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-md"
             />
@@ -419,28 +524,40 @@ export const InvoiceGenTool: React.FC = () => {
               <input
                 type="text"
                 value={bankName}
-                onChange={(e) => setBankName(e.target.value)}
+                onChange={(e) => {
+                  setEdited(true);
+                  setBankName(e.target.value);
+                }}
                 placeholder={tx('Банк')}
                 className="min-h-[36px] px-3 text-xs bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-md"
               />
               <input
                 type="text"
                 value={bik}
-                onChange={(e) => setBik(e.target.value)}
+                onChange={(e) => {
+                  setEdited(true);
+                  setBik(e.target.value);
+                }}
                 placeholder={tx('БИК')}
                 className="min-h-[36px] px-3 font-mono text-xs bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-md"
               />
               <input
                 type="text"
                 value={rs}
-                onChange={(e) => setRs(e.target.value)}
+                onChange={(e) => {
+                  setEdited(true);
+                  setRs(e.target.value);
+                }}
                 placeholder={tx('Расчётный счёт')}
                 className="min-h-[36px] px-3 font-mono text-xs bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-md"
               />
               <input
                 type="text"
                 value={ks}
-                onChange={(e) => setKs(e.target.value)}
+                onChange={(e) => {
+                  setEdited(true);
+                  setKs(e.target.value);
+                }}
                 placeholder={tx('Корр. счёт')}
                 className="min-h-[36px] px-3 font-mono text-xs bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-md"
               />
@@ -452,21 +569,30 @@ export const InvoiceGenTool: React.FC = () => {
             <input
               type="text"
               value={buyerName}
-              onChange={(e) => setBuyerName(e.target.value)}
+              onChange={(e) => {
+                setEdited(true);
+                setBuyerName(e.target.value);
+              }}
               placeholder={tx('Название или ФИО покупателя')}
               className="w-full min-h-[36px] px-3 text-xs bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-md"
             />
             <input
               type="text"
               value={buyerInn}
-              onChange={(e) => setBuyerInn(e.target.value)}
+              onChange={(e) => {
+                setEdited(true);
+                setBuyerInn(e.target.value);
+              }}
               placeholder={tx('ИНН покупателя')}
               className="w-full min-h-[36px] px-3 font-mono text-xs bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-md"
             />
             <input
               type="text"
               value={buyerAddress}
-              onChange={(e) => setBuyerAddress(e.target.value)}
+              onChange={(e) => {
+                setEdited(true);
+                setBuyerAddress(e.target.value);
+              }}
               placeholder={tx('Адрес покупателя')}
               className="w-full min-h-[36px] px-3 text-xs bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-md"
             />
@@ -475,10 +601,10 @@ export const InvoiceGenTool: React.FC = () => {
               <div className="flex justify-between text-xs">
                 <span className="text-zinc-500">{tx('Итого к оплате:')}</span>
                 <span className="font-mono font-bold text-sm text-zinc-950 dark:text-zinc-50 tabular-nums">
-                  {formatMoney(grandTotal)} ₽
+                  {formatMoney(grandTotal)} {currency}
                 </span>
               </div>
-              <p className="text-[11px] text-zinc-500 leading-snug">{amountInWordsRub(grandTotal)}</p>
+              {isRu && <p className="text-[11px] text-zinc-500 leading-snug">{amountInWordsRub(grandTotal)}</p>}
             </div>
           </div>
         </div>
@@ -489,12 +615,13 @@ export const InvoiceGenTool: React.FC = () => {
             <p className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">{tx('Позиции в счёте')}</p>
             <button
               type="button"
-              onClick={() =>
+              onClick={() => {
+                setEdited(true);
                 setRows((prev) => [
                   ...prev,
-                  { id: String(Date.now()), name: tx('Новая позиция'), unit: tx('шт'), qty: 1, price: 1000 },
-                ])
-              }
+                  { id: String(Date.now()), name: tx('Новая позиция'), unit: tx('шт'), qty: 1, price: isRu ? 1000 : 100 },
+                ]);
+              }}
               className="inline-flex items-center gap-1 px-2.5 min-h-[32px] text-xs font-medium border border-zinc-200 dark:border-zinc-700 rounded-md"
             >
               <Plus className="w-3.5 h-3.5" />
@@ -508,51 +635,58 @@ export const InvoiceGenTool: React.FC = () => {
                 <input
                   type="text"
                   value={row.name}
-                  onChange={(e) =>
+                  onChange={(e) => {
+                    setEdited(true);
                     setRows((prev) =>
                       prev.map((r) => (r.id === row.id ? { ...r, name: e.target.value } : r))
-                    )
-                  }
+                    );
+                  }}
                   placeholder={tx('Наименование товара или услуги')}
                   className="col-span-12 sm:col-span-6 min-h-[36px] px-3 text-xs bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-md"
                 />
                 <input
                   type="number"
                   value={row.qty}
-                  onChange={(e) =>
+                  onChange={(e) => {
+                    setEdited(true);
                     setRows((prev) =>
                       prev.map((r) => (r.id === row.id ? { ...r, qty: Number(e.target.value) } : r))
-                    )
-                  }
+                    );
+                  }}
                   placeholder={tx('Кол-во')}
                   className="col-span-4 sm:col-span-2 min-h-[36px] px-2.5 font-mono text-xs bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-md"
                 />
                 <input
                   type="text"
                   value={row.unit}
-                  onChange={(e) =>
+                  onChange={(e) => {
+                    setEdited(true);
                     setRows((prev) =>
                       prev.map((r) => (r.id === row.id ? { ...r, unit: e.target.value } : r))
-                    )
-                  }
+                    );
+                  }}
                   placeholder={tx('Ед.')}
                   className="col-span-3 sm:col-span-1 min-h-[36px] px-2 text-center text-xs bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-md"
                 />
                 <input
                   type="number"
                   value={row.price}
-                  onChange={(e) =>
+                  onChange={(e) => {
+                    setEdited(true);
                     setRows((prev) =>
                       prev.map((r) => (r.id === row.id ? { ...r, price: Number(e.target.value) } : r))
-                    )
-                  }
+                    );
+                  }}
                   placeholder={tx('Цена')}
                   className="col-span-4 sm:col-span-2 min-h-[36px] px-2.5 font-mono text-xs bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-md"
                 />
                 <button
                   type="button"
                   disabled={rows.length === 1}
-                  onClick={() => setRows((prev) => prev.filter((r) => r.id !== row.id))}
+                  onClick={() => {
+                    setEdited(true);
+                    setRows((prev) => prev.filter((r) => r.id !== row.id));
+                  }}
                   className="col-span-1 min-h-[36px] inline-flex items-center justify-center text-zinc-400 hover:text-rose-500 disabled:opacity-30"
                 >
                   <Trash2 className="w-4 h-4" />

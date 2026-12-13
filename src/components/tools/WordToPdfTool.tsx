@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { PDFDocument } from 'pdf-lib';
 import { Download, FileText } from 'lucide-react';
 import { DropZone } from '../DropZone';
@@ -14,6 +14,14 @@ export const WordToPdfTool: React.FC = () => {
   const [baseSize, setBaseSize] = useState(12);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const parsedRef = useRef<ParsedDocx | null>(null);
+  parsedRef.current = parsed;
+
+  useEffect(() => {
+    return () => {
+      parsedRef.current?.media.forEach((m) => URL.revokeObjectURL(m.url));
+    };
+  }, []);
 
   const loadDocx = async (files: File[]) => {
     setError(null);
@@ -24,7 +32,7 @@ export const WordToPdfTool: React.FC = () => {
     }
     try {
       const res = await parseDocxFile(f);
-      res.media.forEach((m) => URL.revokeObjectURL(m.url));
+      parsedRef.current?.media.forEach((m) => URL.revokeObjectURL(m.url));
       setFile(f);
       setParsed(res);
     } catch (e) {
@@ -167,6 +175,29 @@ export const WordToPdfTool: React.FC = () => {
         }
       }
 
+      if (parsed.media.length > 0) {
+        for (const media of parsed.media) {
+          try {
+            const img = new Image();
+            const ok = await new Promise<boolean>((res) => {
+              img.onload = () => res(true);
+              img.onerror = () => res(false);
+              img.src = media.url;
+            });
+            if (!ok || img.naturalWidth === 0) continue;
+            const maxImgH = Math.round((ch - margin * 2) * 0.6);
+            const ratio = Math.min(usableW / img.naturalWidth, maxImgH / img.naturalHeight, 1);
+            const drawW = Math.round(img.naturalWidth * ratio);
+            const drawH = Math.round(img.naturalHeight * ratio);
+            await ensureSpace(drawH + 16 * scale);
+            ctx.drawImage(img, margin, y, drawW, drawH);
+            y += drawH + 16 * scale;
+          } catch {
+            // skip unsupported media blob
+          }
+        }
+      }
+
       await flushPage();
       const bytes = await pdf.save();
       downloadBlob(
@@ -204,7 +235,7 @@ export const WordToPdfTool: React.FC = () => {
               <div className="min-w-0">
                 <p className="text-sm font-semibold truncate">{file.name}</p>
                 <p className="text-xs text-zinc-500 tabular-nums">
-                  {formatBytes(file.size)} · {parsed.stats.paragraphs} {tx('абз.')} · {parsed.stats.tables} {tx('табл.')}
+                  {formatBytes(file.size)} · {parsed.stats.paragraphs} {tx('абз.')} · {parsed.stats.tables} {tx('табл.')} · {parsed.stats.images} {tx('фото')}
                 </p>
               </div>
             </div>

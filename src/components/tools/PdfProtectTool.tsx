@@ -159,6 +159,12 @@ export const PdfProtectTool: React.FC = () => {
         </button>
       </div>
 
+      {mode === 'unlock' && (
+        <div className="px-4 py-2.5 text-xs text-zinc-600 dark:text-zinc-400 bg-zinc-100/80 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 rounded-xl">
+          {tx('Снятие пароля работает 100% локально: страницы пересобираются как изображения (текстовый слой не сохраняется).')}
+        </div>
+      )}
+
       <DropZone
         accept="application/pdf,.pdf"
         multiple

@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import heic2any from 'heic2any';
 import JSZip from 'jszip';
-import { Archive, Download, Trash2 } from 'lucide-react';
+import { Archive, Download, Loader2, Trash2 } from 'lucide-react';
 import { DropZone } from '../DropZone';
 import { downloadBlob, formatBytes, replaceFileExtension } from '../../utils/format';
 import { useLang } from '../../utils/langContext';
@@ -15,13 +16,37 @@ interface LoadedHeic {
   height: number;
 }
 
+function loadImageDimensions(url: string): Promise<{ width: number; height: number }> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      if (img.naturalWidth > 0 && img.naturalHeight > 0) {
+        resolve({ width: img.naturalWidth, height: img.naturalHeight });
+      } else {
+        reject(new Error('Invalid image dimensions'));
+      }
+    };
+    img.onerror = () => reject(new Error('Image decode failed'));
+    img.src = url;
+  });
+}
+
 export const HeicConverterTool: React.FC = () => {
   const { tx } = useLang();
   const [items, setItems] = useState<LoadedHeic[]>([]);
   const [outputFormat, setOutputFormat] = useState<'image/jpeg' | 'image/png' | 'image/webp'>('image/jpeg');
   const [quality, setQuality] = useState(0.9);
+  const [decoding, setDecoding] = useState(false);
   const [busyZip, setBusyZip] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const itemsRef = useRef<LoadedHeic[]>([]);
+  itemsRef.current = items;
+
+  useEffect(() => {
+    return () => {
+      itemsRef.current.forEach((it) => URL.revokeObjectURL(it.dataUrl));
+    };
+  }, []);
 
   const handleFiles = async (files: File[]) => {
     setError(null);
@@ -29,65 +54,97 @@ export const HeicConverterTool: React.FC = () => {
       (f) =>
         f.type.includes('heic') ||
         f.type.includes('heif') ||
-        f.name.toLowerCase().endsWith('.heic') ||
-        f.name.toLowerCase().endsWith('.heif') ||
+        /\.heic$|\.heif$/i.test(f.name) ||
         f.type.startsWith('image/')
     );
     if (valid.length === 0) {
-      setError(tx('Выберите файлы в формате HEIC или изображения.'));
+      setError('Выберите файлы в формате HEIC или изображения.');
       return;
     }
 
+    setDecoding(true);
     const loaded: LoadedHeic[] = [];
-    for (const file of valid) {
-      try {
-        const url = URL.createObjectURL(file);
-        await new Promise<void>((resolve, reject) => {
-          const img = new Image();
-          img.onload = () => {
+    let failedCount = 0;
+
+    try {
+      for (const file of valid) {
+        const isHeic =
+          file.type.includes('heic') ||
+          file.type.includes('heif') ||
+          /\.heic$|\.heif$/i.test(file.name);
+
+        let objectUrl = URL.createObjectURL(file);
+        try {
+          const dims = await loadImageDimensions(objectUrl);
+          loaded.push({
+            id: `${file.name}-${Date.now()}-${Math.random()}`,
+            file,
+            name: file.name,
+            size: file.size,
+            dataUrl: objectUrl,
+            width: dims.width,
+            height: dims.height,
+          });
+        } catch {
+          URL.revokeObjectURL(objectUrl);
+          if (!isHeic) {
+            failedCount += 1;
+            continue;
+          }
+          try {
+            const converted = await heic2any({
+              blob: file,
+              toType: 'image/png',
+            });
+            const decodedBlob = Array.isArray(converted) ? converted[0] : converted;
+            if (!decodedBlob) {
+              failedCount += 1;
+              continue;
+            }
+            objectUrl = URL.createObjectURL(decodedBlob);
+            const dims = await loadImageDimensions(objectUrl);
             loaded.push({
               id: `${file.name}-${Date.now()}-${Math.random()}`,
               file,
               name: file.name,
               size: file.size,
-              dataUrl: url,
-              width: img.naturalWidth || 800,
-              height: img.naturalHeight || 600,
+              dataUrl: objectUrl,
+              width: dims.width,
+              height: dims.height,
             });
-            resolve();
-          };
-          img.onerror = () => reject(new Error('HEIC decode error'));
-          img.src = url;
-        });
-      } catch {
-        // fallback reader
-        loaded.push({
-          id: `${file.name}-${Date.now()}-${Math.random()}`,
-          file,
-          name: file.name,
-          size: file.size,
-          dataUrl: URL.createObjectURL(file),
-          width: 1200,
-          height: 900,
-        });
+          } catch {
+            failedCount += 1;
+          }
+        }
       }
+
+      if (loaded.length > 0) {
+        setItems((prev) => [...prev, ...loaded]);
+      }
+      if (failedCount > 0) {
+        setError('Не удалось декодировать HEIC-файл. Проверьте целостность изображения.');
+      }
+    } finally {
+      setDecoding(false);
     }
-    setItems((prev) => [...prev, ...loaded]);
   };
 
   const renderItemBlob = async (item: LoadedHeic): Promise<{ blob: Blob; ext: string } | null> => {
     const img = new Image();
     img.crossOrigin = 'anonymous';
-    img.src = item.dataUrl;
-    await new Promise((res) => {
-      img.onload = res;
-      img.onerror = res;
+    const loadedOk = await new Promise<boolean>((resolve) => {
+      img.onload = () => resolve(true);
+      img.onerror = () => resolve(false);
+      img.src = item.dataUrl;
     });
+    if (!loadedOk || img.naturalWidth === 0) return null;
 
     const canvas = document.createElement('canvas');
     canvas.width = img.naturalWidth || item.width;
     canvas.height = img.naturalHeight || item.height;
-    const ctx = canvas.getContext('2d')!;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+
     if (outputFormat === 'image/jpeg') {
       ctx.fillStyle = '#FFFFFF';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -105,6 +162,8 @@ export const HeicConverterTool: React.FC = () => {
     const out = await renderItemBlob(item);
     if (out) {
       downloadBlob(out.blob, replaceFileExtension(item.name, out.ext));
+    } else {
+      setError('Не удалось декодировать HEIC-файл. Проверьте целостность изображения.');
     }
   };
 
@@ -137,9 +196,16 @@ export const HeicConverterTool: React.FC = () => {
         onFiles={handleFiles}
       />
 
+      {decoding && (
+        <div className="px-4 py-3 text-xs text-zinc-700 dark:text-zinc-300 bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl flex items-center gap-2">
+          <Loader2 className="w-4 h-4 animate-spin text-[#1D4ED8] dark:text-[#60A5FA]" />
+          <span>{tx('Декодирование HEIC в браузере...')}</span>
+        </div>
+      )}
+
       {error && (
         <div className="px-4 py-3 text-xs text-red-700 dark:text-red-400 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/50 rounded-xl">
-          {error}
+          {tx(error)}
         </div>
       )}
 

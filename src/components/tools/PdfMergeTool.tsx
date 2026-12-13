@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { PDFDocument } from 'pdf-lib';
-import { ArrowDown, ArrowUp, Download, FileText, GripVertical, Trash2 } from 'lucide-react';
+import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
+import { ArrowDown, ArrowUp, Download, FileText, GripVertical, Sparkles, Trash2 } from 'lucide-react';
 import { DropZone } from '../DropZone';
 import { downloadBlob, formatBytes } from '../../utils/format';
 import { useLang } from '../../utils/langContext';
@@ -102,6 +102,33 @@ export const PdfMergeTool: React.FC<PdfMergeToolProps> = ({ initialFiles }) => {
 
   const totalPages = pdfs.reduce((sum, p) => sum + p.pageCount, 0);
 
+  const loadSamplePdfs = async () => {
+    setError(null);
+    const makeSample = async (filename: string, heading: string, subtitle: string) => {
+      const doc = await PDFDocument.create();
+      const bold = await doc.embedFont(StandardFonts.HelveticaBold);
+      const regular = await doc.embedFont(StandardFonts.Helvetica);
+      const page = doc.addPage([595, 420]);
+      page.drawRectangle({ x: 36, y: 36, width: 523, height: 348, borderColor: rgb(0.85, 0.85, 0.88), borderWidth: 1.5 });
+      page.drawText(heading, { x: 64, y: 310, size: 22, font: bold, color: rgb(0.08, 0.08, 0.1) });
+      page.drawText(subtitle, { x: 64, y: 274, size: 13, font: regular, color: rgb(0.32, 0.34, 0.38) });
+      page.drawText('Generated 100% locally in your browser · InTab', {
+        x: 64,
+        y: 68,
+        size: 11,
+        font: regular,
+        color: rgb(0.45, 0.45, 0.5),
+      });
+      const bytes = await doc.save();
+      return new File([new Uint8Array(bytes)], filename, { type: 'application/pdf' });
+    };
+    const [f1, f2] = await Promise.all([
+      makeSample('sample-contract-part1.pdf', 'Sample Document — Part 1', 'Title page & executive summary'),
+      makeSample('sample-appendix-part2.pdf', 'Sample Appendix — Part 2', 'Technical schedule & sign-off sheet'),
+    ]);
+    await addFiles([f1, f2]);
+  };
+
   return (
     <div className="space-y-6">
       <DropZone
@@ -112,6 +139,19 @@ export const PdfMergeTool: React.FC<PdfMergeToolProps> = ({ initialFiles }) => {
         subtitle="Перетащите несколько файлов · Порядок документов можно менять перетаскиванием или кнопками"
         onFiles={addFiles}
       />
+
+      {pdfs.length === 0 && (
+        <div className="flex justify-center">
+          <button
+            type="button"
+            onClick={() => void loadSamplePdfs()}
+            className="inline-flex items-center gap-1.5 px-3.5 min-h-[34px] text-xs font-medium text-[#3A3A44] dark:text-[#9A9AA4] hover:text-[#131316] dark:hover:text-[#F5F5F7] bg-[#F5F5F7] dark:bg-[#161718] border border-[#131316]/10 dark:border-white/10 hover:border-[#4A6E16]/45 dark:hover:border-[#B8F25C]/45 rounded-[10px] transition-colors"
+          >
+            <Sparkles className="w-3.5 h-3.5 text-[#4A6E16] dark:text-[#B8F25C]" />
+            <span>{tx('Попробовать с примером')}</span>
+          </button>
+        </div>
+      )}
 
       {error && (
         <div className="px-4 py-3 text-xs text-red-700 dark:text-red-400 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/50 rounded-lg">

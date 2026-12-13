@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import JSZip from 'jszip';
-import { Archive, Download, Pipette, RotateCcw, SplitSquareHorizontal } from 'lucide-react';
+import { Archive, Download, Pipette, RotateCcw, Sparkles, SplitSquareHorizontal } from 'lucide-react';
 import { DropZone } from '../DropZone';
 import { downloadBlob, replaceFileExtension } from '../../utils/format';
 import { useLang } from '../../utils/langContext';
@@ -179,6 +179,52 @@ export const ImageBgRemoveTool: React.FC = () => {
     setCompareMode(false);
   };
 
+  const loadSampleImage = async () => {
+    const c = document.createElement('canvas');
+    c.width = 720;
+    c.height = 420;
+    const ctx = c.getContext('2d');
+    if (!ctx) return;
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, c.width, c.height);
+
+    // Draw crisp dark stamp ring + signature wave for easy cutout preview
+    ctx.strokeStyle = '#1D4ED8';
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.arc(210, 210, 108, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(210, 210, 92, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.fillStyle = '#1D4ED8';
+    ctx.font = '700 28px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('APPROVED', 210, 206);
+    ctx.font = '500 15px monospace';
+    ctx.fillText('LOCAL · NO SERVER', 210, 234);
+
+    // Handwritten signature stroke
+    ctx.strokeStyle = '#111827';
+    ctx.lineWidth = 5;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(360, 245);
+    ctx.bezierCurveTo(385, 145, 425, 145, 440, 235);
+    ctx.bezierCurveTo(455, 290, 490, 160, 520, 215);
+    ctx.bezierCurveTo(545, 255, 575, 185, 625, 212);
+    ctx.stroke();
+
+    const blob = await new Promise<Blob | null>((res) => c.toBlob(res, 'image/png'));
+    if (!blob) return;
+    const file = new File([blob], 'sample-stamp-signature.png', { type: 'image/png' });
+    await handleFiles([file]);
+  };
+
   return (
     <div className="space-y-4">
       <DropZone
@@ -189,6 +235,19 @@ export const ImageBgRemoveTool: React.FC = () => {
         subtitle="Кликните по цвету фона на картинке — сделаем фон прозрачным в PNG"
         onFiles={(f) => void handleFiles(f)}
       />
+
+      {entries.length === 0 && (
+        <div className="flex justify-center">
+          <button
+            type="button"
+            onClick={() => void loadSampleImage()}
+            className="inline-flex items-center gap-1.5 px-3.5 min-h-[34px] text-xs font-medium text-[#3A3A44] dark:text-[#9A9AA4] hover:text-[#131316] dark:hover:text-[#F5F5F7] bg-[#F5F5F7] dark:bg-[#161718] border border-[#131316]/10 dark:border-white/10 hover:border-[#4A6E16]/45 dark:hover:border-[#B8F25C]/45 rounded-[10px] transition-colors"
+          >
+            <Sparkles className="w-3.5 h-3.5 text-[#4A6E16] dark:text-[#B8F25C]" />
+            <span>{tx('Попробовать с примером')}</span>
+          </button>
+        </div>
+      )}
 
       {activeEntry && (
         <>

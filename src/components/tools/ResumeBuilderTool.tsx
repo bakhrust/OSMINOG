@@ -1,27 +1,109 @@
-import React, { useState } from 'react';
-import { Download, FileText, User } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Download, User } from 'lucide-react';
 import { downloadText } from '../../utils/format';
+import type { Lang } from '../../utils/i18n';
 import { useLang } from '../../utils/langContext';
 
+interface ResumeSample {
+  name: string;
+  role: string;
+  email: string;
+  phone: string;
+  about: string;
+  skills: string;
+}
+
+const SAMPLE_RESUME_BY_LANG: Record<Lang, ResumeSample> = {
+  ru: {
+    name: 'Алексей Смирнов',
+    role: 'Senior Frontend Developer',
+    email: 'alex@intab.app',
+    phone: '+7 (999) 123-45-67',
+    about: 'Разработчик с 6+ опытом создания быстрых веб-приложений и интерфейсов.',
+    skills: 'React, TypeScript, Tailwind CSS, Node.js, Vite, Git',
+  },
+  en: {
+    name: 'Alex Mercer',
+    role: 'Senior Frontend Developer',
+    email: 'alex@intab.app',
+    phone: '+1 (415) 555-0192',
+    about: 'Software engineer with 6+ years building fast, local-first web applications and design systems.',
+    skills: 'React, TypeScript, Tailwind CSS, Node.js, Vite, Git',
+  },
+  ja: {
+    name: '佐藤 健太',
+    role: 'シニアフロントエンドエンジニア',
+    email: 'alex@intab.app',
+    phone: '+81 90-1234-5678',
+    about: '高速なWebアプリケーションとUIシステムの開発に6年以上携わっています。',
+    skills: 'React, TypeScript, Tailwind CSS, Node.js, Vite, Git',
+  },
+  ko: {
+    name: '김민수',
+    role: '시니어 프론트엔드 개발자',
+    email: 'alex@intab.app',
+    phone: '+82 10-1234-5678',
+    about: '빠른 웹 애플리케이션과 디자인 시스템 구축에 6년 이상의 경험을 보유하고 있습니다.',
+    skills: 'React, TypeScript, Tailwind CSS, Node.js, Vite, Git',
+  },
+  ar: {
+    name: 'أليكس ميرسر',
+    role: 'مطور واجهات أمامية أول',
+    email: 'alex@intab.app',
+    phone: '+1 (415) 555-0192',
+    about: 'مهندس برمجيات بخبرة تتجاوز 6 سنوات في بناء تطبيقات الويب السريعة وواجهات الاستخدام.',
+    skills: 'React, TypeScript, Tailwind CSS, Node.js, Vite, Git',
+  },
+  zh: {
+    name: '陈明轩',
+    role: '高级前端开发工程师',
+    email: 'alex@intab.app',
+    phone: '+86 138 0013 8000',
+    about: '拥有 6 年以上高性能 Web 应用与设计系统研发经验。',
+    skills: 'React, TypeScript, Tailwind CSS, Node.js, Vite, Git',
+  },
+  fr: {
+    name: 'Alexandre Mercier',
+    role: 'Développeur Frontend Senior',
+    email: 'alex@intab.app',
+    phone: '+33 6 12 34 56 78',
+    about: 'Ingénieur avec plus de 6 ans d’expérience dans la création d’applications web rapides et locales.',
+    skills: 'React, TypeScript, Tailwind CSS, Node.js, Vite, Git',
+  },
+};
+
 export const ResumeBuilderTool: React.FC = () => {
-  const { tx } = useLang();
-  const [name, setName] = useState('Алексей Смирнов');
-  const [role, setRole] = useState('Senior Frontend Developer');
-  const [email, setEmail] = useState('alex@intab.app');
-  const [phone, setPhone] = useState('+7 (999) 123-45-67');
-  const [about, setAbout] = useState('Разработчик с 6+ опытом создания быстрых веб-приложений и интерфейсов.');
-  const [skills, setSkills] = useState('React, TypeScript, Tailwind CSS, Node.js, Vite, Git');
+  const { lang, tx } = useLang();
+  const [name, setName] = useState(() => SAMPLE_RESUME_BY_LANG[lang].name);
+  const [role, setRole] = useState(() => SAMPLE_RESUME_BY_LANG[lang].role);
+  const [email, setEmail] = useState(() => SAMPLE_RESUME_BY_LANG[lang].email);
+  const [phone, setPhone] = useState(() => SAMPLE_RESUME_BY_LANG[lang].phone);
+  const [about, setAbout] = useState(() => SAMPLE_RESUME_BY_LANG[lang].about);
+  const [skills, setSkills] = useState(() => SAMPLE_RESUME_BY_LANG[lang].skills);
+  const [edited, setEdited] = useState(false);
+
+  useEffect(() => {
+    if (!edited) {
+      const sample = SAMPLE_RESUME_BY_LANG[lang];
+      setName(sample.name);
+      setRole(sample.role);
+      setEmail(sample.email);
+      setPhone(sample.phone);
+      setAbout(sample.about);
+      setSkills(sample.skills);
+    }
+  }, [lang, edited]);
 
   const resumeMarkdown = `# ${name}
 ### ${role}
 
 - **Email:** ${email}
-- **Phone:** ${phone}
+- **${tx('Телефон')}:** ${phone}
 
-## О себе
+## ${tx('О себе')}
 ${about}
 
-## Навыки
+## ${tx('Навыки')}
 ${skills}
 `;
 
@@ -51,7 +133,10 @@ ${skills}
             <input
               type="text"
               value={name}
-              onChange={(e) => setName(e.target.value)}
+              onChange={(e) => {
+                setEdited(true);
+                setName(e.target.value);
+              }}
               className="w-full px-3 py-2 text-xs bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-lg"
             />
           </div>
@@ -60,7 +145,10 @@ ${skills}
             <input
               type="text"
               value={role}
-              onChange={(e) => setRole(e.target.value)}
+              onChange={(e) => {
+                setEdited(true);
+                setRole(e.target.value);
+              }}
               className="w-full px-3 py-2 text-xs bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-lg"
             />
           </div>
@@ -69,7 +157,10 @@ ${skills}
             <input
               type="text"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => {
+                setEdited(true);
+                setEmail(e.target.value);
+              }}
               className="w-full px-3 py-2 text-xs bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-lg"
             />
           </div>
@@ -78,7 +169,10 @@ ${skills}
             <input
               type="text"
               value={phone}
-              onChange={(e) => setPhone(e.target.value)}
+              onChange={(e) => {
+                setEdited(true);
+                setPhone(e.target.value);
+              }}
               className="w-full px-3 py-2 text-xs bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-lg"
             />
           </div>
@@ -86,7 +180,10 @@ ${skills}
             <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">{tx('О себе')}</label>
             <textarea
               value={about}
-              onChange={(e) => setAbout(e.target.value)}
+              onChange={(e) => {
+                setEdited(true);
+                setAbout(e.target.value);
+              }}
               rows={3}
               className="w-full px-3 py-2 text-xs bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-lg resize-none"
             />
@@ -96,7 +193,10 @@ ${skills}
             <input
               type="text"
               value={skills}
-              onChange={(e) => setSkills(e.target.value)}
+              onChange={(e) => {
+                setEdited(true);
+                setSkills(e.target.value);
+              }}
               className="w-full px-3 py-2 text-xs bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-lg"
             />
           </div>
