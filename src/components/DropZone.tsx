@@ -197,8 +197,8 @@ export const DropZone: React.FC<DropZoneProps> = ({
             : 'px-5 py-8 sm:py-10 min-h-[152px] flex flex-col items-center justify-center text-center'
         } ${
           isDragging
-            ? 'border-[#4A6E16] bg-[#B8F25C]/18 dark:border-[#B8F25C] dark:bg-[#B8F25C]/12 shadow-[inset_0_0_0_1px_rgba(74,110,22,0.25)]'
-            : 'border-[#131316]/16 bg-[#F5F5F7] hover:bg-[#ECECEF] hover:border-[#131316]/28 dark:border-white/14 dark:bg-[#161718] dark:hover:bg-[#1E201E] dark:hover:border-white/24'
+            ? 'luma-dropzone-active border-[#4A6E16] bg-[#B8F25C]/18 dark:border-[#B8F25C] dark:bg-[#B8F25C]/10 shadow-[inset_0_0_0_1px_rgba(74,110,22,0.22)]'
+            : 'border-[#131316]/16 bg-[#F5F5F7] hover:bg-[#ECECEF] hover:border-[#4A6E16]/35 dark:border-white/14 dark:bg-[#161718] dark:hover:bg-[#1C1E1C] dark:hover:border-[#B8F25C]/35'
         }`}
       >
         <input
@@ -212,12 +212,12 @@ export const DropZone: React.FC<DropZoneProps> = ({
         />
         <div className={`flex items-center min-w-0 ${compact ? 'gap-3' : 'w-full flex-col justify-center gap-3 text-center'}`}>
           <div
-            className={`flex items-center justify-center rounded-full border transition-all duration-150 shrink-0 ${
+            className={`flex items-center justify-center rounded-full border transition-transform duration-150 shrink-0 ${
               compact ? 'w-9 h-9' : 'w-12 h-12'
             } ${
               isDragging
-                ? 'border-[#4A6E16]/40 bg-[#B8F25C] text-[#131316]'
-                : 'border-[#131316]/10 bg-white text-[#131316] shadow-[0_1px_2px_rgba(0,0,0,0.05)] group-hover:shadow-[0_0_0_3px_rgba(184,242,92,0.35)] dark:border-white/12 dark:bg-[#1F211F] dark:text-[#F5F5F7] dark:group-hover:border-[#B8F25C]/50'
+                ? 'scale-105 border-[#4A6E16]/45 bg-[#B8F25C] text-[#131316] shadow-[0_6px_16px_-6px_rgba(74,110,22,0.45)]'
+                : 'border-[#131316]/10 bg-white text-[#131316] shadow-[0_1px_2px_rgba(0,0,0,0.05)] group-hover:scale-[1.03] group-hover:border-[#4A6E16]/35 group-hover:text-[#4A6E16] dark:border-white/12 dark:bg-[#1F211F] dark:text-[#F5F5F7] dark:group-hover:border-[#B8F25C]/45 dark:group-hover:text-[#B8F25C]'
             }`}
           >
             <Upload className="w-4 h-4" />
@@ -252,7 +252,7 @@ export const DropZone: React.FC<DropZoneProps> = ({
           <button
             type="button"
             onClick={() => void handlePasteFromClipboard()}
-            className="inline-flex items-center gap-1.5 px-2.5 h-7.5 text-[11px] font-medium text-[#3A3A44] dark:text-[#9A9AA4] bg-[#F5F5F7] dark:bg-[#161718] border border-[#131316]/8 dark:border-white/10 hover:border-[#4A6E16]/45 dark:hover:border-[#B8F25C]/45 hover:text-[#131316] dark:hover:text-[#F5F5F7] rounded-[9px] transition-colors"
+            className="inline-flex items-center gap-1.5 px-2.5 h-7.5 text-[11px] font-medium text-[#3A3A44] dark:text-[#9A9AA4] bg-[#F5F5F7] dark:bg-[#161718] border border-[#131316]/10 dark:border-white/10 hover:border-[#4A6E16]/45 dark:hover:border-[#B8F25C]/45 hover:text-[#131316] dark:hover:text-[#F5F5F7] rounded-[10px] transition-colors"
           >
             <ClipboardPaste className="w-3 h-3 text-[#4A6E16] dark:text-[#B8F25C]" />
             <span>{tx('Вставить из буфера')}</span>

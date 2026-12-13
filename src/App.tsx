@@ -71,6 +71,7 @@ import {
   Keyboard,
   Layers,
   LayoutGrid,
+  Lightbulb,
   Link2,
   List,
   Loader2,
@@ -78,6 +79,7 @@ import {
   Mail,
   Maximize2,
   Menu,
+  MessageSquare,
   Mic,
   Minimize2,
   MonitorCheck,
@@ -139,7 +141,7 @@ import { KeyboardShortcutsModal } from './components/KeyboardShortcutsModal';
 import { LandingPage } from './components/LandingPage';
 import { MobileServicesMenu } from './components/MobileServicesMenu';
 import { MobileRecentSheet, MobileSettingsSheet } from './components/MobileSheets';
-import { PipelineId } from './components/WorkflowPipelines';
+import { PipelineId, WorkflowPipelines } from './components/WorkflowPipelines';
 import { SupportPopupModal } from './components/SupportPopupModal';
 import { ToolShareModal } from './components/ToolShareModal';
 import {
@@ -151,6 +153,7 @@ import {
   FOUNDER_TG_URL,
   FOUNDER_X_HANDLE,
   FOUNDER_X_URL,
+  FounderSpotlightCard,
   TelegramIcon,
   XLogoIcon,
 } from './components/FounderFeedback';
@@ -2648,8 +2651,22 @@ export default function App() {
             {isStatsRoute ? (
               <Suspense
                 fallback={
-                  <div className="p-8 text-center border border-[#131316]/8 dark:border-white/8 rounded-[20px] bg-[#F5F5F7] dark:bg-[#161718] text-xs text-[#3A3A44] dark:text-[#9A9AA4]">
-                    {t('loading')}
+                  <div
+                    role="status"
+                    aria-label={t('loading')}
+                    className="space-y-4 rounded-[20px] border border-[#131316]/8 dark:border-white/10 bg-[#F5F5F7] dark:bg-[#161718] p-5 sm:p-6"
+                  >
+                    <div className="flex items-center justify-between gap-4">
+                      <div className="h-5 w-44 rounded-[8px] bg-[#131316]/8 dark:bg-white/8 animate-pulse" />
+                      <div className="h-7 w-24 rounded-[10px] bg-[#131316]/6 dark:bg-white/6 animate-pulse" />
+                    </div>
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                      <div className="h-20 rounded-[14px] bg-white/80 dark:bg-[#1F211F] animate-pulse" />
+                      <div className="h-20 rounded-[14px] bg-white/80 dark:bg-[#1F211F] animate-pulse" />
+                      <div className="h-20 rounded-[14px] bg-white/80 dark:bg-[#1F211F] animate-pulse" />
+                      <div className="h-20 rounded-[14px] bg-white/80 dark:bg-[#1F211F] animate-pulse" />
+                    </div>
+                    <div className="h-44 rounded-[16px] bg-white/75 dark:bg-[#1F211F] animate-pulse" />
                   </div>
                 }
               >
@@ -2680,10 +2697,10 @@ export default function App() {
                       return (
                         <div
                           key={tabId}
-                          className={`group inline-flex items-center rounded-[10px] bg-white dark:bg-[#1F211F] border text-xs text-[#131316] dark:text-[#F5F5F7] shrink-0 ${
+                          className={`group inline-flex items-center rounded-[10px] bg-white dark:bg-[#1F211F] border text-xs text-[#131316] dark:text-[#F5F5F7] shrink-0 transition-colors duration-150 ${
                             isPinned
-                              ? 'border-[#4A6E16]/35 dark:border-[#B8F25C]/35'
-                              : 'border-[#131316]/10 dark:border-white/12'
+                              ? 'border-[#4A6E16]/40 dark:border-[#B8F25C]/40'
+                              : 'border-[#131316]/10 dark:border-white/12 hover:border-[#131316]/20 dark:hover:border-white/22'
                           }`}
                         >
                           <button
@@ -2741,23 +2758,20 @@ export default function App() {
                   </div>
                 )}
                 {categoryFilter === 'all' && !searchQuery.trim() && (
-                  <LandingPage
-                    lang={lang}
-                    toolIcons={TOOL_ICONS}
-                    categoryCounts={categoryCounts}
-                    routedFile={routedFile}
-                    isDraggingFile={isDraggingFile}
-                    onSetDraggingFile={setIsDraggingFile}
-                    onRouteFile={handleRouteFile}
-                    onResetRoutedFile={() => setRoutedFile(null)}
-                    onOpenTool={(id, path, files) => void openToolWithFiles(id, files, path)}
-                    onSelectCategory={(cat) => selectCategory(cat)}
-                    onOpenPalette={() => setPaletteOpen(true)}
-                    onScrollToCatalog={() =>
-                      document.getElementById('catalog-controls')?.scrollIntoView({ behavior: 'smooth' })
-                    }
-                    onOpenFeedback={(mode) => setFeedbackModalMode(mode)}
-                  />
+                  <>
+                    <LandingPage
+                      lang={lang}
+                      toolIcons={TOOL_ICONS}
+                      categoryCounts={categoryCounts}
+                      onOpenTool={(id, path, files) => void openToolWithFiles(id, files, path)}
+                      onSelectCategory={(cat) => selectCategory(cat)}
+                      onOpenPalette={() => setPaletteOpen(true)}
+                      onScrollToCatalog={() =>
+                        document.getElementById('catalog-controls')?.scrollIntoView({ behavior: 'smooth' })
+                      }
+                    />
+                    <WorkflowPipelines />
+                  </>
                 )}
 
                 {/* Always-Mounted Catalog Controls (Search + Quick Drop Bar) */}
@@ -2922,7 +2936,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => setFormatFilter(null)}
-                      className={`px-2.5 h-7 rounded-[9px] text-[11px] font-medium transition-colors whitespace-nowrap ${
+                      className={`px-2.5 h-7 rounded-[10px] text-[11px] font-medium transition-colors whitespace-nowrap ${
                         formatFilter === null
                           ? 'bg-[#141813] text-[#F5F5F7] dark:bg-[#B8F25C] dark:text-[#131316] font-semibold'
                           : 'bg-white dark:bg-[#0E0F0E] text-[#3A3A44] dark:text-[#9A9AA4] border border-[#131316]/10 dark:border-white/10 hover:text-[#131316] dark:hover:text-[#F5F5F7]'
@@ -2937,7 +2951,7 @@ export default function App() {
                           key={fmt.id}
                           type="button"
                           onClick={() => setFormatFilter(active ? null : fmt.id)}
-                          className={`px-2.5 h-7 rounded-[9px] font-mono text-[11px] transition-colors whitespace-nowrap ${
+                          className={`px-2.5 h-7 rounded-[10px] font-mono text-[11px] transition-colors whitespace-nowrap ${
                             active
                               ? 'bg-[#141813] text-[#B8F25C] dark:bg-[#B8F25C] dark:text-[#131316] font-semibold'
                               : 'bg-white dark:bg-[#0E0F0E] text-[#3A3A44] dark:text-[#9A9AA4] border border-[#131316]/10 dark:border-white/10 hover:border-[#4A6E16]/40 dark:hover:border-[#B8F25C]/40 hover:text-[#131316] dark:hover:text-[#F5F5F7]'
@@ -3023,14 +3037,14 @@ export default function App() {
                 {/* Sticky Catalog Filter Bar & Collapse / View Switcher */}
                 <section
                   id="catalog"
-                  className="sticky top-13 z-20 scroll-mt-16 -mx-4 px-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8 py-2.5 bg-white/90 dark:bg-[#0E0F0E]/90 backdrop-blur-xl border-y border-[#131316]/8 dark:border-white/8 flex flex-wrap items-center justify-between gap-2.5"
+                  className="sticky top-13 z-20 scroll-mt-16 -mx-4 px-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8 py-2.5 bg-white/90 dark:bg-[#0E0F0E]/90 backdrop-blur-xl border-y border-[#131316]/8 dark:border-white/10 flex flex-wrap items-center justify-between gap-2.5"
                 >
                   <div className="flex items-center gap-1 min-w-0 flex-1">
                     <button
                       type="button"
                       aria-label={tx('Прокрутить влево')}
                       onClick={() => catalogCatStripRef.current?.scrollBy({ left: -220, behavior: 'smooth' })}
-                      className="hidden sm:inline-flex w-7 h-8 items-center justify-center rounded-[9px] text-[#3A3A44] dark:text-[#9A9AA4] hover:bg-[#F5F5F7] dark:hover:bg-[#1F211F] shrink-0 transition-colors"
+                      className="hidden sm:inline-flex w-7 h-8 items-center justify-center rounded-[10px] text-[#3A3A44] dark:text-[#9A9AA4] hover:bg-[#F5F5F7] dark:hover:bg-[#1F211F] shrink-0 transition-colors"
                     >
                       <ChevronLeft className="w-3.5 h-3.5 rtl:rotate-180" />
                     </button>
@@ -3041,10 +3055,10 @@ export default function App() {
                       <button
                         type="button"
                         onClick={() => selectCategory('all', false)}
-                        className={`inline-flex items-center px-3 h-8.5 text-xs font-medium rounded-[11px] whitespace-nowrap shrink-0 transition-colors duration-150 ${
+                        className={`inline-flex items-center px-3 h-8.5 text-xs font-medium rounded-[10px] whitespace-nowrap shrink-0 transition-colors duration-150 ${
                           categoryFilter === 'all'
                             ? 'luma-btn-dark'
-                            : 'bg-[#F5F5F7] dark:bg-[#161718] text-[#3A3A44] dark:text-[#9A9AA4] border border-[#131316]/8 dark:border-white/8 hover:text-[#131316] dark:hover:text-[#F5F5F7]'
+                            : 'bg-[#F5F5F7] dark:bg-[#161718] text-[#3A3A44] dark:text-[#9A9AA4] border border-[#131316]/8 dark:border-white/10 hover:text-[#131316] dark:hover:text-[#F5F5F7]'
                         }`}
                       >
                         {t('all')}{' '}
@@ -3057,10 +3071,10 @@ export default function App() {
                           onClick={() =>
                             setCategoryFilter((prev) => (prev === 'favorites' ? 'all' : 'favorites'))
                           }
-                          className={`inline-flex items-center gap-1.5 px-3 h-8.5 text-xs font-medium rounded-[11px] whitespace-nowrap shrink-0 transition-colors duration-150 ${
+                          className={`inline-flex items-center gap-1.5 px-3 h-8.5 text-xs font-medium rounded-[10px] whitespace-nowrap shrink-0 transition-colors duration-150 ${
                             categoryFilter === 'favorites'
                               ? 'luma-btn-dark'
-                              : 'bg-[#F5F5F7] dark:bg-[#161718] text-[#3A3A44] dark:text-[#9A9AA4] border border-[#131316]/8 dark:border-white/8 hover:text-[#131316] dark:hover:text-[#F5F5F7]'
+                              : 'bg-[#F5F5F7] dark:bg-[#161718] text-[#3A3A44] dark:text-[#9A9AA4] border border-[#131316]/8 dark:border-white/10 hover:text-[#131316] dark:hover:text-[#F5F5F7]'
                           }`}
                         >
                           <Star className="w-3 h-3" />
@@ -3080,12 +3094,12 @@ export default function App() {
                             key={cat}
                             type="button"
                             onClick={() => selectCategory(isActive ? 'all' : cat)}
-                            className={`inline-flex items-center gap-1.5 px-3 h-8.5 text-xs font-medium rounded-[11px] whitespace-nowrap shrink-0 transition-colors duration-150 ${
+                            className={`inline-flex items-center gap-1.5 px-3 h-8.5 text-xs font-medium rounded-[10px] whitespace-nowrap shrink-0 transition-colors duration-150 ${
                               isActive
                                 ? 'luma-btn-dark'
                                 : isScrolledVisible
                                   ? 'bg-[#B8F25C]/20 dark:bg-[#B8F25C]/12 text-[#131316] dark:text-[#B8F25C] border border-[#4A6E16]/45 dark:border-[#B8F25C]/50 font-semibold'
-                                  : 'bg-[#F5F5F7] dark:bg-[#161718] text-[#3A3A44] dark:text-[#9A9AA4] border border-[#131316]/8 dark:border-white/8 hover:text-[#131316] dark:hover:text-[#F5F5F7]'
+                                  : 'bg-[#F5F5F7] dark:bg-[#161718] text-[#3A3A44] dark:text-[#9A9AA4] border border-[#131316]/8 dark:border-white/10 hover:text-[#131316] dark:hover:text-[#F5F5F7]'
                             }`}
                           >
                             <span>{t(shortKey)}</span>
@@ -3100,7 +3114,7 @@ export default function App() {
                       type="button"
                       aria-label={tx('Прокрутить вправо')}
                       onClick={() => catalogCatStripRef.current?.scrollBy({ left: 220, behavior: 'smooth' })}
-                      className="hidden sm:inline-flex w-7 h-8 items-center justify-center rounded-[9px] text-[#3A3A44] dark:text-[#9A9AA4] hover:bg-[#F5F5F7] dark:hover:bg-[#1F211F] shrink-0 transition-colors"
+                      className="hidden sm:inline-flex w-7 h-8 items-center justify-center rounded-[10px] text-[#3A3A44] dark:text-[#9A9AA4] hover:bg-[#F5F5F7] dark:hover:bg-[#1F211F] shrink-0 transition-colors"
                     >
                       <ChevronRight className="w-3.5 h-3.5 rtl:rotate-180" />
                     </button>
@@ -3125,7 +3139,7 @@ export default function App() {
                             setCollapsedCatalogCats(next);
                           }
                         }}
-                        className="px-2.5 h-8 text-[11px] font-medium text-[#3A3A44] dark:text-[#9A9AA4] bg-[#F5F5F7] dark:bg-[#161718] border border-[#131316]/8 dark:border-white/8 hover:border-[#4A6E16]/40 dark:hover:border-[#B8F25C]/40 hover:text-[#131316] dark:hover:text-[#F5F5F7] rounded-[10px] transition-colors whitespace-nowrap"
+                        className="px-2.5 h-8 text-[11px] font-medium text-[#3A3A44] dark:text-[#9A9AA4] bg-[#F5F5F7] dark:bg-[#161718] border border-[#131316]/8 dark:border-white/10 hover:border-[#4A6E16]/40 dark:hover:border-[#B8F25C]/40 hover:text-[#131316] dark:hover:text-[#F5F5F7] rounded-[10px] transition-colors whitespace-nowrap"
                       >
                         {groupedCategories.every(({ category }) => collapsedCatalogCats[category])
                           ? tx('Развернуть все')
@@ -3133,7 +3147,7 @@ export default function App() {
                       </button>
                     )}
 
-                    <div className="inline-flex items-center p-0.5 bg-[#F5F5F7] dark:bg-[#161718] border border-[#131316]/8 dark:border-white/8 rounded-[11px] shrink-0">
+                    <div className="inline-flex items-center p-0.5 bg-[#F5F5F7] dark:bg-[#161718] border border-[#131316]/8 dark:border-white/10 rounded-[11px] shrink-0">
                       <button
                         type="button"
                         onClick={() => setCatalogView('grid')}
@@ -3328,6 +3342,7 @@ export default function App() {
                             /* Luma Ring Tactile Bento Cards Grid */
                             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                               {items.map((tool: ToolDefinition) => {
+                                const ToolIcon = TOOL_ICONS[tool.id];
                                 const isFav = favoriteIds.includes(tool.id);
                                 const hasPreset = savedPresetTools.includes(tool.id);
                                 const loc = getToolText(tool, lang);
@@ -3335,7 +3350,7 @@ export default function App() {
                                 return (
                                   <div
                                     key={tool.id}
-                                    className="relative group rounded-[18px] border border-[#131316]/8 dark:border-white/8 bg-[#F5F5F7] dark:bg-[#161718] hover:bg-white dark:hover:bg-[#1E201E] hover:border-[#4A6E16]/35 dark:hover:border-[#B8F25C]/35 hover:shadow-[0_12px_30px_-14px_rgba(19,19,22,0.16)] transition-all duration-150"
+                                    className="relative group rounded-[18px] border border-[#131316]/8 dark:border-white/10 bg-[#F5F5F7] dark:bg-[#161718] hover:bg-white dark:hover:bg-[#1C1E1C] hover:border-[#4A6E16]/35 dark:hover:border-[#B8F25C]/40 hover:shadow-[0_12px_28px_-14px_rgba(19,19,22,0.16)] transition-all duration-150"
                                   >
                                     <a
                                       href={`/${tool.id}`}
@@ -3347,9 +3362,12 @@ export default function App() {
                                           openTool(tool.id);
                                         }
                                       }}
-                                      className="p-4 text-start flex flex-col justify-between gap-2 h-full rounded-[18px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#131316] dark:focus-visible:ring-[#B8F25C]"
+                                      className="p-4 text-start flex items-start gap-3 h-full rounded-[18px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#131316] dark:focus-visible:ring-[#B8F25C]"
                                     >
-                                      <div className="space-y-1.5">
+                                      <span className="w-8.5 h-8.5 rounded-[10px] border border-[#131316]/8 dark:border-white/10 bg-white dark:bg-[#1F211F] text-[#4A6E16] dark:text-[#B8F25C] group-hover:border-[#4A6E16]/35 dark:group-hover:border-[#B8F25C]/45 flex items-center justify-center shrink-0 mt-0.5 transition-colors duration-150">
+                                        <ToolIcon className="w-4 h-4" />
+                                      </span>
+                                      <div className="min-w-0 flex-1 space-y-1">
                                         <div className="flex items-center gap-1.5 pe-6 font-mono text-[11px] text-[#52525E] dark:text-[#71717A] min-w-0">
                                           <span className="truncate">
                                             {loc.categoryLabel} · {getToolFormats(tool, lang)}
@@ -3376,10 +3394,10 @@ export default function App() {
                                       onClick={(e) => toggleFavorite(tool.id, e)}
                                       aria-label={isFav ? t('removeFavorite') : t('addFavorite')}
                                       title={isFav ? t('removeFavorite') : t('addFavorite')}
-                                      className={`absolute top-3.5 end-3 p-1 rounded-md transition-colors duration-150 ${
+                                      className={`absolute top-3.5 end-3 p-1 rounded-[8px] transition-all duration-150 ${
                                         isFav
                                           ? 'text-[#4A6E16] dark:text-[#B8F25C]'
-                                          : 'text-[#9898A6] dark:text-[#3A3D3A] hover:text-[#4A6E16] dark:hover:text-[#B8F25C] sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100'
+                                          : 'text-[#9898A6] dark:text-[#52525E] hover:text-[#4A6E16] dark:hover:text-[#B8F25C] sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100'
                                       }`}
                                     >
                                       <Star className={`w-3.5 h-3.5 ${isFav ? 'fill-[#B8F25C]' : ''}`} />
@@ -3394,12 +3412,54 @@ export default function App() {
                     })}
                   </div>
                 )}
+
+                {categoryFilter === 'all' && !searchQuery.trim() && (
+                  <section className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch pt-2">
+                    <div className="lg:col-span-7 rounded-[22px] border border-[#131316]/8 dark:border-white/10 bg-[#F5F5F7] dark:bg-[#161718] p-5 sm:p-6 flex flex-col justify-between gap-4">
+                      <div className="space-y-1.5">
+                        <p className="font-mono text-[11px] text-[#4A6E16] dark:text-[#B8F25C]">
+                          {t('founderSectionKicker')}
+                        </p>
+                        <h2 className="font-display text-lg sm:text-xl font-bold tracking-[-0.025em] text-[#131316] dark:text-[#F5F5F7] text-balance">
+                          {t('founderSectionTitle')}
+                        </h2>
+                        <p className="text-xs text-[#3A3A44] dark:text-[#9A9AA4] leading-relaxed max-w-xl">
+                          {t('founderSectionDesc')}
+                        </p>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        <button
+                          type="button"
+                          onClick={() => setFeedbackModalMode('suggest')}
+                          className="inline-flex items-center gap-2 px-4 h-10 text-xs font-semibold luma-btn-dark rounded-[11px] whitespace-nowrap shrink-0"
+                        >
+                          <Lightbulb className="w-3.5 h-3.5 text-[#B8F25C] dark:text-[#131316]" />
+                          <span>{t('suggestToolBtn')}</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => setFeedbackModalMode('feedback')}
+                          className="inline-flex items-center gap-2 px-4 h-10 text-xs font-medium text-[#131316] dark:text-[#F5F5F7] bg-white dark:bg-[#1F211F] border border-[#131316]/10 dark:border-white/12 hover:border-[#131316]/24 dark:hover:border-white/24 rounded-[11px] shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-colors duration-150 whitespace-nowrap shrink-0"
+                        >
+                          <MessageSquare className="w-3.5 h-3.5 text-[#4A6E16] dark:text-[#B8F25C]" />
+                          <span>{t('feedbackBtn')}</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="lg:col-span-5">
+                      <FounderSpotlightCard compact />
+                    </div>
+                  </section>
+                )}
               </div>
             ) : (
               /* Focused Distraction-Free Tool Workspace Header */
               <div className="space-y-4">
                 {sortedOpenTabs.length > 0 && (
-                  <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar p-1 rounded-[13px] border border-[#131316]/8 dark:border-white/10 bg-[#F5F5F7] dark:bg-[#161718]">
+                  <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar p-1.5 rounded-[14px] border border-[#131316]/8 dark:border-white/10 bg-[#F5F5F7] dark:bg-[#161718]">
                     {sortedOpenTabs.map((tabId) => {
                       const def = TOOLS.find((item) => item.id === tabId);
                       if (!def) return null;
@@ -3409,12 +3469,12 @@ export default function App() {
                       return (
                         <div
                           key={tabId}
-                          className={`group inline-flex items-center rounded-[9px] text-xs shrink-0 transition-colors ${
+                          className={`group inline-flex items-center rounded-[10px] text-xs shrink-0 transition-colors duration-150 ${
                             isTabCurrent
                               ? 'bg-[#141813] text-[#F5F5F7] dark:bg-[#B8F25C] dark:text-[#131316] font-semibold shadow-sm'
                               : isPinned
-                                ? 'bg-white dark:bg-[#1F211F] text-[#131316] dark:text-[#F5F5F7] border border-[#4A6E16]/35 dark:border-[#B8F25C]/35'
-                                : 'bg-white/75 dark:bg-[#1F211F] text-[#3A3A44] dark:text-[#9A9AA4] border border-[#131316]/8 dark:border-white/10 hover:text-[#131316] dark:hover:text-[#F5F5F7]'
+                                ? 'bg-white dark:bg-[#1F211F] text-[#131316] dark:text-[#F5F5F7] border border-[#4A6E16]/40 dark:border-[#B8F25C]/40'
+                                : 'bg-white/80 dark:bg-[#1F211F] text-[#3A3A44] dark:text-[#9A9AA4] border border-[#131316]/8 dark:border-white/10 hover:text-[#131316] dark:hover:text-[#F5F5F7]'
                           }`}
                         >
                           <button
@@ -3470,7 +3530,7 @@ export default function App() {
                       onClick={() => setPaletteOpen(true)}
                       aria-label={t('quickSearch')}
                       title={t('quickSearch')}
-                      className="w-7.5 h-7.5 rounded-[9px] inline-flex items-center justify-center text-[#3A3A44] dark:text-[#9A9AA4] hover:bg-white dark:hover:bg-[#1F211F] hover:text-[#131316] dark:hover:text-[#F5F5F7] shrink-0 transition-colors"
+                      className="w-7.5 h-7.5 rounded-[10px] inline-flex items-center justify-center text-[#3A3A44] dark:text-[#9A9AA4] hover:bg-white dark:hover:bg-[#1F211F] hover:text-[#131316] dark:hover:text-[#F5F5F7] shrink-0 transition-colors"
                     >
                       <Plus className="w-3.5 h-3.5" />
                     </button>
@@ -3478,7 +3538,7 @@ export default function App() {
                       <button
                         type="button"
                         onClick={closeAllTabs}
-                        className="ms-auto px-2.5 h-7.5 rounded-[9px] text-[11px] font-medium text-[#52525E] hover:text-red-600 dark:text-[#9A9AA4] dark:hover:text-red-400 hover:bg-white dark:hover:bg-[#1F211F] whitespace-nowrap shrink-0 transition-colors"
+                        className="ms-auto px-2.5 h-7.5 rounded-[10px] text-[11px] font-medium text-[#52525E] hover:text-red-600 dark:text-[#9A9AA4] dark:hover:text-red-400 hover:bg-white dark:hover:bg-[#1F211F] whitespace-nowrap shrink-0 transition-colors"
                       >
                         {pinnedTabs.length > 0 ? tx('Закрыть незакреплённые') : tx('Закрыть все')}
                       </button>
@@ -3691,9 +3751,9 @@ export default function App() {
                   const ActiveIcon = TOOL_ICONS[activeDef.id];
                   const loc = getToolText(activeDef, lang);
                   return compactToolHeader ? (
-                    <div className="px-4 py-2.5 rounded-[16px] border border-[#131316]/8 dark:border-white/8 bg-[#F5F5F7] dark:bg-[#161718] flex flex-wrap items-center justify-between gap-2.5">
+                    <div className="px-4 py-2.5 rounded-[16px] border border-[#131316]/8 dark:border-white/10 bg-[#F5F5F7] dark:bg-[#161718] flex flex-wrap items-center justify-between gap-2.5">
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <div className="w-7.5 h-7.5 rounded-full bg-white dark:bg-[#1F211F] border border-[#131316]/8 dark:border-white/10 text-[#4A6E16] dark:text-[#B8F25C] flex items-center justify-center shrink-0">
+                        <div className="w-7.5 h-7.5 rounded-[10px] bg-white dark:bg-[#1F211F] border border-[#131316]/8 dark:border-white/10 text-[#4A6E16] dark:text-[#B8F25C] flex items-center justify-center shrink-0">
                           <ActiveIcon className="w-3.5 h-3.5" />
                         </div>
                         <h1 className="font-display text-base font-bold tracking-[-0.02em] text-[#131316] dark:text-[#F5F5F7] truncate">
@@ -3705,10 +3765,10 @@ export default function App() {
                       </span>
                     </div>
                   ) : (
-                    <div className="px-5 py-4 rounded-[20px] border border-[#131316]/8 dark:border-white/8 bg-[#F5F5F7] dark:bg-[#161718] flex flex-wrap items-center justify-between gap-3">
+                    <div className="px-5 py-4 rounded-[20px] border border-[#131316]/8 dark:border-white/10 bg-[#F5F5F7] dark:bg-[#161718] flex flex-wrap items-center justify-between gap-3">
                       <div className="flex items-start gap-3.5 min-w-0">
-                        <div className="w-9 h-9 rounded-full bg-white dark:bg-[#1F211F] border border-[#131316]/8 dark:border-white/10 shadow-[0_1px_2px_rgba(0,0,0,0.04)] text-[#4A6E16] dark:text-[#B8F25C] flex items-center justify-center shrink-0 mt-0.5">
-                          <ActiveIcon className="w-4 h-4" />
+                        <div className="w-9.5 h-9.5 rounded-[12px] bg-white dark:bg-[#1F211F] border border-[#131316]/8 dark:border-white/10 shadow-[0_1px_2px_rgba(0,0,0,0.04)] text-[#4A6E16] dark:text-[#B8F25C] flex items-center justify-center shrink-0 mt-0.5">
+                          <ActiveIcon className="w-4.5 h-4.5" />
                         </div>
                         <div className="min-w-0">
                           <p className="text-[11px] text-[#52525E] dark:text-[#71717A]">
@@ -3746,8 +3806,20 @@ export default function App() {
                   >
                     <Suspense
                       fallback={
-                        <div className="p-8 text-center border border-[#131316]/8 dark:border-white/8 rounded-[20px] bg-[#F5F5F7] dark:bg-[#161718] text-xs text-[#3A3A44] dark:text-[#9A9AA4]">
-                          {t('loading')}
+                        <div
+                          role="status"
+                          aria-label={t('loading')}
+                          className="space-y-4 rounded-[20px] border border-[#131316]/8 dark:border-white/10 bg-[#F5F5F7] dark:bg-[#161718] p-5 sm:p-6"
+                        >
+                          <div className="h-[144px] rounded-[16px] border border-dashed border-[#131316]/14 dark:border-white/14 bg-white/60 dark:bg-[#1F211F]/60 flex flex-col items-center justify-center gap-3">
+                            <div className="w-11 h-11 rounded-full bg-[#131316]/8 dark:bg-white/8 animate-pulse" />
+                            <div className="h-3.5 w-48 rounded-[6px] bg-[#131316]/8 dark:bg-white/8 animate-pulse" />
+                            <div className="h-2.5 w-64 rounded-[6px] bg-[#131316]/6 dark:bg-white/6 animate-pulse" />
+                          </div>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div className="h-12 rounded-[12px] bg-white/75 dark:bg-[#1F211F] animate-pulse" />
+                            <div className="h-12 rounded-[12px] bg-white/75 dark:bg-[#1F211F] animate-pulse" />
+                          </div>
                         </div>
                       }
                     >
@@ -4440,15 +4512,19 @@ export default function App() {
         {globalFileDrag && (
           <div
             aria-hidden="true"
-            className="pointer-events-none fixed inset-0 z-40 border-[3px] border-dashed border-[#B8F25C] bg-[#131316]/12 dark:bg-[#080908]/30 transition-opacity"
+            className="pointer-events-none fixed inset-0 z-40 luma-drag-scrim backdrop-blur-[2px] p-3 sm:p-5 transition-opacity"
           >
-            <div className="fixed top-16 left-1/2 -translate-x-1/2 px-4 py-2.5 rounded-[14px] bg-[#141813] text-[#F5F5F7] border border-[#B8F25C]/45 shadow-[0_18px_40px_-10px_rgba(0,0,0,0.5)] flex items-center gap-2.5 max-w-[92vw]">
-              <Upload className="w-4 h-4 text-[#B8F25C] shrink-0" />
-              <span className="text-xs font-semibold truncate">
-                {activeDef
-                  ? `${tx('Отпустите файл — добавим в')} «${getToolText(activeDef, lang).shortTitle}»`
-                  : tx('Отпустите файл в любом месте — InTab подберёт нужный инструмент')}
-              </span>
+            <div className="w-full h-full rounded-[24px] border-2 border-dashed border-[#4A6E16] dark:border-[#B8F25C] flex items-start justify-center pt-12">
+              <div className="animate-modal-in px-4 py-2.5 rounded-[14px] bg-[#141813] text-[#F5F5F7] border border-[#B8F25C]/50 shadow-[0_20px_48px_-12px_rgba(0,0,0,0.55)] flex items-center gap-3 max-w-[92vw]">
+                <span className="w-7 h-7 rounded-[9px] bg-[#B8F25C] text-[#131316] flex items-center justify-center shrink-0">
+                  <Upload className="w-3.5 h-3.5" />
+                </span>
+                <span className="text-xs font-semibold truncate">
+                  {activeDef
+                    ? `${tx('Отпустите файл — добавим в')} «${getToolText(activeDef, lang).shortTitle}»`
+                    : tx('Отпустите файл в любом месте — InTab подберёт нужный инструмент')}
+                </span>
+              </div>
             </div>
           </div>
         )}

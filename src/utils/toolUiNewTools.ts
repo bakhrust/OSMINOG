@@ -2448,6 +2448,30 @@ export const TOOL_UI_NEW_TOOLS: Record<string, UiEntry> = {
     zh: '压缩照片',
     fr: 'Compresser une photo',
   },
+  'Автоматические цепочки · 1 клик': {
+    en: 'Automated workflows · 1 click',
+    ja: '自動ワークフロー · ワンクリック',
+    ko: '자동 워크플로우 · 원클릭',
+    ar: 'سير عمل تلقائي · نقرة واحدة',
+    zh: '自动工作流 · 一键完成',
+    fr: 'Chaînes automatiques · 1 clic',
+  },
+  'Показать все': {
+    en: 'Show all',
+    ja: 'すべて表示',
+    ko: '전체 보기',
+    ar: 'عرض الكل',
+    zh: '显示全部',
+    fr: 'Tout afficher',
+  },
+  'Свернуть': {
+    en: 'Collapse',
+    ja: '折りたたむ',
+    ko: '접기',
+    ar: 'طي',
+    zh: '收起',
+    fr: 'Réduire',
+  },
 };
 
 

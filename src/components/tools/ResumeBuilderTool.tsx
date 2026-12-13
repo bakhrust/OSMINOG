@@ -30,7 +30,7 @@ ${skills}
       <div className="bg-[#FCFCFD] dark:bg-[#16181E] border border-zinc-200 dark:border-zinc-800 rounded-[10px] p-6 space-y-4">
         <div className="flex items-center justify-between border-b border-zinc-200 dark:border-zinc-800 pb-4">
           <div className="flex items-center gap-3">
-            <span className="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 dark:bg-sky-950/60 flex items-center justify-center">
+            <span className="w-9 h-9 rounded-[10px] bg-white dark:bg-[#1F211F] border border-[#131316]/10 dark:border-white/10 text-[#4A6E16] dark:text-[#B8F25C] flex items-center justify-center">
               <User className="w-4 h-4" />
             </span>
             <h3 className="text-sm font-semibold text-zinc-950 dark:text-zinc-50">{tx('Конструктор резюме (CV)')}</h3>
@@ -38,7 +38,7 @@ ${skills}
           <button
             type="button"
             onClick={() => downloadText(resumeMarkdown, 'resume.md')}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#1D4ED8] hover:bg-[#1E40AF] dark:bg-[#3B82F6] dark:hover:bg-[#2563EB] rounded-xl transition-colors"
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#1D4ED8] hover:bg-[#1E40AF] dark:bg-[#3B82F6] dark:hover:bg-[#2563EB] rounded-[10px] transition-colors"
           >
             <Download className="w-4 h-4" />
             <span>{tx('Экспорт Markdown (.md)')}</span>

@@ -192,7 +192,7 @@ export const TextTypografTool: React.FC = () => {
         <div className="p-4 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-[#FCFCFD] dark:bg-[#16181E] space-y-2">
           <div className="flex items-center justify-between text-xs text-zinc-500">
             <span className="inline-flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-violet-500" />
+              <Sparkles className="w-3.5 h-3.5 text-[#4A6E16] dark:text-[#B8F25C]" />
               {tx('Готовый текст')}
             </span>
             <span className="font-mono tabular-nums">{tx('Применено правил:')} {fixes}</span>

@@ -277,7 +277,7 @@ export const WordBatchReplaceTool: React.FC = () => {
                 <button
                   type="button"
                   onClick={downloadZip}
-                  className="inline-flex items-center gap-1.5 px-3.5 min-h-[38px] text-xs font-medium bg-emerald-600 hover:bg-emerald-700 text-white rounded-md"
+                  className="inline-flex items-center gap-1.5 px-3.5 min-h-[38px] text-xs font-semibold luma-btn-dark rounded-[10px]"
                 >
                   <Download className="w-3.5 h-3.5" />
                   {tx('Скачать все в ZIP')}

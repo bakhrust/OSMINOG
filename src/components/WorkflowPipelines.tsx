@@ -56,6 +56,33 @@ export const PIPELINES: PipelineConfig[] = [
     icon: Sparkles,
   },
   {
+    id: 'pdf-merge-number',
+    acceptKind: 'pdf',
+    badge: 'PDF · 1/N',
+    title: 'Склеить PDF + нумерация 1/N',
+    desc: 'Объединит несколько PDF-файлов в один документ и пронумерует страницы',
+    steps: ['Склейка PDF', 'Штамп 1 / N', 'Готовый PDF'],
+    icon: Layers,
+  },
+  {
+    id: 'doc-extract-txt',
+    acceptKind: 'office',
+    badge: 'DOCX / XLSX → TXT',
+    title: 'Документ / таблица → TXT / CSV',
+    desc: 'Извлечёт чистый текст и медиа из DOCX или листы таблиц XLSX в CSV',
+    steps: ['Разбор файла', 'Текст / CSV', 'Файл / ZIP'],
+    icon: FileSpreadsheet,
+  },
+  {
+    id: 'media-to-wav',
+    acceptKind: 'media',
+    badge: 'MEDIA → WAV',
+    title: 'Видео / аудио → чистый WAV',
+    desc: 'Декодирует дорожку из видео или аудиофайла в несжатый PCM WAV',
+    steps: ['Декодер аудио', 'Стерео PCM', 'Скачать WAV'],
+    icon: Music,
+  },
+  {
     id: 'scan-to-pdf',
     acceptKind: 'image',
     badge: 'SCAN → PDF',
@@ -83,15 +110,6 @@ export const PIPELINES: PipelineConfig[] = [
     icon: Images,
   },
   {
-    id: 'pdf-merge-number',
-    acceptKind: 'pdf',
-    badge: 'PDF · 1/N',
-    title: 'Склеить PDF + нумерация 1/N',
-    desc: 'Объединит несколько PDF-файлов в один документ и пронумерует страницы',
-    steps: ['Склейка PDF', 'Штамп 1 / N', 'Готовый PDF'],
-    icon: Layers,
-  },
-  {
     id: 'pdf-to-png-zip',
     acceptKind: 'pdf',
     badge: 'PDF → PNG ZIP',
@@ -99,24 +117,6 @@ export const PIPELINES: PipelineConfig[] = [
     desc: 'Отрендерит все страницы PDF в высоком качестве и упакует в ZIP-архив',
     steps: ['Чтение PDF', 'Рендер PNG 2x', 'Архив ZIP'],
     icon: FileImage,
-  },
-  {
-    id: 'doc-extract-txt',
-    acceptKind: 'office',
-    badge: 'DOCX / XLSX → TXT',
-    title: 'Документ / таблица → TXT / CSV',
-    desc: 'Извлечёт чистый текст и медиа из DOCX или листы таблиц XLSX в CSV',
-    steps: ['Разбор файла', 'Текст / CSV', 'Файл / ZIP'],
-    icon: FileSpreadsheet,
-  },
-  {
-    id: 'media-to-wav',
-    acceptKind: 'media',
-    badge: 'MEDIA → WAV',
-    title: 'Видео / аудио → чистый WAV',
-    desc: 'Декодирует дорожку из видео или аудиофайла в несжатый PCM WAV',
-    steps: ['Декодер аудио', 'Стерео PCM', 'Скачать WAV'],
-    icon: Music,
   },
 ];
 
@@ -198,23 +198,32 @@ export const WorkflowPipelines: React.FC = () => {
   const [doneId, setDoneId] = useState<PipelineId | null>(null);
   const [errorText, setErrorText] = useState('');
   const [highlightedId, setHighlightedId] = useState<PipelineId | null>(null);
+  const [showAll, setShowAll] = useState(false);
 
   useEffect(() => {
     let highlightTimer: number | undefined;
+    let scrollTimer: number | undefined;
     const onTrigger = (e: Event) => {
       const custom = e as CustomEvent<{ id: PipelineId; openPicker?: boolean }>;
       const id = custom.detail?.id;
-      const cfg = PIPELINES.find((p) => p.id === id);
-      if (!cfg) return;
+      const idx = PIPELINES.findIndex((p) => p.id === id);
+      if (idx === -1) return;
+      const cfg = PIPELINES[idx];
 
+      if (idx >= 4) {
+        setShowAll(true);
+      }
       setHighlightedId(id);
       window.clearTimeout(highlightTimer);
       highlightTimer = window.setTimeout(() => setHighlightedId(null), 2600);
 
-      document.getElementById(`pipeline-card-${id}`)?.scrollIntoView({
-        behavior: 'smooth',
-        block: 'center',
-      });
+      window.clearTimeout(scrollTimer);
+      scrollTimer = window.setTimeout(() => {
+        document.getElementById(`pipeline-card-${id}`)?.scrollIntoView({
+          behavior: 'smooth',
+          block: 'center',
+        });
+      }, 40);
 
       if (custom.detail?.openPicker) {
         pendingIdRef.current = id;
@@ -232,6 +241,7 @@ export const WorkflowPipelines: React.FC = () => {
     window.addEventListener('intab-trigger-pipeline', onTrigger);
     return () => {
       window.clearTimeout(highlightTimer);
+      window.clearTimeout(scrollTimer);
       window.removeEventListener('intab-trigger-pipeline', onTrigger);
     };
   }, []);
@@ -705,22 +715,31 @@ export const WorkflowPipelines: React.FC = () => {
         <div className="space-y-1">
           <div className="inline-flex items-center gap-2 font-mono text-[11px] text-[#4A6E16] dark:text-[#B8F25C]">
             <Sparkles className="w-3.5 h-3.5" />
-            <span>{tx('АВТОМАТИЧЕСКИЕ ЦЕПОЧКИ · 1 КЛИК')}</span>
+            <span>{tx('Автоматические цепочки · 1 клик')}</span>
           </div>
-          <h2 className="font-display text-xl sm:text-2xl font-bold tracking-[-0.03em] text-[#131316] dark:text-[#F5F5F7]">
+          <h2 className="font-display text-lg sm:text-xl font-bold tracking-[-0.025em] text-[#131316] dark:text-[#F5F5F7]">
             {tx('Готовые сценарии в 1 клик')}
           </h2>
-          <p className="text-xs sm:text-[13px] text-[#3A3A44] dark:text-[#9A9AA4] max-w-2xl">
+          <p className="text-xs text-[#3A3A44] dark:text-[#9A9AA4] max-w-2xl">
             {tx('Перетащите файлы прямо на нужную карточку — несколько шагов выполнятся автоматически друг за другом.')}
           </p>
         </div>
 
-        {doneId && (
-          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[10px] bg-[#B8F25C]/25 dark:bg-[#B8F25C]/15 text-[#4A6E16] dark:text-[#B8F25C] text-xs font-semibold">
-            <FileCheck2 className="w-3.5 h-3.5" />
-            {tx('Цепочка выполнена, результат скачан')}
-          </span>
-        )}
+        <div className="flex items-center gap-2">
+          {doneId && (
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#4A6E16] dark:text-[#B8F25C]">
+              <FileCheck2 className="w-3.5 h-3.5" />
+              {tx('Цепочка выполнена, результат скачан')}
+            </span>
+          )}
+          <button
+            type="button"
+            onClick={() => setShowAll((v) => !v)}
+            className="px-3 h-8 rounded-[10px] border border-[#131316]/10 dark:border-white/12 bg-white dark:bg-[#1F211F] hover:border-[#4A6E16]/45 dark:hover:border-[#B8F25C]/45 text-xs font-medium text-[#131316] dark:text-[#F5F5F7] transition-colors whitespace-nowrap"
+          >
+            {showAll ? tx('Свернуть') : `${tx('Показать все')} (${PIPELINES.length})`}
+          </button>
+        </div>
       </div>
 
       {errorText && (
@@ -730,7 +749,7 @@ export const WorkflowPipelines: React.FC = () => {
       )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
-        {PIPELINES.map((p) => {
+        {(showAll ? PIPELINES : PIPELINES.slice(0, 4)).map((p) => {
           const Icon = p.icon;
           const isRunning = runningId === p.id;
           const isDone = doneId === p.id && !isRunning;
@@ -755,7 +774,7 @@ export const WorkflowPipelines: React.FC = () => {
                   void runPipeline(p.id, dropped);
                 }
               }}
-              className={`rounded-[18px] border p-4 flex flex-col justify-between gap-3.5 transition-all duration-150 ${
+              className={`rounded-[18px] border p-4 flex flex-col justify-between gap-3 transition-all duration-150 ${
                 isDrag
                   ? 'border-[#4A6E16] bg-[#B8F25C]/20 dark:border-[#B8F25C] dark:bg-[#B8F25C]/12'
                   : isHighlighted
@@ -763,7 +782,7 @@ export const WorkflowPipelines: React.FC = () => {
                     : 'border-[#131316]/8 dark:border-white/10 bg-white dark:bg-[#0E0F0E]'
               }`}
             >
-              <div className="space-y-2.5">
+              <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2">
                   <div className="w-8 h-8 rounded-[10px] bg-[#F5F5F7] dark:bg-[#1F211F] border border-[#131316]/8 dark:border-white/10 flex items-center justify-center text-[#4A6E16] dark:text-[#B8F25C] shrink-0">
                     <Icon className="w-4 h-4" />
@@ -782,25 +801,25 @@ export const WorkflowPipelines: React.FC = () => {
                   </p>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-1 pt-0.5">
+                <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] pt-0.5">
                   {p.steps.map((step, sIdx) => {
                     const activeStep = isRunning && stepIdx === sIdx;
                     const completedStep = isRunning && sIdx < stepIdx;
                     return (
                       <React.Fragment key={step}>
                         <span
-                          className={`px-2 py-0.5 rounded-[7px] text-[10px] font-medium transition-colors ${
+                          className={`transition-colors ${
                             activeStep
-                              ? 'bg-[#B8F25C] text-[#131316] font-semibold'
+                              ? 'text-[#131316] dark:text-[#B8F25C] font-semibold underline underline-offset-4'
                               : completedStep || isDone
-                                ? 'bg-[#B8F25C]/25 dark:bg-[#B8F25C]/15 text-[#4A6E16] dark:text-[#B8F25C]'
-                                : 'bg-[#F5F5F7] dark:bg-[#161718] text-[#3A3A44] dark:text-[#9A9AA4]'
+                                ? 'text-[#4A6E16] dark:text-[#B8F25C] font-medium'
+                                : 'text-[#52525E] dark:text-[#9A9AA4]'
                           }`}
                         >
                           {tx(step)}
                         </span>
                         {sIdx < p.steps.length - 1 && (
-                          <span className="text-[10px] text-[#9898A6]" aria-hidden="true">
+                          <span className="text-[#9898A6] dark:text-[#52525E]" aria-hidden="true">
                             →
                           </span>
                         )}

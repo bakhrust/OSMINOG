@@ -384,6 +384,58 @@
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
+.luma-workspace :is(button, a, input, select, textarea):focus-visible {
+  outline: 2px solid #131316;
+  outline-offset: 2px;
+}
+
+.dark .luma-workspace :is(button, a, input, select, textarea):focus-visible {
+  outline: 2px solid #B8F25C;
+  outline-offset: 2px;
+}
+
+.luma-workspace *::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.luma-workspace *::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.luma-workspace *::-webkit-scrollbar-thumb {
+  background: rgba(19, 19, 22, 0.16);
+  border-radius: 3px;
+}
+
+.luma-workspace *::-webkit-scrollbar-thumb:hover {
+  background: rgba(74, 110, 22, 0.45);
+}
+
+.dark .luma-workspace *::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.dark .luma-workspace *::-webkit-scrollbar-thumb:hover {
+  background: rgba(184, 242, 92, 0.42);
+}
+
+.luma-dropzone-active {
+  background-image: radial-gradient(circle at 50% 32%, rgba(184, 242, 92, 0.24), transparent 72%);
+}
+
+.dark .luma-dropzone-active {
+  background-image: radial-gradient(circle at 50% 32%, rgba(184, 242, 92, 0.14), transparent 72%);
+}
+
+.luma-drag-scrim {
+  background: radial-gradient(circle at 50% 28%, rgba(184, 242, 92, 0.14), rgba(19, 19, 22, 0.18) 70%);
+}
+
+.dark .luma-drag-scrim {
+  background: radial-gradient(circle at 50% 28%, rgba(184, 242, 92, 0.1), rgba(8, 9, 8, 0.45) 70%);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
