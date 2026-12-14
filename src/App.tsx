@@ -355,12 +355,17 @@ class ToolErrorBoundary extends Component<
 type IconComponent = React.FC<{ className?: string }>;
 
 const InTabMark: React.FC<{ className?: string }> = ({ className = 'w-7 h-7' }) => (
-  <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-    <path
-      d="M3.15 21L8.35 3H11.05L5.85 21H3.15ZM8.05 21L13.25 3H15.95L10.75 21H8.05ZM12.95 21L18.15 3H20.85L15.65 21H12.95Z"
-      className="fill-[#131316] dark:fill-[#F5F5F7]"
+  <span
+    className={`inline-flex items-center justify-center overflow-hidden shrink-0 ${className}`}
+    aria-hidden="true"
+  >
+    <img
+      src="/assets/aistudio/_________-2_08216a0f.png"
+      alt=""
+      draggable={false}
+      className="w-full h-full object-contain scale-[1.48] dark:invert select-none pointer-events-none"
     />
-  </svg>
+  </span>
 );
 
 const CATEGORY_ORDER: ToolCategory[] = [

@@ -118,6 +118,7 @@ export default defineConfig(({command}) => {
           'pwa-maskable-512x512.png',
           'og-banner.jpg',
           'sw-share.js',
+          'assets/aistudio/_________-2_08216a0f.png',
         ],
         manifest: {
           id: '/',
@@ -211,6 +212,7 @@ export default defineConfig(({command}) => {
           globPatterns: [
             'index.html',
             'assets/**/*.{js,mjs,css,woff,woff2,wasm}',
+            'assets/aistudio/*.png',
             'pwa-*.png',
             'apple-touch-icon.png',
             'icon.svg',
