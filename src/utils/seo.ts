@@ -76,17 +76,17 @@ export function applyPageSeo({
     langOverride: lang,
   });
 
-  let ogImageUrl = `${DEFAULT_APP_URL}/og-preview.jpg`;
+  let ogImageUrl = `${DEFAULT_APP_URL}/og-banner.jpg`;
   try {
     const u = new URL(origin);
     const isPrivateHost =
       u.hostname === 'localhost' ||
       u.hostname === '127.0.0.1';
     if (!isPrivateHost && u.protocol === 'https:') {
-      ogImageUrl = `${u.origin}/og-preview.jpg`;
+      ogImageUrl = `${u.origin}/og-banner.jpg`;
     }
   } catch {
-    ogImageUrl = `${DEFAULT_APP_URL}/og-preview.jpg`;
+    ogImageUrl = `${DEFAULT_APP_URL}/og-banner.jpg`;
   }
 
   upsertMeta('name', 'robots', meta.robots);

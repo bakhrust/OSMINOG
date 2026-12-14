@@ -43,9 +43,16 @@ export default defineConfig(({command}) => {
             return;
           }
           const templateHtml = fs.readFileSync(indexHtmlPath, 'utf-8');
-          const envAppUrl = process.env.APP_URL && !process.env.APP_URL.includes('ais-dev-')
-            ? process.env.APP_URL
-            : '';
+          const vercelHost =
+            process.env.VERCEL_ENV === 'production'
+              ? process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL
+              : process.env.VERCEL_URL || process.env.VERCEL_PROJECT_PRODUCTION_URL;
+          const envAppUrl =
+            process.env.APP_URL && !process.env.APP_URL.includes('ais-dev-')
+              ? process.env.APP_URL
+              : vercelHost
+                ? `https://${vercelHost.replace(/^https?:\/\//, '')}`
+                : '';
           const baseUrl = normalizeBaseUrl(envAppUrl || DEFAULT_APP_URL);
 
           const emitRoute = (routePath: string) => {
@@ -109,7 +116,7 @@ export default defineConfig(({command}) => {
           'pwa-192x192.png',
           'pwa-512x512.png',
           'pwa-maskable-512x512.png',
-          'og-preview.jpg',
+          'og-banner.jpg',
           'sw-share.js',
         ],
         manifest: {
@@ -207,7 +214,7 @@ export default defineConfig(({command}) => {
             'pwa-*.png',
             'apple-touch-icon.png',
             'icon.svg',
-            'og-preview.jpg',
+            'og-banner.jpg',
             'sw-share.js',
           ],
           globIgnores: ['**/node_modules/**/*', 'sw.js', 'workbox-*.js'],

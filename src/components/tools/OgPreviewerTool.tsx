@@ -22,7 +22,7 @@ export const OgPreviewerTool: React.FC = () => {
   );
   const [url, setUrl] = useState('https://example.com/tools/pdf-merge');
   const [siteName, setSiteName] = useState('InTab');
-  const [imageUrl, setImageUrl] = useState('/og-preview.jpg');
+  const [imageUrl, setImageUrl] = useState('/og-banner.jpg');
   const [uploadedObjectUrl, setUploadedObjectUrl] = useState('');
   const [imgDims, setImgDims] = useState<{ w: number; h: number } | null>(null);
   const [twitterCard, setTwitterCard] = useState<'summary_large_image' | 'summary'>('summary_large_image');
@@ -63,7 +63,7 @@ export const OgPreviewerTool: React.FC = () => {
     if (uploadedObjectUrl) URL.revokeObjectURL(uploadedObjectUrl);
     setUploadedObjectUrl('');
     setImgDims(null);
-    setImageUrl('/og-preview.jpg');
+    setImageUrl('/og-banner.jpg');
   };
 
   const metaSnippet = useMemo(() => {

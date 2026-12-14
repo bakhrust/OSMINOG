@@ -27,7 +27,7 @@ function resolveRequestBaseUrl(req: Request): string {
     !host.startsWith('127.0.0.1') &&
     !host.startsWith('0.0.0.0')
   ) {
-    const proto = forwardedProto || req.protocol || 'https';
+    const proto = forwardedProto === 'http' || !forwardedProto ? 'https' : forwardedProto;
     return normalizeBaseUrl(`${proto}://${host}`);
   }
   if (process.env.APP_URL) {
@@ -40,7 +40,7 @@ function isHtmlPageRequest(req: Request): boolean {
   if (req.method !== 'GET') return false;
   const reqPath = req.path || '/';
   if (
-    reqPath === '/og-preview.jpg' ||
+    reqPath === '/og-banner.jpg' ||
     reqPath.startsWith('/api/') ||
     reqPath.startsWith('/src/') ||
     reqPath.startsWith('/assets/') ||
@@ -132,9 +132,9 @@ async function startServer() {
     res.type('application/xml; charset=utf-8').send(xml);
   });
 
-  app.get('/og-preview.jpg', (_req, res) => {
-    const distOg = path.resolve(process.cwd(), 'dist', 'og-preview.jpg');
-    const publicOg = path.resolve(process.cwd(), 'public', 'og-preview.jpg');
+  app.get('/og-banner.jpg', (_req, res) => {
+    const distOg = path.resolve(process.cwd(), 'dist', 'og-banner.jpg');
+    const publicOg = path.resolve(process.cwd(), 'public', 'og-banner.jpg');
     const filePath = isProd && fs.existsSync(distOg) ? distOg : publicOg;
     if (!fs.existsSync(filePath)) {
       res.status(404).end();

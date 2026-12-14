@@ -491,6 +491,7 @@ export function resolvePageSeoMeta({
           inLanguage: lang,
           browserRequirements: 'Requires JavaScript. Modern HTML5 browser.',
           url: canonicalUrl,
+          image: `${root}/og-banner.jpg`,
           description,
           offers: {
             '@type': 'Offer',
@@ -642,6 +643,7 @@ export function resolvePageSeoMeta({
         applicationCategory: 'UtilitiesApplication',
         operatingSystem: 'All',
         url: canonicalUrl,
+        image: `${root}/og-banner.jpg`,
         description,
         offers: {
           '@type': 'Offer',
@@ -728,48 +730,48 @@ export function injectSeoIntoHtml(
 
   if (/<meta\s+name="description"[^>]*>/i.test(html)) {
     html = html.replace(
-      /<meta\s+name="description"[\s\S]*?\/>/i,
+      /<meta\s+name="description"[^>]*>/i,
       `<meta name="description" content="${safeDesc}" />`
     );
   }
   if (/<meta\s+name="robots"[^>]*>/i.test(html)) {
     html = html.replace(
-      /<meta\s+name="robots"[\s\S]*?\/>/i,
+      /<meta\s+name="robots"[^>]*>/i,
       `<meta name="robots" content="${safeRobots}" />`
     );
   }
   if (/<link\s+rel="canonical"[^>]*>/i.test(html)) {
     html = html.replace(
-      /<link\s+rel="canonical"[\s\S]*?\/>/i,
+      /<link\s+rel="canonical"[^>]*>/i,
       `<link rel="canonical" href="${safeUrl}" />`
     );
   }
 
   // Replace or inject hreflang alternate block
-  html = html.replace(/\s*<link\s+rel="alternate"\s+hreflang="[^"]*"\s+href="[^"]*"\s*\/?>/gi, '');
+  html = html.replace(/\s*<link\s+rel="alternate"\s+hreflang="[^"]*"\s+href="[^"]*"[^>]*>/gi, '');
   if (hreflangTags) {
     html = html.replace(
-      /(<link\s+rel="canonical"[^>]*\/?>)/i,
+      /(<link\s+rel="canonical"[^>]*>)/i,
       `$1\n    ${hreflangTags}`
     );
   }
 
-  // Strip all existing OpenGraph, Twitter, and image_src tags and emit a clean canonical block
-  html = html.replace(/\s*<meta\s+(?:property|name)="og:[^"]*"[\s\S]*?\/>/gi, '');
-  html = html.replace(/\s*<meta\s+(?:property|name)="twitter:[^"]*"[\s\S]*?\/>/gi, '');
-  html = html.replace(/\s*<link\s+rel="image_src"[^>]*\/?>/gi, '');
+  // Strip all existing OpenGraph, Twitter, and image_src tags and emit a clean canonical block near top of <head>
+  html = html.replace(/\s*<meta\s+(?:property|name)="og:[^"]*"[^>]*>/gi, '');
+  html = html.replace(/\s*<meta\s+(?:property|name)="twitter:[^"]*"[^>]*>/gi, '');
+  html = html.replace(/\s*<link\s+rel="image_src"[^>]*>/gi, '');
 
-  let ogImageUrl = `${DEFAULT_APP_URL}/og-preview.jpg`;
+  let ogImageUrl = `${DEFAULT_APP_URL}/og-banner.jpg`;
   try {
     const u = new URL(meta.canonicalUrl);
     const isPrivateHost =
       u.hostname === 'localhost' ||
       u.hostname === '127.0.0.1';
     if (!isPrivateHost && u.protocol === 'https:') {
-      ogImageUrl = `${u.origin}/og-preview.jpg`;
+      ogImageUrl = `${u.origin}/og-banner.jpg`;
     }
   } catch {
-    ogImageUrl = `${DEFAULT_APP_URL}/og-preview.jpg`;
+    ogImageUrl = `${DEFAULT_APP_URL}/og-banner.jpg`;
   }
 
   const socialTags = [
@@ -794,14 +796,14 @@ export function injectSeoIntoHtml(
     `<link rel="image_src" href="${ogImageUrl}" />`,
   ].join('\n    ');
 
-  if (/<link\s+rel="alternate"\s+hreflang=/i.test(html)) {
+  if (/<meta\s+name="description"[^>]*>/i.test(html)) {
     html = html.replace(
-      /(<link\s+rel="alternate"\s+hreflang="fr"[^>]*\/?>)/i,
+      /(<meta\s+name="description"[^>]*>)/i,
       `$1\n    ${socialTags}`
     );
-  } else if (/<link\s+rel="canonical"[^>]*\/?>/i.test(html)) {
+  } else if (/<title>[\s\S]*?<\/title>/i.test(html)) {
     html = html.replace(
-      /(<link\s+rel="canonical"[^>]*\/?>)/i,
+      /(<title>[\s\S]*?<\/title>)/i,
       `$1\n    ${socialTags}`
     );
   } else {
