@@ -22,7 +22,7 @@ export const OgPreviewerTool: React.FC = () => {
   );
   const [url, setUrl] = useState('https://osminog.vercel.app/pdf-merge');
   const [siteName, setSiteName] = useState('InTab');
-  const [imageUrl, setImageUrl] = useState('/og-banner.jpg');
+  const [imageUrl, setImageUrl] = useState('/og-intab-v3.jpg');
   const [uploadedObjectUrl, setUploadedObjectUrl] = useState('');
   const [imgDims, setImgDims] = useState<{ w: number; h: number } | null>(null);
   const [twitterCard, setTwitterCard] = useState<'summary_large_image' | 'summary'>('summary_large_image');
@@ -63,7 +63,7 @@ export const OgPreviewerTool: React.FC = () => {
     if (uploadedObjectUrl) URL.revokeObjectURL(uploadedObjectUrl);
     setUploadedObjectUrl('');
     setImgDims(null);
-    setImageUrl('/og-banner.jpg');
+    setImageUrl('/og-intab-v3.jpg');
   };
 
   const metaSnippet = useMemo(() => {
@@ -74,7 +74,7 @@ export const OgPreviewerTool: React.FC = () => {
     const rawImg = imageUrl.trim();
     const resolvedImg = rawImg.startsWith('/') ? `https://osminog.vercel.app${rawImg}` : rawImg;
     const safeImg = escapeAttr(
-      uploadedObjectUrl ? 'https://osminog.vercel.app/og-banner.jpg' : resolvedImg
+      uploadedObjectUrl ? 'https://osminog.vercel.app/og-intab-v3.jpg' : resolvedImg
     );
 
     return `<!-- Primary Meta Tags -->

@@ -3,6 +3,7 @@ import { Lang } from './i18n';
 import {
   DEFAULT_APP_URL,
   HreflangEntry,
+  OG_IMAGE_PATH,
   resolvePageSeoMeta,
   resolveRouteFromLocation,
 } from './seoMeta';
@@ -76,17 +77,17 @@ export function applyPageSeo({
     langOverride: lang,
   });
 
-  let ogImageUrl = `${DEFAULT_APP_URL}/og-banner.jpg`;
+  let ogImageUrl = `${DEFAULT_APP_URL}${OG_IMAGE_PATH}`;
   try {
     const u = new URL(origin);
     const isPrivateHost =
       u.hostname === 'localhost' ||
       u.hostname === '127.0.0.1';
     if (!isPrivateHost && u.protocol === 'https:') {
-      ogImageUrl = `${u.origin}/og-banner.jpg`;
+      ogImageUrl = `${u.origin}${OG_IMAGE_PATH}`;
     }
   } catch {
-    ogImageUrl = `${DEFAULT_APP_URL}/og-banner.jpg`;
+    ogImageUrl = `${DEFAULT_APP_URL}${OG_IMAGE_PATH}`;
   }
 
   upsertMeta('name', 'robots', meta.robots);

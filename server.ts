@@ -40,7 +40,7 @@ function isHtmlPageRequest(req: Request): boolean {
   if (req.method !== 'GET') return false;
   const reqPath = req.path || '/';
   if (
-    reqPath === '/og-banner.jpg' ||
+    reqPath === '/og-intab-v3.jpg' ||
     reqPath.startsWith('/api/') ||
     reqPath.startsWith('/src/') ||
     reqPath.startsWith('/assets/') ||
@@ -132,9 +132,9 @@ async function startServer() {
     res.type('application/xml; charset=utf-8').send(xml);
   });
 
-  app.get('/og-banner.jpg', (_req, res) => {
-    const distOg = path.resolve(process.cwd(), 'dist', 'og-banner.jpg');
-    const publicOg = path.resolve(process.cwd(), 'public', 'og-banner.jpg');
+  app.get('/og-intab-v3.jpg', (_req, res) => {
+    const distOg = path.resolve(process.cwd(), 'dist', 'og-intab-v3.jpg');
+    const publicOg = path.resolve(process.cwd(), 'public', 'og-intab-v3.jpg');
     const filePath = isProd && fs.existsSync(distOg) ? distOg : publicOg;
     if (!fs.existsSync(filePath)) {
       res.status(404).end();

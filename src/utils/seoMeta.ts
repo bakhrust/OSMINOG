@@ -11,6 +11,7 @@ import { isSupportedLang, Lang, SUPPORTED_LANGS, T } from './i18n.ts';
 import { SEO_TOOL_ALIASES } from './seoRoutes.ts';
 
 export const DEFAULT_APP_URL = 'https://osminog.vercel.app';
+export const OG_IMAGE_PATH = '/og-intab-v3.jpg';
 
 export const CATEGORY_SET = new Set<string>([
   'images',
@@ -491,7 +492,7 @@ export function resolvePageSeoMeta({
           inLanguage: lang,
           browserRequirements: 'Requires JavaScript. Modern HTML5 browser.',
           url: canonicalUrl,
-          image: `${root}/og-banner.jpg`,
+          image: `${root}${OG_IMAGE_PATH}`,
           description,
           offers: {
             '@type': 'Offer',
@@ -643,7 +644,7 @@ export function resolvePageSeoMeta({
         applicationCategory: 'UtilitiesApplication',
         operatingSystem: 'All',
         url: canonicalUrl,
-        image: `${root}/og-banner.jpg`,
+        image: `${root}${OG_IMAGE_PATH}`,
         description,
         offers: {
           '@type': 'Offer',
@@ -761,17 +762,17 @@ export function injectSeoIntoHtml(
   html = html.replace(/\s*<meta\s+(?:property|name)="twitter:[^"]*"[^>]*>/gi, '');
   html = html.replace(/\s*<link\s+rel="image_src"[^>]*>/gi, '');
 
-  let ogImageUrl = `${DEFAULT_APP_URL}/og-banner.jpg`;
+  let ogImageUrl = `${DEFAULT_APP_URL}${OG_IMAGE_PATH}`;
   try {
     const u = new URL(meta.canonicalUrl);
     const isPrivateHost =
       u.hostname === 'localhost' ||
       u.hostname === '127.0.0.1';
     if (!isPrivateHost && u.protocol === 'https:') {
-      ogImageUrl = `${u.origin}/og-banner.jpg`;
+      ogImageUrl = `${u.origin}${OG_IMAGE_PATH}`;
     }
   } catch {
-    ogImageUrl = `${DEFAULT_APP_URL}/og-banner.jpg`;
+    ogImageUrl = `${DEFAULT_APP_URL}${OG_IMAGE_PATH}`;
   }
 
   const socialTags = [
