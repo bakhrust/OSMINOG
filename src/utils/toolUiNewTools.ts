@@ -777,13 +777,13 @@ export const TOOL_UI_NEW_TOOLS: Record<string, UiEntry> = {
     zh: 'InTab — 完全在浏览器本地运行的免费工具集',
     fr: 'InTab — Outils gratuits directement dans votre navigateur',
   },
-  'Более 100 локальных инструментов для PDF, изображений, аудио, кода и конвертации без регистрации и загрузки на сервер.': {
-    en: 'Over 111 local tools for PDF, images, audio, code, and conversion with zero server uploads or registration.',
+  '111 локальных инструментов для PDF, изображений, аудио, кода и конвертации без регистрации и загрузки на сервер.': {
+    en: '111 local tools for PDF, images, audio, code, and conversion with zero server uploads or registration.',
     ja: 'PDF・画像・音声・コード変換など111種類のツールをサーバー送信なし・登録不要で無料で使えます。',
     ko: 'PDF, 이미지, 오디오, 코드 변환 등 111개 로컬 도구를 서버 업로드와 회원가입 없이 무료로 이용하세요.',
-    ar: 'أكثر من 111 أداة محلية لملفات PDF والصور والصوتيات والبرمجة بدون تسجيل أو رفع للخادم.',
-    zh: '超过 111 款涵盖 PDF、图片、音频、代码与格式转换的本地工具，免注册且无需上传至服务器。',
-    fr: 'Plus de 111 outils locaux pour PDF, images, audio, code et conversion sans inscription ni envoi serveur.',
+    ar: '111 أداة محلية لملفات PDF والصور والصوتيات والبرمجة بدون تسجيل أو رفع للخادم.',
+    zh: '111 款涵盖 PDF、图片、音频、代码与格式转换的本地工具，免注册且无需上传至服务器。',
+    fr: '111 outils locaux pour PDF, images, audio, code et conversion sans inscription ni envoi serveur.',
   },
   // EbookReaderTool
   'Автор не указан': {

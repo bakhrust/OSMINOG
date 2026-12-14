@@ -2050,14 +2050,14 @@ export default function App() {
                   selectCategory('all', false);
                 }
               }}
-              className="font-display text-sm font-bold tracking-tight text-[#131316] dark:text-[#F5F5F7] inline-flex items-center gap-2.5 hover:opacity-85 transition-opacity duration-150 whitespace-nowrap shrink-0"
+              className="font-display font-bold tracking-[-0.03em] text-[#131316] dark:text-[#F5F5F7] inline-flex items-center gap-2.5 hover:opacity-85 transition-opacity duration-150 whitespace-nowrap shrink-0"
               title={t('brand')}
             >
-              <InTabMark className="w-7 h-7 shrink-0" />
+              <InTabMark className="w-7.5 h-7.5 shrink-0" />
               {!sidebarCollapsed && (
                 <span className="flex items-baseline gap-1.5">
-                  <span className="text-[15px]">{t('brand')}</span>
-                  <span className="font-mono text-[10px] font-medium text-[#3A3A44] dark:text-[#9A9AA4] tabular-nums">
+                  <span className="text-[21px] leading-none">{t('brand')}</span>
+                  <span className="font-mono text-[11px] font-medium text-[#3A3A44] dark:text-[#9A9AA4] tabular-nums">
                     {TOOLS.length}
                   </span>
                 </span>
@@ -2432,10 +2432,10 @@ export default function App() {
                       selectCategory('all', false);
                     }
                   }}
-                  className="lg:hidden font-display text-sm font-bold tracking-tight text-[#131316] dark:text-[#F5F5F7] inline-flex items-center gap-2 whitespace-nowrap shrink-0"
+                  className="lg:hidden font-display font-bold tracking-[-0.03em] text-[#131316] dark:text-[#F5F5F7] inline-flex items-center gap-2 whitespace-nowrap shrink-0"
                 >
-                  <InTabMark className="w-6.5 h-6.5 shrink-0" />
-                  <span>{t('brand')}</span>
+                  <InTabMark className="w-7 h-7 shrink-0" />
+                  <span className="text-[19px] sm:text-[20px] leading-none">{t('brand')}</span>
                 </a>
 
                 {activeDef ? (

@@ -18,9 +18,9 @@ export const OgPreviewerTool: React.FC = () => {
   const { tx } = useLang();
   const [title, setTitle] = useState(() => tx('InTab — Бесплатные инструменты прямо в браузере'));
   const [description, setDescription] = useState(() =>
-    tx('Более 100 локальных инструментов для PDF, изображений, аудио, кода и конвертации без регистрации и загрузки на сервер.')
+    tx('111 локальных инструментов для PDF, изображений, аудио, кода и конвертации без регистрации и загрузки на сервер.')
   );
-  const [url, setUrl] = useState('https://example.com/tools/pdf-merge');
+  const [url, setUrl] = useState('https://osminog.vercel.app/pdf-merge');
   const [siteName, setSiteName] = useState('InTab');
   const [imageUrl, setImageUrl] = useState('/og-banner.jpg');
   const [uploadedObjectUrl, setUploadedObjectUrl] = useState('');
@@ -43,7 +43,7 @@ export const OgPreviewerTool: React.FC = () => {
       const parsed = new URL(url.startsWith('http') ? url : `https://${url}`);
       return parsed.hostname.replace(/^www\./, '');
     } catch {
-      return 'example.com';
+      return 'osminog.vercel.app';
     }
   }, [url]);
 
@@ -71,8 +71,10 @@ export const OgPreviewerTool: React.FC = () => {
     const safeDesc = escapeAttr(description.trim());
     const safeUrl = escapeAttr(url.trim());
     const safeSite = escapeAttr(siteName.trim());
+    const rawImg = imageUrl.trim();
+    const resolvedImg = rawImg.startsWith('/') ? `https://osminog.vercel.app${rawImg}` : rawImg;
     const safeImg = escapeAttr(
-      uploadedObjectUrl ? 'https://example.com/og-image.jpg' : imageUrl.trim()
+      uploadedObjectUrl ? 'https://osminog.vercel.app/og-banner.jpg' : resolvedImg
     );
 
     return `<!-- Primary Meta Tags -->
