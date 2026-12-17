@@ -20,8 +20,8 @@ import { useLang } from '../utils/langContext';
 import { LegalPageKind } from '../utils/seoMeta';
 
 export const FOUNDER_EMAIL = 'bakhrust@gmail.com';
-export const FOUNDER_X_HANDLE = '@RustBakh';
-export const FOUNDER_X_URL = 'https://x.com/RustBakh';
+export const FOUNDER_X_HANDLE = '@BakhRustamov';
+export const FOUNDER_X_URL = 'https://x.com/BakhRustamov';
 export const FOUNDER_TG_HANDLE = '@bakhrust';
 export const FOUNDER_TG_URL = 'https://t.me/bakhrust';
 
