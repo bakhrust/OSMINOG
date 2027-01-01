@@ -25,7 +25,7 @@ interface WatermarkItem {
 }
 
 const DEFAULT_PRESET: WatermarkPreset = {
-  text: '© InTab Studio',
+  text: '© Claus Studio',
   position: 'bottom-right',
   sizePct: 5,
   opacity: 55,
@@ -191,7 +191,7 @@ export const ImageWatermarkTool: React.FC = () => {
         }
       }
       const archive = await zip.generateAsync({ type: 'blob' });
-      downloadBlob(archive, 'intab-watermarked.zip');
+      downloadBlob(archive, 'claus-watermarked.zip');
     } finally {
       setBusy(false);
     }

@@ -58,8 +58,8 @@ export const WordReaderTool: React.FC = () => {
   const loadSampleDocx = async () => {
     const isRu = lang === 'ru';
     const doc = new Document({
-      title: isRu ? 'Бриф проекта — InTab' : 'Project Brief — InTab',
-      creator: 'InTab',
+      title: isRu ? 'Бриф проекта — Claus' : 'Project Brief — Claus',
+      creator: 'Claus',
       sections: [
         {
           children: [
@@ -110,7 +110,7 @@ export const WordReaderTool: React.FC = () => {
       ],
     });
     const blob = await Packer.toBlob(doc);
-    const sampleFile = new File([blob], 'sample-brief-intab.docx', {
+    const sampleFile = new File([blob], 'sample-brief-claus.docx', {
       type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
     });
     await loadDocx([sampleFile]);

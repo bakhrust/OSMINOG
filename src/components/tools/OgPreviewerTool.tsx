@@ -16,13 +16,13 @@ function escapeAttr(val: string): string {
 
 export const OgPreviewerTool: React.FC = () => {
   const { tx } = useLang();
-  const [title, setTitle] = useState(() => tx('InTab — Бесплатные инструменты прямо в браузере'));
+  const [title, setTitle] = useState(() => tx('Claus — Бесплатные инструменты прямо в браузере'));
   const [description, setDescription] = useState(() =>
     tx('111 локальных инструментов для PDF, изображений, аудио, кода и конвертации без регистрации и загрузки на сервер.')
   );
   const [url, setUrl] = useState('https://osminog.vercel.app/pdf-merge');
-  const [siteName, setSiteName] = useState('InTab');
-  const [imageUrl, setImageUrl] = useState('/og-intab-v3.jpg');
+  const [siteName, setSiteName] = useState('Claus');
+  const [imageUrl, setImageUrl] = useState('/og-claus-v1.jpg');
   const [uploadedObjectUrl, setUploadedObjectUrl] = useState('');
   const [imgDims, setImgDims] = useState<{ w: number; h: number } | null>(null);
   const [twitterCard, setTwitterCard] = useState<'summary_large_image' | 'summary'>('summary_large_image');
@@ -63,7 +63,7 @@ export const OgPreviewerTool: React.FC = () => {
     if (uploadedObjectUrl) URL.revokeObjectURL(uploadedObjectUrl);
     setUploadedObjectUrl('');
     setImgDims(null);
-    setImageUrl('/og-intab-v3.jpg');
+    setImageUrl('/og-claus-v1.jpg');
   };
 
   const metaSnippet = useMemo(() => {
@@ -74,7 +74,7 @@ export const OgPreviewerTool: React.FC = () => {
     const rawImg = imageUrl.trim();
     const resolvedImg = rawImg.startsWith('/') ? `https://osminog.vercel.app${rawImg}` : rawImg;
     const safeImg = escapeAttr(
-      uploadedObjectUrl ? 'https://osminog.vercel.app/og-intab-v3.jpg' : resolvedImg
+      uploadedObjectUrl ? 'https://osminog.vercel.app/og-claus-v1.jpg' : resolvedImg
     );
 
     return `<!-- Primary Meta Tags -->

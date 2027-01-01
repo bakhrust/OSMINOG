@@ -324,7 +324,7 @@ export const ChartMakerTool: React.FC = () => {
                 onChange={(e) => setPaletteKey(e.target.value as PaletteKey)}
                 className="w-full h-9 px-2.5 rounded-[9px] border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-[#1F211F] text-xs"
               >
-                <option value="lime">InTab Lime</option>
+                <option value="lime">Claus Lime</option>
                 <option value="ocean">Ocean Blue</option>
                 <option value="sunset">Warm Sunset</option>
                 <option value="mono">Monochrome</option>

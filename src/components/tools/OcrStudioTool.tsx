@@ -102,7 +102,7 @@ export const OcrStudioTool: React.FC = () => {
     ctx.strokeRect(32, 32, 896, 356);
     ctx.fillStyle = '#131316';
     ctx.font = 'bold 34px system-ui, sans-serif';
-    ctx.fillText('INTAB INVOICE #2026-041', 64, 96);
+    ctx.fillText('CLAUS INVOICE #2026-041', 64, 96);
     ctx.font = '24px system-ui, sans-serif';
     ctx.fillStyle = '#27272A';
     ctx.fillText('Client: Northstar Labs Inc.', 64, 152);
@@ -110,7 +110,7 @@ export const OcrStudioTool: React.FC = () => {
     ctx.fillText('Total Due: $1,450.00 USD (Paid on Dec 13, 2026)', 64, 240);
     ctx.fillStyle = '#52525B';
     ctx.font = '20px monospace';
-    ctx.fillText('REF-CODE: INTAB-OCR-9842-LOCAL', 64, 310);
+    ctx.fillText('REF-CODE: CLAUS-OCR-9842-LOCAL', 64, 310);
 
     const blob = await new Promise<Blob | null>((res) => canvas.toBlob(res, 'image/png'));
     if (!blob) return;

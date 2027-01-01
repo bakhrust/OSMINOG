@@ -238,11 +238,11 @@ export const WorkflowPipelines: React.FC = () => {
         }
       }
     };
-    window.addEventListener('intab-trigger-pipeline', onTrigger);
+    window.addEventListener('claus-trigger-pipeline', onTrigger);
     return () => {
       window.clearTimeout(highlightTimer);
       window.clearTimeout(scrollTimer);
-      window.removeEventListener('intab-trigger-pipeline', onTrigger);
+      window.removeEventListener('claus-trigger-pipeline', onTrigger);
     };
   }, []);
 
@@ -333,7 +333,7 @@ export const WorkflowPipelines: React.FC = () => {
           const zip = new JSZip();
           outputs.forEach((o, idx) => zip.file(`${idx + 1}_${o.name}`, o.blob));
           const zipBlob = await zip.generateAsync({ type: 'blob' });
-          downloadBlob(zipBlob, 'intab-web-photos.zip');
+          downloadBlob(zipBlob, 'claus-web-photos.zip');
         }
       } else if (pipelineId === 'scan-to-pdf') {
         const pdfDoc = await PDFDocument.create();
@@ -384,7 +384,7 @@ export const WorkflowPipelines: React.FC = () => {
         }
 
         const outBytes = await pdfDoc.save({ useObjectStreams: true });
-        downloadBlob(new Blob([new Uint8Array(outBytes)], { type: 'application/pdf' }), 'intab-clean-scan.pdf');
+        downloadBlob(new Blob([new Uint8Array(outBytes)], { type: 'application/pdf' }), 'claus-clean-scan.pdf');
       } else if (pipelineId === 'logo-cutout') {
         const outputs: { name: string; blob: Blob }[] = [];
         for (let i = 0; i < images.length; i += 1) {
@@ -449,7 +449,7 @@ export const WorkflowPipelines: React.FC = () => {
           const zip = new JSZip();
           outputs.forEach((o, idx) => zip.file(`${idx + 1}_${o.name}`, o.blob));
           const zipBlob = await zip.generateAsync({ type: 'blob' });
-          downloadBlob(zipBlob, 'intab-cutouts.zip');
+          downloadBlob(zipBlob, 'claus-cutouts.zip');
         }
       } else if (pipelineId === 'photos-numbered-pdf') {
         const pdfDoc = await PDFDocument.create();
@@ -487,7 +487,7 @@ export const WorkflowPipelines: React.FC = () => {
         await stampPdfPageNumbers(pdfDoc);
 
         const outBytes = await pdfDoc.save({ useObjectStreams: true });
-        downloadBlob(new Blob([new Uint8Array(outBytes)], { type: 'application/pdf' }), 'intab-numbered.pdf');
+        downloadBlob(new Blob([new Uint8Array(outBytes)], { type: 'application/pdf' }), 'claus-numbered.pdf');
       } else if (pipelineId === 'pdf-merge-number') {
         const mergedDoc = await PDFDocument.create();
         for (let i = 0; i < pdfs.length; i += 1) {
@@ -504,7 +504,7 @@ export const WorkflowPipelines: React.FC = () => {
         const outBytes = await mergedDoc.save({ useObjectStreams: true });
         downloadBlob(
           new Blob([new Uint8Array(outBytes)], { type: 'application/pdf' }),
-          'intab-merged-numbered.pdf'
+          'claus-merged-numbered.pdf'
         );
       } else if (pipelineId === 'pdf-to-png-zip') {
         const rendered: { name: string; blob: Blob }[] = [];
@@ -551,7 +551,7 @@ export const WorkflowPipelines: React.FC = () => {
           const archiveName =
             pdfs.length === 1
               ? `${replaceFileExtension(pdfs[0].name, '')}-pages.zip`
-              : 'intab-pdf-pages.zip';
+              : 'claus-pdf-pages.zip';
           downloadBlob(zipBlob, archiveName);
         }
       } else if (pipelineId === 'doc-extract-txt') {
@@ -602,7 +602,7 @@ export const WorkflowPipelines: React.FC = () => {
           const zip = new JSZip();
           outputs.forEach((item) => zip.file(item.name, item.blob));
           const zipBlob = await zip.generateAsync({ type: 'blob' });
-          downloadBlob(zipBlob, 'intab-extracted-docs.zip');
+          downloadBlob(zipBlob, 'claus-extracted-docs.zip');
         }
       } else if (pipelineId === 'media-to-wav') {
         const AudioCtx =
@@ -636,7 +636,7 @@ export const WorkflowPipelines: React.FC = () => {
           const zip = new JSZip();
           outputs.forEach((item, idx) => zip.file(`${idx + 1}_${item.name}`, item.blob));
           const zipBlob = await zip.generateAsync({ type: 'blob' });
-          downloadBlob(zipBlob, 'intab-audio-wav.zip');
+          downloadBlob(zipBlob, 'claus-audio-wav.zip');
         }
       }
 

@@ -43,7 +43,7 @@ const LEGAL_COPY: Record<
     privacy: {
       updated: 'Обновлено: декабрь 2026',
       intro:
-        'InTab создан по принципу «сначала приватность». Все 111 инструментов работают непосредственно в памяти вашего браузера без передачи обрабатываемых файлов на наши или сторонние серверы.',
+        'Claus создан по принципу «сначала приватность». Все 111 инструментов работают непосредственно в памяти вашего браузера без передачи обрабатываемых файлов на наши или сторонние серверы.',
       sections: [
         {
           title: '1. Обработка файлов — 0 байт на сервер',
@@ -56,7 +56,7 @@ const LEGAL_COPY: Record<
           title: '2. Локальное хранилище браузера (localStorage)',
           body: [
             'Для удобства работы ваш браузер локально сохраняет выбранную тему оформления, язык интерфейса, список избранных и недавно открытых инструментов, состояние окна поддержки и случайный анонимный идентификатор посетителя.',
-            'Вы можете в любой момент очистить эти данные в настройках браузера или в разделе настроек InTab.',
+            'Вы можете в любой момент очистить эти данные в настройках браузера или в разделе настроек Claus.',
           ],
         },
         {
@@ -77,12 +77,12 @@ const LEGAL_COPY: Record<
     terms: {
       updated: 'Обновлено: декабрь 2026',
       intro:
-        'Используя веб-сервис InTab, вы соглашаетесь с настоящими простыми условиями использования.',
+        'Используя веб-сервис Claus, вы соглашаетесь с настоящими простыми условиями использования.',
       sections: [
         {
           title: '1. Бесплатный доступ и назначение сервиса',
           body: [
-            'InTab предоставляет бесплатные онлайн-утилиты для работы с документами, медиа, текстом и кодом прямо в браузере без обязательной регистрации.',
+            'Claus предоставляет бесплатные онлайн-утилиты для работы с документами, медиа, текстом и кодом прямо в браузере без обязательной регистрации.',
           ],
         },
         {
@@ -115,7 +115,7 @@ const LEGAL_COPY: Record<
     privacy: {
       updated: 'Updated: December 2026',
       intro:
-        'InTab is built around a local-first privacy architecture. All 111 tools execute inside your browser memory without uploading your files to our servers or third-party processors.',
+        'Claus is built around a local-first privacy architecture. All 111 tools execute inside your browser memory without uploading your files to our servers or third-party processors.',
       sections: [
         {
           title: '1. File Processing — Zero Server Uploads',
@@ -127,14 +127,14 @@ const LEGAL_COPY: Record<
         {
           title: '2. Browser Local Storage',
           body: [
-            'InTab stores your theme preference, interface language, favorite tools, recent tool history, support notice state, and a random anonymous visitor identifier in your browser’s localStorage.',
-            'You can clear this data at any time through your browser settings or InTab’s Settings menu.',
+            'Claus stores your theme preference, interface language, favorite tools, recent tool history, support notice state, and a random anonymous visitor identifier in your browser’s localStorage.',
+            'You can clear this data at any time through your browser settings or Claus’s Settings menu.',
           ],
         },
         {
           title: '3. Minimal Anonymous Usage Analytics',
           body: [
-            'To improve the catalog, InTab records strictly aggregated counts: page views, tool launch events, coarse device category (desktop, tablet, mobile), and selected interface language.',
+            'To improve the catalog, Claus records strictly aggregated counts: page views, tool launch events, coarse device category (desktop, tablet, mobile), and selected interface language.',
             'We do not collect names, emails, payment details, personal profiles, or third-party ad tracking cookies.',
           ],
         },
@@ -149,12 +149,12 @@ const LEGAL_COPY: Record<
     terms: {
       updated: 'Updated: December 2026',
       intro:
-        'By accessing or using InTab, you agree to the straightforward terms below.',
+        'By accessing or using Claus, you agree to the straightforward terms below.',
       sections: [
         {
           title: '1. Free Browser Utilities',
           body: [
-            'InTab offers free browser-based utilities for documents, media, text, design, and code without mandatory user accounts.',
+            'Claus offers free browser-based utilities for documents, media, text, design, and code without mandatory user accounts.',
           ],
         },
         {
@@ -173,7 +173,7 @@ const LEGAL_COPY: Record<
         {
           title: '4. Voluntary Donations',
           body: [
-            'Every tool on InTab is free. Any cryptocurrency donation made to support upkeep and development is purely voluntary, non-refundable, and does not create a paid service agreement.',
+            'Every tool on Claus is free. Any cryptocurrency donation made to support upkeep and development is purely voluntary, non-refundable, and does not create a paid service agreement.',
           ],
         },
       ],
@@ -187,7 +187,7 @@ const LEGAL_COPY: Record<
     privacy: {
       updated: '更新日：2026年12月',
       intro:
-        'InTab はローカルファーストのプライバシー設計を採用しています。全111ツールはブラウザ内で動作し、ファイルをサーバーにアップロードすることはありません。',
+        'Claus はローカルファーストのプライバシー設計を採用しています。全111ツールはブラウザ内で動作し、ファイルをサーバーにアップロードすることはありません。',
       sections: [
         {
           title: '1. ファイル処理（サーバー送信 0バイト）',
@@ -211,12 +211,12 @@ const LEGAL_COPY: Record<
     },
     terms: {
       updated: '更新日：2026年12月',
-      intro: 'InTab をご利用いただくことで、以下の利用規約に同意したものとみなされます。',
+      intro: 'Claus をご利用いただくことで、以下の利用規約に同意したものとみなされます。',
       sections: [
         {
           title: '1. サービスの提供と利用責任',
           body: [
-            'InTab は登録不要で無料のブラウザツールを提供します。処理するファイルの権利や適法性についてはユーザーご自身の責任となります。重要なファイルは事前にバックアップを保存してください。',
+            'Claus は登録不要で無料のブラウザツールを提供します。処理するファイルの権利や適法性についてはユーザーご自身の責任となります。重要なファイルは事前にバックアップを保存してください。',
           ],
         },
         {
@@ -242,7 +242,7 @@ const LEGAL_COPY: Record<
     privacy: {
       updated: '업데이트: 2026년 12월',
       intro:
-        'InTab은 로컬 우선 개인정보 보호 원칙으로 설계되었습니다. 111개의 도구는 모두 브라우저 메모리 내에서 실행되며 파일을 서버로 업로드하지 않습니다.',
+        'Claus은 로컬 우선 개인정보 보호 원칙으로 설계되었습니다. 111개의 도구는 모두 브라우저 메모리 내에서 실행되며 파일을 서버로 업로드하지 않습니다.',
       sections: [
         {
           title: '1. 파일 처리 (서버 전송 0바이트)',
@@ -266,7 +266,7 @@ const LEGAL_COPY: Record<
     },
     terms: {
       updated: '업데이트: 2026년 12월',
-      intro: 'InTab을 이용하시면 아래 이용약관에 동의하는 것으로 간주됩니다.',
+      intro: 'Claus을 이용하시면 아래 이용약관에 동의하는 것으로 간주됩니다.',
       sections: [
         {
           title: '1. 서비스 이용 및 백업 권장',
@@ -297,7 +297,7 @@ const LEGAL_COPY: Record<
     privacy: {
       updated: 'التحديث: ديسمبر 2026',
       intro:
-        'تم بناء InTab وفق مبدأ المعالجة المحلية والخصوصية أولاً. تعمل جميع الأدوات الـ 111 داخل متصفحك مباشرة دون رفع ملفاتك إلى أي خادم.',
+        'تم بناء Claus وفق مبدأ المعالجة المحلية والخصوصية أولاً. تعمل جميع الأدوات الـ 111 داخل متصفحك مباشرة دون رفع ملفاتك إلى أي خادم.',
       sections: [
         {
           title: '1. معالجة الملفات محلياً بنسبة 100%',
@@ -321,7 +321,7 @@ const LEGAL_COPY: Record<
     },
     terms: {
       updated: 'التحديث: ديسمبر 2026',
-      intro: 'باستخدامك لموقع InTab فإنك توافق على شروط الاستخدام الموضحة أدناه.',
+      intro: 'باستخدامك لموقع Claus فإنك توافق على شروط الاستخدام الموضحة أدناه.',
       sections: [
         {
           title: '1. مسؤولية المستخدم والنسخ الاحتياطي',
@@ -352,7 +352,7 @@ const LEGAL_COPY: Record<
     privacy: {
       updated: '更新日期：2026 年 12 月',
       intro:
-        'InTab 采用“本地优先”的隐私架构。全部 111 款工具均在您的浏览器内存中运行，不会将您的文件上传到任何服务器。',
+        'Claus 采用“本地优先”的隐私架构。全部 111 款工具均在您的浏览器内存中运行，不会将您的文件上传到任何服务器。',
       sections: [
         {
           title: '1. 文件处理 — 向服务器发送 0 字节',
@@ -376,7 +376,7 @@ const LEGAL_COPY: Record<
     },
     terms: {
       updated: '更新日期：2026 年 12 月',
-      intro: '访问或使用 InTab 即表示您同意以下简明使用条款。',
+      intro: '访问或使用 Claus 即表示您同意以下简明使用条款。',
       sections: [
         {
           title: '1. 免费服务与数据备份',
@@ -393,7 +393,7 @@ const LEGAL_COPY: Record<
         {
           title: '3. 自愿赞助',
           body: [
-            'InTab 全部工具免费开放。任何支持项目维护的加密货币赞助均为纯自愿、不可退款的赠与，不构成付费服务合同。',
+            'Claus 全部工具免费开放。任何支持项目维护的加密货币赞助均为纯自愿、不可退款的赠与，不构成付费服务合同。',
           ],
         },
       ],
@@ -407,7 +407,7 @@ const LEGAL_COPY: Record<
     privacy: {
       updated: 'Mise à jour : décembre 2026',
       intro:
-        'InTab repose sur une architecture strictement locale. Les 111 outils s’exécutent dans la mémoire de votre navigateur sans jamais envoyer vos fichiers sur nos serveurs.',
+        'Claus repose sur une architecture strictement locale. Les 111 outils s’exécutent dans la mémoire de votre navigateur sans jamais envoyer vos fichiers sur nos serveurs.',
       sections: [
         {
           title: '1. Traitement des fichiers — 0 octet envoyé',
@@ -431,7 +431,7 @@ const LEGAL_COPY: Record<
     },
     terms: {
       updated: 'Mise à jour : décembre 2026',
-      intro: 'En utilisant InTab, vous acceptez les présentes conditions d’utilisation.',
+      intro: 'En utilisant Claus, vous acceptez les présentes conditions d’utilisation.',
       sections: [
         {
           title: '1. Contenu utilisateur et sauvegardes',
@@ -529,7 +529,7 @@ export const LegalPage: React.FC<LegalPageProps> = ({
       <article className="rounded-[24px] border border-[#131316]/8 dark:border-white/8 bg-[#F5F5F7] dark:bg-[#161718] p-6 sm:p-8 space-y-6">
         <header className="space-y-2 border-b border-[#131316]/8 dark:border-white/8 pb-5">
           <div className="flex items-center gap-2 font-mono text-[11px] text-[#4A6E16] dark:text-[#B8F25C]">
-            <span>InTab</span>
+            <span>Claus</span>
             <span aria-hidden="true">·</span>
             <span>{doc.updated}</span>
           </div>

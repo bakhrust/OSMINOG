@@ -5,7 +5,7 @@ import { useLang } from '../../utils/langContext';
 
 const SAMPLE_SRT = `1
 00:00:01,000 --> 00:00:04,200
-Добро пожаловать в InTab
+Добро пожаловать в Claus
 
 2
 00:00:04,500 --> 00:00:08,000

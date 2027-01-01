@@ -232,7 +232,7 @@ export const ImageCompressTool: React.FC<ImageCompressToolProps> = ({ initialFil
       }
     });
     const content = await zip.generateAsync({ type: 'blob' });
-    downloadBlob(content, 'intab-compressed.zip');
+    downloadBlob(content, 'claus-compressed.zip');
   };
 
   const totalOriginal = items.reduce((sum, i) => sum + i.originalFile.size, 0);

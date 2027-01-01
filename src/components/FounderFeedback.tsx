@@ -208,7 +208,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
   if (!open) return null;
 
   const buildMailFields = () => {
-    const prefix = mode === 'suggest' ? '[InTab Tool Idea]' : '[InTab Feedback]';
+    const prefix = mode === 'suggest' ? '[Claus Tool Idea]' : '[Claus Feedback]';
     const mailSubject = `${prefix} ${subject.trim() || (mode === 'suggest' ? t('suggestToolBtn') : t('feedbackBtn'))}`;
     const mailBody = message.trim() || subject.trim() || '';
     const fullCopy = `${mailSubject}\n\n${mailBody}\n\nTo: ${FOUNDER_EMAIL}`;

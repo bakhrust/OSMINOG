@@ -354,7 +354,7 @@ class ToolErrorBoundary extends Component<
 
 type IconComponent = React.FC<{ className?: string }>;
 
-const InTabMark: React.FC<{ className?: string }> = ({ className = 'w-7 h-7' }) => (
+const ClausMark: React.FC<{ className?: string }> = ({ className = 'w-7 h-7' }) => (
   <span
     className={`inline-flex items-center justify-center overflow-hidden shrink-0 ${className}`}
     aria-hidden="true"
@@ -1022,7 +1022,7 @@ export default function App() {
     if (window.location.search.includes('shared=1') && 'caches' in window) {
       (async () => {
         try {
-          const cache = await caches.open('intab-share-target');
+          const cache = await caches.open('claus-share-target');
           const metaRes = await cache.match('/__shared_meta__');
           if (!metaRes) return;
           const meta = (await metaRes.json()) as {
@@ -1041,7 +1041,7 @@ export default function App() {
             }
           }
 
-          await caches.delete('intab-share-target');
+          await caches.delete('claus-share-target');
           window.history.replaceState({}, '', window.location.pathname || '/');
 
           if (sharedFiles.length > 0) {
@@ -1421,14 +1421,14 @@ export default function App() {
     const onHomeCatalog = !activeTool && !isStatsRoute && !legalPage;
     if (onHomeCatalog) {
       window.dispatchEvent(
-        new CustomEvent('intab-trigger-pipeline', { detail: { id: pipelineId, openPicker: true } })
+        new CustomEvent('claus-trigger-pipeline', { detail: { id: pipelineId, openPicker: true } })
       );
       return;
     }
     selectCategory('all', false);
     window.setTimeout(() => {
       window.dispatchEvent(
-        new CustomEvent('intab-trigger-pipeline', { detail: { id: pipelineId, openPicker: false } })
+        new CustomEvent('claus-trigger-pipeline', { detail: { id: pipelineId, openPicker: false } })
       );
     }, 180);
   };
@@ -1594,7 +1594,7 @@ export default function App() {
         zip.file(entryName, rec.file);
       }
       const zipBlob = await zip.generateAsync({ type: 'blob' });
-      downloadBlob(zipBlob, 'intab-session-files.zip');
+      downloadBlob(zipBlob, 'claus-session-files.zip');
     } finally {
       setSessionZipBusy(false);
     }
@@ -2058,7 +2058,7 @@ export default function App() {
               className="font-display font-bold tracking-[-0.03em] text-[#131316] dark:text-[#F5F5F7] inline-flex items-center gap-2.5 hover:opacity-85 transition-opacity duration-150 whitespace-nowrap shrink-0"
               title={t('brand')}
             >
-              <InTabMark className="w-7.5 h-7.5 shrink-0" />
+              <ClausMark className="w-7.5 h-7.5 shrink-0" />
               {!sidebarCollapsed && (
                 <span className="flex items-baseline gap-1.5">
                   <span className="text-[21px] leading-none">{t('brand')}</span>
@@ -2439,7 +2439,7 @@ export default function App() {
                   }}
                   className="lg:hidden font-display font-bold tracking-[-0.03em] text-[#131316] dark:text-[#F5F5F7] inline-flex items-center gap-2 whitespace-nowrap shrink-0"
                 >
-                  <InTabMark className="w-7 h-7 shrink-0" />
+                  <ClausMark className="w-7 h-7 shrink-0" />
                   <span className="text-[19px] sm:text-[20px] leading-none">{t('brand')}</span>
                 </a>
 
@@ -3943,7 +3943,7 @@ export default function App() {
                 {/* Brand & Contacts */}
                 <div className="sm:col-span-2 lg:col-span-5 space-y-3">
                   <div className="flex items-center gap-2.5">
-                    <InTabMark className="w-6.5 h-6.5 shrink-0" />
+                    <ClausMark className="w-6.5 h-6.5 shrink-0" />
                     <span className="font-display text-sm font-bold text-[#131316] dark:text-[#F5F5F7]">
                       {t('brand')}
                     </span>
@@ -4509,7 +4509,7 @@ export default function App() {
                 <span className="text-xs font-semibold truncate">
                   {activeDef
                     ? `${tx('Отпустите файл — добавим в')} «${getToolText(activeDef, lang).shortTitle}»`
-                    : tx('Отпустите файл в любом месте — InTab подберёт нужный инструмент')}
+                    : tx('Отпустите файл в любом месте — Claus подберёт нужный инструмент')}
                 </span>
               </div>
             </div>

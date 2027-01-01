@@ -12,13 +12,13 @@ const PRESETS = [
 ];
 
 const SAMPLE_TEXT_BY_LANG: Record<Lang, string> = {
-  ru: 'Контакты команды:\nАлексей — alex@intab.app\nПоддержка — help@studio.org\nТел: +7 (999) 123-45-67, цвет #1D4ED8',
-  en: 'Team contacts:\nAlex — alex@intab.app\nSupport — help@studio.org\nPhone: +7 (999) 123-45-67, color #1D4ED8',
-  ja: 'チーム連絡先:\nAlex — alex@intab.app\nサポート — help@studio.org\n電話: +7 (999) 123-45-67, カラー #1D4ED8',
-  ko: '팀 연락처:\nAlex — alex@intab.app\n지원 — help@studio.org\n전화: +7 (999) 123-45-67, 색상 #1D4ED8',
-  ar: 'جهات اتصال الفريق:\nAlex — alex@intab.app\nالدعم — help@studio.org\nالهاتف: +7 (999) 123-45-67، اللون #1D4ED8',
-  zh: '团队联系方式：\nAlex — alex@intab.app\n客服 — help@studio.org\n电话: +7 (999) 123-45-67，颜色 #1D4ED8',
-  fr: 'Contacts de l’équipe :\nAlex — alex@intab.app\nSupport — help@studio.org\nTél. : +7 (999) 123-45-67, couleur #1D4ED8',
+  ru: 'Контакты команды:\nАлексей — alex@claus.app\nПоддержка — help@studio.org\nТел: +7 (999) 123-45-67, цвет #1D4ED8',
+  en: 'Team contacts:\nAlex — alex@claus.app\nSupport — help@studio.org\nPhone: +7 (999) 123-45-67, color #1D4ED8',
+  ja: 'チーム連絡先:\nAlex — alex@claus.app\nサポート — help@studio.org\n電話: +7 (999) 123-45-67, カラー #1D4ED8',
+  ko: '팀 연락처:\nAlex — alex@claus.app\n지원 — help@studio.org\n전화: +7 (999) 123-45-67, 색상 #1D4ED8',
+  ar: 'جهات اتصال الفريق:\nAlex — alex@claus.app\nالدعم — help@studio.org\nالهاتف: +7 (999) 123-45-67، اللون #1D4ED8',
+  zh: '团队联系方式：\nAlex — alex@claus.app\n客服 — help@studio.org\n电话: +7 (999) 123-45-67，颜色 #1D4ED8',
+  fr: 'Contacts de l’équipe :\nAlex — alex@claus.app\nSupport — help@studio.org\nTél. : +7 (999) 123-45-67, couleur #1D4ED8',
 };
 
 export const RegexTool: React.FC = () => {

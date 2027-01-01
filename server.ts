@@ -40,7 +40,7 @@ function isHtmlPageRequest(req: Request): boolean {
   if (req.method !== 'GET') return false;
   const reqPath = req.path || '/';
   if (
-    reqPath === '/og-intab-v3.jpg' ||
+    reqPath === '/og-claus-v1.jpg' ||
     reqPath.startsWith('/api/') ||
     reqPath.startsWith('/src/') ||
     reqPath.startsWith('/assets/') ||
@@ -132,9 +132,9 @@ async function startServer() {
     res.type('application/xml; charset=utf-8').send(xml);
   });
 
-  app.get('/og-intab-v3.jpg', (_req, res) => {
-    const distOg = path.resolve(process.cwd(), 'dist', 'og-intab-v3.jpg');
-    const publicOg = path.resolve(process.cwd(), 'public', 'og-intab-v3.jpg');
+  app.get('/og-claus-v1.jpg', (_req, res) => {
+    const distOg = path.resolve(process.cwd(), 'dist', 'og-claus-v1.jpg');
+    const publicOg = path.resolve(process.cwd(), 'public', 'og-claus-v1.jpg');
     const filePath = isProd && fs.existsSync(distOg) ? distOg : publicOg;
     if (!fs.existsSync(filePath)) {
       res.status(404).end();
@@ -223,7 +223,7 @@ async function startServer() {
   }
 
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`InTab server listening on http://0.0.0.0:${PORT}`);
+    console.log(`Claus server listening on http://0.0.0.0:${PORT}`);
   });
 }
 

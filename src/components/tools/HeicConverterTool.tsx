@@ -179,7 +179,7 @@ export const HeicConverterTool: React.FC = () => {
         }
       }
       const zipBlob = await zip.generateAsync({ type: 'blob' });
-      downloadBlob(zipBlob, 'intab-heic-converted.zip');
+      downloadBlob(zipBlob, 'claus-heic-converted.zip');
     } finally {
       setBusyZip(false);
     }

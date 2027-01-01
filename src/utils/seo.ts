@@ -98,7 +98,7 @@ export function applyPageSeo({
   upsertMeta('property', 'og:description', meta.description);
   upsertMeta('property', 'og:url', meta.canonicalUrl);
   upsertMeta('property', 'og:locale', meta.ogLocale);
-  upsertMeta('property', 'og:site_name', 'InTab');
+  upsertMeta('property', 'og:site_name', 'Claus');
   upsertMeta('property', 'og:image', ogImageUrl);
   upsertMeta('property', 'og:image:url', ogImageUrl);
   upsertMeta('property', 'og:image:secure_url', ogImageUrl);
@@ -114,12 +114,12 @@ export function applyPageSeo({
   upsertCanonical(meta.canonicalUrl);
   syncHreflangLinks(meta.hreflangLinks);
 
-  const existingScript = document.getElementById('intab-ld-json') as HTMLScriptElement | null;
+  const existingScript = document.getElementById('claus-ld-json') as HTMLScriptElement | null;
   if (meta.jsonLd) {
     let script = existingScript;
     if (!script) {
       script = document.createElement('script');
-      script.id = 'intab-ld-json';
+      script.id = 'claus-ld-json';
       script.type = 'application/ld+json';
       document.head.appendChild(script);
     }

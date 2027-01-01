@@ -6,13 +6,13 @@ import type { Lang } from '../../utils/i18n';
 import { useLang } from '../../utils/langContext';
 
 const SAMPLE_PLAIN_BY_LANG: Record<Lang, string> = {
-  ru: 'InTab работает 100% локально в браузере.',
-  en: 'InTab runs 100% locally in your browser.',
-  ja: 'InTab はブラウザ上で 100% ローカル処理されます。',
-  ko: 'InTab는 브라우저에서 100% 로컬로 작동합니다.',
-  ar: 'يعمل InTab محلياً بنسبة 100% في متصفحك.',
-  zh: 'InTab 100% 在您的浏览器本地运行。',
-  fr: 'InTab fonctionne à 100 % localement dans votre navigateur.',
+  ru: 'Claus работает 100% локально в браузере.',
+  en: 'Claus runs 100% locally in your browser.',
+  ja: 'Claus はブラウザ上で 100% ローカル処理されます。',
+  ko: 'Claus는 브라우저에서 100% 로컬로 작동합니다.',
+  ar: 'يعمل Claus محلياً بنسبة 100% في متصفحك.',
+  zh: 'Claus 100% 在您的浏览器本地运行。',
+  fr: 'Claus fonctionne à 100 % localement dans votre navigateur.',
 };
 
 function toBase64Utf8(text: string): string {

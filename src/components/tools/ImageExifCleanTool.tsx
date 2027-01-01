@@ -67,7 +67,7 @@ export const ImageExifCleanTool: React.FC = () => {
       zip.file(`${idx + 1}_clean_${item.name}`, item.cleanBlob);
     });
     const zipBlob = await zip.generateAsync({ type: 'blob' });
-    downloadBlob(zipBlob, 'intab-clean-photos.zip');
+    downloadBlob(zipBlob, 'claus-clean-photos.zip');
   };
 
   const clearAll = () => {

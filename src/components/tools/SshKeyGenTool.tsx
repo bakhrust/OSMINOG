@@ -58,7 +58,7 @@ function formatPkcs8Pem(pkcs8: ArrayBuffer): string {
 export const SshKeyGenTool: React.FC = () => {
   const { tx } = useLang();
   const [algo, setAlgo] = useState<SshAlgo>('ecdsa-p256');
-  const [comment, setComment] = useState('user@intab');
+  const [comment, setComment] = useState('user@claus');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [publicKey, setPublicKey] = useState('');
@@ -167,7 +167,7 @@ export const SshKeyGenTool: React.FC = () => {
   };
 
   useEffect(() => {
-    generateKeys('ecdsa-p256', 'user@intab');
+    generateKeys('ecdsa-p256', 'user@claus');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

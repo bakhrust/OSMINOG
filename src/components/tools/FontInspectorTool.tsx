@@ -133,7 +133,7 @@ export const FontInspectorTool: React.FC = () => {
       const fallbackName = f.name.replace(/\.[^.]+$/, '');
       const parsedMeta = parseSfntNameTable(buf, fallbackName, ext);
 
-      const dynamicFamily = `InTabPreviewFont_${Date.now()}`;
+      const dynamicFamily = `ClausPreviewFont_${Date.now()}`;
       const face = new FontFace(dynamicFamily, buf);
       await face.load();
       document.fonts.add(face);

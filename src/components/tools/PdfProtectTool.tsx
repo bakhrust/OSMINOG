@@ -108,7 +108,7 @@ export const PdfProtectTool: React.FC = () => {
           zip.file(`${i + 1}_${files[i].name.replace(/\.pdf$/i, '')}${suffix}`, blob);
         }
         const zipBlob = await zip.generateAsync({ type: 'blob' });
-        downloadBlob(zipBlob, mode === 'lock' ? 'intab-pdf-protected.zip' : 'intab-pdf-unlocked.zip');
+        downloadBlob(zipBlob, mode === 'lock' ? 'claus-pdf-protected.zip' : 'claus-pdf-unlocked.zip');
         setProgress('Готово! Архив с PDF-файлами скачан.');
       }
     } catch {

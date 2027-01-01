@@ -190,7 +190,7 @@ export const PWAInstallNotification: React.FC = () => {
     <>
       <aside
         role="region"
-        aria-label={tx('Установите InTab как приложение')}
+        aria-label={tx('Установите Claus как приложение')}
         className="animate-modal-in fixed bottom-[68px] md:bottom-5 start-4 z-40 w-[calc(100vw-2rem)] max-w-[350px] rounded-[18px] bg-[#131316] dark:bg-[#161718] text-[#F5F5F7] border border-[#B8F25C]/30 p-4 shadow-[0_20px_50px_-14px_rgba(19,19,22,0.5)] space-y-3"
       >
         <div className="flex items-start justify-between gap-2.5">
@@ -205,7 +205,7 @@ export const PWAInstallNotification: React.FC = () => {
                 </span>
               </div>
               <h3 className="font-display text-[13px] font-bold text-white leading-snug">
-                {tx('Установите InTab как приложение')}
+                {tx('Установите Claus как приложение')}
               </h3>
             </div>
           </div>

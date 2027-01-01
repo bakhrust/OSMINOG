@@ -769,13 +769,13 @@ export const TOOL_UI_NEW_TOOLS: Record<string, UiEntry> = {
     zh: '复制 Meta 标签',
     fr: 'Copier les balises',
   },
-  'InTab — Бесплатные инструменты прямо в браузере': {
-    en: 'InTab — Free Browser Tools Offline & Private',
-    ja: 'InTab — ブラウザで完結する無料ローカルツール',
-    ko: 'InTab — 브라우저에서 바로 쓰는 무료 로컬 도구',
-    ar: 'InTab — أدوات مجانية تعمل مباشرة في المتصفح',
-    zh: 'InTab — 完全在浏览器本地运行的免费工具集',
-    fr: 'InTab — Outils gratuits directement dans votre navigateur',
+  'Claus — Бесплатные инструменты прямо в браузере': {
+    en: 'Claus — Free Browser Tools Offline & Private',
+    ja: 'Claus — ブラウザで完結する無料ローカルツール',
+    ko: 'Claus — 브라우저에서 바로 쓰는 무료 로컬 도구',
+    ar: 'Claus — أدوات مجانية تعمل مباشرة في المتصفح',
+    zh: 'Claus — 完全在浏览器本地运行的免费工具集',
+    fr: 'Claus — Outils gratuits directement dans votre navigateur',
   },
   '111 локальных инструментов для PDF, изображений, аудио, кода и конвертации без регистрации и загрузки на сервер.': {
     en: '111 local tools for PDF, images, audio, code, and conversion with zero server uploads or registration.',
@@ -1461,13 +1461,13 @@ export const TOOL_UI_NEW_TOOLS: Record<string, UiEntry> = {
     zh: '快速启动',
     fr: 'Lancement rapide',
   },
-  'Установите InTab как приложение': {
-    en: 'Install InTab as an app',
-    ja: 'InTab をアプリとしてインストール',
-    ko: 'InTab을 앱으로 설치하세요',
-    ar: 'ثبّت InTab كتطبيق',
-    zh: '将 InTab 安装为应用',
-    fr: 'Installez InTab en tant qu’app',
+  'Установите Claus как приложение': {
+    en: 'Install Claus as an app',
+    ja: 'Claus をアプリとしてインストール',
+    ko: 'Claus을 앱으로 설치하세요',
+    ar: 'ثبّت Claus كتطبيق',
+    zh: '将 Claus 安装为应用',
+    fr: 'Installez Claus en tant qu’app',
   },
   'Открывается в отдельном окне без вкладок браузера и обрабатывает файлы прямо на устройстве.': {
     en: 'Launches in its own standalone window without browser tabs and processes files directly on your device.',
@@ -1919,13 +1919,13 @@ export const TOOL_UI_NEW_TOOLS: Record<string, UiEntry> = {
     zh: '松开文件即可添加到',
     fr: 'Déposez pour ajouter dans',
   },
-  'Отпустите файл в любом месте — InTab подберёт нужный инструмент': {
-    en: 'Drop a file anywhere — InTab will match the right tool',
-    ja: 'どこにでもドロップ — InTab が最適なツールを自動で選びます',
-    ko: '아무 곳에나 파일을 놓으세요 — InTab이 알맞은 도구를 찾아줍니다',
-    ar: 'أفلت الملف في أي مكان — سيختار InTab الأداة المناسبة',
-    zh: '将文件拖放至任意位置 — InTab 将自动匹配最合适的工具',
-    fr: 'Déposez un fichier n’importe où — InTab choisira le bon outil',
+  'Отпустите файл в любом месте — Claus подберёт нужный инструмент': {
+    en: 'Drop a file anywhere — Claus will match the right tool',
+    ja: 'どこにでもドロップ — Claus が最適なツールを自動で選びます',
+    ko: '아무 곳에나 파일을 놓으세요 — Claus이 알맞은 도구를 찾아줍니다',
+    ar: 'أفلت الملف في أي مكان — سيختار Claus الأداة المناسبة',
+    zh: '将文件拖放至任意位置 — Claus 将自动匹配最合适的工具',
+    fr: 'Déposez un fichier n’importe où — Claus choisira le bon outil',
   },
   'Файлы добавлены в инструмент': {
     en: 'Files added to active tool',

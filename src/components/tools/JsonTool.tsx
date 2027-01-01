@@ -5,7 +5,7 @@ import { consumePendingHandoffText } from '../../utils/fileHandoff';
 import { useLang } from '../../utils/langContext';
 
 const SAMPLE_JSON = `{
-  "service": "InTab",
+  "service": "Claus",
   "localOnly": true,
   "version": 1,
   "tools": ["images", "pdf", "json", "qr"],

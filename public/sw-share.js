@@ -11,7 +11,7 @@ self.addEventListener('fetch', (event) => {
           const text = String(formData.get('text') || '');
           const sharedUrl = String(formData.get('url') || '');
 
-          const cache = await caches.open('intab-share-target');
+          const cache = await caches.open('claus-share-target');
           const keys = await cache.keys();
           await Promise.all(keys.map((req) => cache.delete(req)));
 

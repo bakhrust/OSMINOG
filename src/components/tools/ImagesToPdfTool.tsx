@@ -146,7 +146,7 @@ export const ImagesToPdfTool: React.FC<ImagesToPdfToolProps> = ({ initialFiles }
         }
       }
       const outBytes = await pdfDoc.save();
-      downloadBlob(new Blob([new Uint8Array(outBytes)], { type: 'application/pdf' }), 'intab-images.pdf');
+      downloadBlob(new Blob([new Uint8Array(outBytes)], { type: 'application/pdf' }), 'claus-images.pdf');
     } catch {
       setError('Не удалось создать PDF из выбранных изображений.');
     } finally {
@@ -250,7 +250,7 @@ export const ImagesToPdfTool: React.FC<ImagesToPdfToolProps> = ({ initialFiles }
                 onDragStart={(e) => {
                   setDragIdx(idx);
                   e.dataTransfer.effectAllowed = 'move';
-                  e.dataTransfer.setData('application/x-intab-reorder', String(idx));
+                  e.dataTransfer.setData('application/x-claus-reorder', String(idx));
                 }}
                 onDragOver={(e) => {
                   if (dragIdx === null) return;

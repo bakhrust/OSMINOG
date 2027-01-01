@@ -17,7 +17,7 @@ const SAMPLE_RESUME_BY_LANG: Record<Lang, ResumeSample> = {
   ru: {
     name: 'Алексей Смирнов',
     role: 'Senior Frontend Developer',
-    email: 'alex@intab.app',
+    email: 'alex@claus.app',
     phone: '+7 (999) 123-45-67',
     about: 'Разработчик с 6+ опытом создания быстрых веб-приложений и интерфейсов.',
     skills: 'React, TypeScript, Tailwind CSS, Node.js, Vite, Git',
@@ -25,7 +25,7 @@ const SAMPLE_RESUME_BY_LANG: Record<Lang, ResumeSample> = {
   en: {
     name: 'Alex Mercer',
     role: 'Senior Frontend Developer',
-    email: 'alex@intab.app',
+    email: 'alex@claus.app',
     phone: '+1 (415) 555-0192',
     about: 'Software engineer with 6+ years building fast, local-first web applications and design systems.',
     skills: 'React, TypeScript, Tailwind CSS, Node.js, Vite, Git',
@@ -33,7 +33,7 @@ const SAMPLE_RESUME_BY_LANG: Record<Lang, ResumeSample> = {
   ja: {
     name: '佐藤 健太',
     role: 'シニアフロントエンドエンジニア',
-    email: 'alex@intab.app',
+    email: 'alex@claus.app',
     phone: '+81 90-1234-5678',
     about: '高速なWebアプリケーションとUIシステムの開発に6年以上携わっています。',
     skills: 'React, TypeScript, Tailwind CSS, Node.js, Vite, Git',
@@ -41,7 +41,7 @@ const SAMPLE_RESUME_BY_LANG: Record<Lang, ResumeSample> = {
   ko: {
     name: '김민수',
     role: '시니어 프론트엔드 개발자',
-    email: 'alex@intab.app',
+    email: 'alex@claus.app',
     phone: '+82 10-1234-5678',
     about: '빠른 웹 애플리케이션과 디자인 시스템 구축에 6년 이상의 경험을 보유하고 있습니다.',
     skills: 'React, TypeScript, Tailwind CSS, Node.js, Vite, Git',
@@ -49,7 +49,7 @@ const SAMPLE_RESUME_BY_LANG: Record<Lang, ResumeSample> = {
   ar: {
     name: 'أليكس ميرسر',
     role: 'مطور واجهات أمامية أول',
-    email: 'alex@intab.app',
+    email: 'alex@claus.app',
     phone: '+1 (415) 555-0192',
     about: 'مهندس برمجيات بخبرة تتجاوز 6 سنوات في بناء تطبيقات الويب السريعة وواجهات الاستخدام.',
     skills: 'React, TypeScript, Tailwind CSS, Node.js, Vite, Git',
@@ -57,7 +57,7 @@ const SAMPLE_RESUME_BY_LANG: Record<Lang, ResumeSample> = {
   zh: {
     name: '陈明轩',
     role: '高级前端开发工程师',
-    email: 'alex@intab.app',
+    email: 'alex@claus.app',
     phone: '+86 138 0013 8000',
     about: '拥有 6 年以上高性能 Web 应用与设计系统研发经验。',
     skills: 'React, TypeScript, Tailwind CSS, Node.js, Vite, Git',
@@ -65,7 +65,7 @@ const SAMPLE_RESUME_BY_LANG: Record<Lang, ResumeSample> = {
   fr: {
     name: 'Alexandre Mercier',
     role: 'Développeur Frontend Senior',
-    email: 'alex@intab.app',
+    email: 'alex@claus.app',
     phone: '+33 6 12 34 56 78',
     about: 'Ingénieur avec plus de 6 ans d’expérience dans la création d’applications web rapides et locales.',
     skills: 'React, TypeScript, Tailwind CSS, Node.js, Vite, Git',

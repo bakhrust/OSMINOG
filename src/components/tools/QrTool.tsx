@@ -8,7 +8,7 @@ import { useLang } from '../../utils/langContext';
 export const QrTool: React.FC = () => {
   const { tx } = useLang();
   const [mode, setMode] = useState<'text' | 'wifi'>('text');
-  const [text, setText] = useState(() => consumePendingHandoffText() ?? 'https://intab.app');
+  const [text, setText] = useState(() => consumePendingHandoffText() ?? 'https://claus.app');
   const [ssid, setSsid] = useState('Studio_5G');
   const [wifiPass, setWifiPass] = useState('minimalism2026');
   const [wifiEnc, setWifiEnc] = useState<'WPA' | 'WEP' | 'nopass'>('WPA');
@@ -61,7 +61,7 @@ export const QrTool: React.FC = () => {
     if (!pngUrl) return;
     const res = await fetch(pngUrl);
     const blob = await res.blob();
-    downloadBlob(blob, 'intab-qr.png');
+    downloadBlob(blob, 'claus-qr.png');
   };
 
   return (
@@ -220,7 +220,7 @@ export const QrTool: React.FC = () => {
           </button>
           <button
             type="button"
-            onClick={() => downloadText(svgMarkup, 'intab-qr.svg', 'image/svg+xml;charset=utf-8')}
+            onClick={() => downloadText(svgMarkup, 'claus-qr.svg', 'image/svg+xml;charset=utf-8')}
             className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-xs font-medium border border-stone-200 dark:border-zinc-700 hover:bg-stone-50 dark:hover:bg-zinc-800 rounded-lg transition-colors"
           >
             <Download className="w-3.5 h-3.5" />

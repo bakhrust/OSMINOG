@@ -10,7 +10,7 @@ import './index.css';
 if (import.meta.env.DEV) {
   if ('serviceWorker' in navigator) {
     const hadController = Boolean(navigator.serviceWorker.controller);
-    const cacheMigrationKey = 'intab-sw-font-reset-v3';
+    const cacheMigrationKey = 'claus-sw-font-reset-v3';
     const needsReset = !localStorage.getItem(cacheMigrationKey);
 
     if (hadController && needsReset) {

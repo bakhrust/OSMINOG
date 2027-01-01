@@ -239,12 +239,12 @@ export const WordTemplateTool: React.FC = () => {
 
   const downloadSampleTemplate = async () => {
     const blob = await buildSampleTemplateBlob();
-    downloadBlob(blob, 'template-sample-intab.docx');
+    downloadBlob(blob, 'template-sample-claus.docx');
   };
 
   const loadSampleTemplate = async () => {
     const blob = await buildSampleTemplateBlob();
-    const sampleFile = new File([blob], 'template-sample-intab.docx', {
+    const sampleFile = new File([blob], 'template-sample-claus.docx', {
       type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
     });
     await handleFile([sampleFile]);

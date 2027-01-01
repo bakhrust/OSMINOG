@@ -149,7 +149,7 @@ export const ImageConvertTool: React.FC<ImageConvertToolProps> = ({ initialFiles
       }
     });
     const zipBlob = await zip.generateAsync({ type: 'blob' });
-    downloadBlob(zipBlob, `intab-converted-${ext}.zip`);
+    downloadBlob(zipBlob, `claus-converted-${ext}.zip`);
   };
 
   return (

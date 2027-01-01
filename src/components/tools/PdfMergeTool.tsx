@@ -92,7 +92,7 @@ export const PdfMergeTool: React.FC<PdfMergeToolProps> = ({ initialFiles }) => {
       }
       const outBytes = await merged.save();
       const blob = new Blob([new Uint8Array(outBytes)], { type: 'application/pdf' });
-      downloadBlob(blob, 'intab-merged.pdf');
+      downloadBlob(blob, 'claus-merged.pdf');
     } catch {
       setError('Ошибка при объединении PDF. Убедитесь, что файлы не зашифрованы.');
     } finally {
@@ -112,7 +112,7 @@ export const PdfMergeTool: React.FC<PdfMergeToolProps> = ({ initialFiles }) => {
       page.drawRectangle({ x: 36, y: 36, width: 523, height: 348, borderColor: rgb(0.85, 0.85, 0.88), borderWidth: 1.5 });
       page.drawText(heading, { x: 64, y: 310, size: 22, font: bold, color: rgb(0.08, 0.08, 0.1) });
       page.drawText(subtitle, { x: 64, y: 274, size: 13, font: regular, color: rgb(0.32, 0.34, 0.38) });
-      page.drawText('Generated 100% locally in your browser · InTab', {
+      page.drawText('Generated 100% locally in your browser · Claus', {
         x: 64,
         y: 68,
         size: 11,
@@ -186,7 +186,7 @@ export const PdfMergeTool: React.FC<PdfMergeToolProps> = ({ initialFiles }) => {
                 onDragStart={(e) => {
                   setDragIdx(idx);
                   e.dataTransfer.effectAllowed = 'move';
-                  e.dataTransfer.setData('application/x-intab-reorder', String(idx));
+                  e.dataTransfer.setData('application/x-claus-reorder', String(idx));
                 }}
                 onDragOver={(e) => {
                   if (dragIdx === null) return;

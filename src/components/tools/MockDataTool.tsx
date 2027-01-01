@@ -33,8 +33,8 @@ const LAST_NAMES_INTL = ['Mercer', 'Carter', 'Bennett', 'Brooks', 'Hayes', 'Fost
 const CITIES_INTL = ['New York', 'London', 'Berlin', 'Tokyo', 'Seoul', 'Toronto', 'Paris', 'Singapore', 'Austin'];
 
 const STATUSES = ['new', 'paid', 'processing', 'shipped', 'done'];
-const DOMAINS_RU = ['example.ru', 'mail-test.org', 'corp-demo.ru', 'intab.app'];
-const DOMAINS_INTL = ['example.com', 'acme-demo.org', 'studio.dev', 'intab.app'];
+const DOMAINS_RU = ['example.ru', 'mail-test.org', 'corp-demo.ru', 'claus.app'];
+const DOMAINS_INTL = ['example.com', 'acme-demo.org', 'studio.dev', 'claus.app'];
 
 const pick = <T,>(arr: T[]) => arr[Math.floor(Math.random() * arr.length)];
 

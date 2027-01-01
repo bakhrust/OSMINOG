@@ -11,7 +11,7 @@ import { isSupportedLang, Lang, SUPPORTED_LANGS, T } from './i18n.ts';
 import { SEO_TOOL_ALIASES } from './seoRoutes.ts';
 
 export const DEFAULT_APP_URL = 'https://osminog.vercel.app';
-export const OG_IMAGE_PATH = '/og-intab-v3.jpg';
+export const OG_IMAGE_PATH = '/og-claus-v1.jpg';
 
 export const CATEGORY_SET = new Set<string>([
   'images',
@@ -52,57 +52,57 @@ const TOOL_FAQ_COPY: Record<
     qPrivacy: (title) => `Are my files uploaded to a server when using ${title}?`,
     aPrivacy: (title) =>
       `No. ${title} runs 100% locally inside your browser. Your documents, images, and data never leave your device.`,
-    qFree: (title) => `Is ${title} on InTab free without registration?`,
+    qFree: (title) => `Is ${title} on Claus free without registration?`,
     aFree: () =>
-      'Yes. All 111 InTab tools are completely free forever with no sign-ups, watermarks, or daily usage limits.',
+      'Yes. All 111 Claus tools are completely free forever with no sign-ups, watermarks, or daily usage limits.',
   },
   ru: {
     qPrivacy: (title) => `Передаются ли файлы на сервер при работе с «${title}»?`,
     aPrivacy: (title) =>
       `Нет. Инструмент «${title}» работает на 100% локально в вашем браузере — документы и изображения не покидают ваше устройство.`,
-    qFree: (title) => `Бесплатен ли «${title}» в InTab и нужна ли регистрация?`,
+    qFree: (title) => `Бесплатен ли «${title}» в Claus и нужна ли регистрация?`,
     aFree: () =>
-      'Да, все 111 инструментов InTab полностью бесплатны без регистрации, подписок, лимитов и водяных знаков.',
+      'Да, все 111 инструментов Claus полностью бесплатны без регистрации, подписок, лимитов и водяных знаков.',
   },
   ja: {
     qPrivacy: (title) => `${title}を使うとき、ファイルはサーバーに送信されますか？`,
     aPrivacy: (title) =>
       `いいえ。${title}はブラウザ内で100%ローカル処理されるため、ファイルや画像が外部サーバーに送信されることはありません。`,
-    qFree: (title) => `InTabの${title}は登録不要・無料で使えますか？`,
+    qFree: (title) => `Clausの${title}は登録不要・無料で使えますか？`,
     aFree: () =>
-      'はい。InTabの全111ツールは会員登録不要・透かしなし・完全無料でご利用いただけます。',
+      'はい。Clausの全111ツールは会員登録不要・透かしなし・完全無料でご利用いただけます。',
   },
   ko: {
     qPrivacy: (title) => `${title} 사용 시 파일이 서버로 업로드되나요?`,
     aPrivacy: (title) =>
       `아니요. ${title}은(는) 브라우저 내에서 100% 로컬로 작동하며 문서와 이미지가 기기 외부로 전송되지 않습니다.`,
-    qFree: (title) => `InTab의 ${title}은(는) 회원가입 없이 무료인가요?`,
+    qFree: (title) => `Claus의 ${title}은(는) 회원가입 없이 무료인가요?`,
     aFree: () =>
-      '네. InTab의 111가지 도구는 모두 회원가입, 워터마크, 사용 제한 없이 영구 무료로 제공됩니다.',
+      '네. Claus의 111가지 도구는 모두 회원가입, 워터마크, 사용 제한 없이 영구 무료로 제공됩니다.',
   },
   ar: {
     qPrivacy: (title) => `هل يتم رفع ملفاتي إلى الخادم عند استخدام ${title}؟`,
     aPrivacy: (title) =>
       `لا. تعمل أداة ${title} محلياً بنسبة 100% داخل متصفحك، ولا تغادر ملفاتك أو صورك جهازك أبداً.`,
-    qFree: (title) => `هل أداة ${title} في InTab مجانية وبدون تسجيل؟`,
+    qFree: (title) => `هل أداة ${title} في Claus مجانية وبدون تسجيل؟`,
     aFree: () =>
-      'نعم، جميع أدوات InTab الـ 111 مجانية بالكامل للأبد بدون تسجيل أو علامات مائية أو قيود.',
+      'نعم، جميع أدوات Claus الـ 111 مجانية بالكامل للأبد بدون تسجيل أو علامات مائية أو قيود.',
   },
   zh: {
     qPrivacy: (title) => `使用「${title}」时文件会上传到服务器吗？`,
     aPrivacy: (title) =>
       `不会。「${title}」完全在您的浏览器本地运行，您的文档、照片与数据绝不会离开您的设备。`,
-    qFree: (title) => `InTab 的「${title}」是免费且免注册的吗？`,
+    qFree: (title) => `Claus 的「${title}」是免费且免注册的吗？`,
     aFree: () =>
-      '是的。InTab 的全部 111 款工具永久免费，无需注册、无水印且无使用次数限制。',
+      '是的。Claus 的全部 111 款工具永久免费，无需注册、无水印且无使用次数限制。',
   },
   fr: {
     qPrivacy: (title) => `Mes fichiers sont-ils envoyés sur un serveur avec ${title} ?`,
     aPrivacy: (title) =>
       `Non. ${title} s'exécute à 100 % localement dans votre navigateur : vos documents et images ne quittent jamais votre appareil.`,
-    qFree: (title) => `${title} sur InTab est-il gratuit et sans inscription ?`,
+    qFree: (title) => `${title} sur Claus est-il gratuit et sans inscription ?`,
     aFree: () =>
-      'Oui. Les 111 outils InTab sont entièrement gratuits, sans compte requis, sans filigrane ni limite cachée.',
+      'Oui. Les 111 outils Claus sont entièrement gratuits, sans compte requis, sans filigrane ni limite cachée.',
   },
 };
 
@@ -379,7 +379,7 @@ export function resolvePageSeoMeta({
     return {
       lang,
       dir,
-      title: `${dict.brand || 'InTab'} — Stats`,
+      title: `${dict.brand || 'Claus'} — Stats`,
       description: '',
       robots: 'noindex, nofollow',
       canonicalUrl: buildRouteUrl(root, 'stats', null),
@@ -387,7 +387,7 @@ export function resolvePageSeoMeta({
       hreflangLinks: [],
       jsonLd: null,
       route,
-      heading: 'InTab Stats',
+      heading: 'Claus Stats',
       leadText: '',
       formatsText: '',
       categoryLabel: 'Stats',
@@ -401,12 +401,12 @@ export function resolvePageSeoMeta({
     const label = isPrivacy
       ? dict.privacyPolicy || 'Privacy Policy'
       : dict.termsOfUse || 'Terms of Use';
-    const title = `${label} — InTab`;
+    const title = `${label} — Claus`;
     const description = isPrivacy
       ? dict.privacyMetaDesc ||
-        'Learn how InTab processes files 100% locally in your browser with zero uploads, minimal anonymous analytics, and local preferences.'
+        'Learn how Claus processes files 100% locally in your browser with zero uploads, minimal anonymous analytics, and local preferences.'
       : dict.termsMetaDesc ||
-        'Read InTab Terms of Use covering free local browser tools, user content responsibility, no warranty, and voluntary donations.';
+        'Read Claus Terms of Use covering free local browser tools, user content responsibility, no warranty, and voluntary donations.';
     const slug = isPrivacy ? 'privacy' : 'terms';
     const canonicalUrl = buildRouteUrl(root, slug, canonicalLang);
     const hreflangLinks = buildHreflangLinks(root, slug);
@@ -436,7 +436,7 @@ export function resolvePageSeoMeta({
               {
                 '@type': 'ListItem',
                 position: 1,
-                name: 'InTab',
+                name: 'Claus',
                 item: buildRouteUrl(root, '', canonicalLang),
               },
               {
@@ -452,7 +452,7 @@ export function resolvePageSeoMeta({
       route,
       heading: label,
       leadText: clampMetaDescription(description),
-      formatsText: 'InTab',
+      formatsText: 'Claus',
       categoryLabel: label,
     };
   }
@@ -473,12 +473,12 @@ export function resolvePageSeoMeta({
       description = lang === 'en' ? alias.enDescription : alias.description;
     } else {
       const freeSuffix = dict.seoToolFreeSuffix || 'Online Free';
-      title = `${localized.title} — ${freeSuffix} | InTab`;
+      title = `${localized.title} — ${freeSuffix} | Claus`;
       description = clampMetaDescription(`${localized.description} ${dict.footerNotice || ''}`);
     }
 
     const faqCopy = TOOL_FAQ_COPY[lang] || TOOL_FAQ_COPY.en;
-    const homeLabel = 'InTab';
+    const homeLabel = 'Claus';
     const catUrl = buildRouteUrl(root, `category/${tool.category}`, canonicalLang);
 
     const jsonLd: Record<string, unknown> = {
@@ -486,7 +486,7 @@ export function resolvePageSeoMeta({
       '@graph': [
         {
           '@type': 'WebApplication',
-          name: `${localized.title} — InTab`,
+          name: `${localized.title} — Claus`,
           applicationCategory: 'UtilitiesApplication',
           operatingSystem: 'All',
           inLanguage: lang,
@@ -570,7 +570,7 @@ export function resolvePageSeoMeta({
     const catLabel = dict[cat] || CATEGORY_LABELS[cat];
     const catTitleSuffix = dict.seoCatTitleSuffix || 'Free Online Tools';
     const catDescSuffix = dict.seoCatDescSuffix || '';
-    const title = `${catLabel} — ${catTitleSuffix} | InTab`;
+    const title = `${catLabel} — ${catTitleSuffix} | Claus`;
     const description = clampMetaDescription(`${catLabel}: ${catDescSuffix}`);
     const canonicalSlug = `category/${cat}`;
     const canonicalUrl = buildRouteUrl(root, canonicalSlug, canonicalLang);
@@ -581,7 +581,7 @@ export function resolvePageSeoMeta({
       '@graph': [
         {
           '@type': 'CollectionPage',
-          name: `${catLabel} — InTab`,
+          name: `${catLabel} — Claus`,
           inLanguage: lang,
           url: canonicalUrl,
           description,
@@ -592,7 +592,7 @@ export function resolvePageSeoMeta({
             {
               '@type': 'ListItem',
               position: 1,
-              name: 'InTab',
+              name: 'Claus',
               item: buildRouteUrl(root, '', canonicalLang),
             },
             {
@@ -628,10 +628,10 @@ export function resolvePageSeoMeta({
   const hreflangLinks = route.isNotFound ? [] : buildHreflangLinks(root, '');
   const title =
     lang === 'en'
-      ? `InTab — ${TOOLS.length} Free Browser Tools for PDF, Word, Photo & Code`
+      ? `Claus — ${TOOLS.length} Free Browser Tools for PDF, Word, Photo & Code`
       : lang === 'ru'
-        ? `InTab — ${TOOLS.length} бесплатных онлайн-инструментов для PDF, Word, фото и кода`
-        : `${dict.brand || 'InTab'} — ${TOOLS.length} ${dict.toolsCount || 'tools'} | ${dict.free || 'Free'}`;
+        ? `Claus — ${TOOLS.length} бесплатных онлайн-инструментов для PDF, Word, фото и кода`
+        : `${dict.brand || 'Claus'} — ${TOOLS.length} ${dict.toolsCount || 'tools'} | ${dict.free || 'Free'}`;
   const description = clampMetaDescription(dict.heroDesc || '');
 
   const jsonLd: Record<string, unknown> = {
@@ -639,7 +639,7 @@ export function resolvePageSeoMeta({
     '@graph': [
       {
         '@type': 'WebApplication',
-        name: 'InTab',
+        name: 'Claus',
         inLanguage: lang,
         applicationCategory: 'UtilitiesApplication',
         operatingSystem: 'All',
@@ -654,7 +654,7 @@ export function resolvePageSeoMeta({
       },
       {
         '@type': 'WebSite',
-        name: 'InTab',
+        name: 'Claus',
         url: root,
         inLanguage: lang,
       },
@@ -672,7 +672,7 @@ export function resolvePageSeoMeta({
     hreflangLinks,
     jsonLd,
     route,
-    heading: dict.heroTitle || 'InTab',
+    heading: dict.heroTitle || 'Claus',
     leadText: description,
     formatsText: `${TOOLS.length} ${dict.toolsCount || 'tools'}`,
     categoryLabel: dict.all || 'All',
@@ -694,7 +694,7 @@ function buildSsrBodySnippet(meta: ResolvedSeoMeta): string {
   const safeFormats = escapeHtml(meta.formatsText);
 
   return `<main data-ssr-seo="true" style="max-width:760px;margin:48px auto;padding:0 24px;font-family:system-ui,-apple-system,sans-serif;line-height:1.5">
-<p style="font-size:12px;opacity:.65;margin:0 0 8px">InTab · ${safeCategory}${safeFormats ? ` · ${safeFormats}` : ''}</p>
+<p style="font-size:12px;opacity:.65;margin:0 0 8px">Claus · ${safeCategory}${safeFormats ? ` · ${safeFormats}` : ''}</p>
 <h1 style="font-size:28px;font-weight:700;margin:0 0 12px">${safeHeading}</h1>
 ${safeLead ? `<p style="font-size:15px;opacity:.82;margin:0 0 20px">${safeLead}</p>` : ''}
 </main>`;
@@ -777,7 +777,7 @@ export function injectSeoIntoHtml(
 
   const socialTags = [
     `<meta property="og:type" content="website" />`,
-    `<meta property="og:site_name" content="InTab" />`,
+    `<meta property="og:site_name" content="Claus" />`,
     `<meta property="og:url" content="${safeUrl}" />`,
     `<meta property="og:locale" content="${safeLocale}" />`,
     `<meta property="og:title" content="${safeTitle}" />`,
@@ -812,20 +812,20 @@ export function injectSeoIntoHtml(
   }
 
   if (safeLd) {
-    if (/<script id="intab-ld-json" type="application\/ld\+json">[\s\S]*?<\/script>/i.test(html)) {
+    if (/<script id="claus-ld-json" type="application\/ld\+json">[\s\S]*?<\/script>/i.test(html)) {
       html = html.replace(
-        /<script id="intab-ld-json" type="application\/ld\+json">[\s\S]*?<\/script>/i,
-        `<script id="intab-ld-json" type="application/ld+json">${safeLd}</script>`
+        /<script id="claus-ld-json" type="application\/ld\+json">[\s\S]*?<\/script>/i,
+        `<script id="claus-ld-json" type="application/ld+json">${safeLd}</script>`
       );
     } else {
       html = html.replace(
         '</head>',
-        `    <script id="intab-ld-json" type="application/ld+json">${safeLd}</script>\n  </head>`
+        `    <script id="claus-ld-json" type="application/ld+json">${safeLd}</script>\n  </head>`
       );
     }
   } else {
     html = html.replace(
-      /<script id="intab-ld-json" type="application\/ld\+json">[\s\S]*?<\/script>/i,
+      /<script id="claus-ld-json" type="application\/ld\+json">[\s\S]*?<\/script>/i,
       ''
     );
   }
